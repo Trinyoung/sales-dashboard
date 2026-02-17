@@ -1,0 +1,380 @@
+/* 滚动条样式 */
+.chatScrollContainer::-webkit-scrollbar,
+.sessionListScrollContainer::-webkit-scrollbar,
+.insightScrollContainer::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.chatScrollContainer::-webkit-scrollbar-track,
+.sessionListScrollContainer::-webkit-scrollbar-track,
+.insightScrollContainer::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 10px;
+}
+
+.chatScrollContainer::-webkit-scrollbar-thumb,
+.sessionListScrollContainer::-webkit-scrollbar-thumb,
+.insightScrollContainer::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  transition: background 0.2s;
+}
+
+.chatScrollContainer::-webkit-scrollbar-thumb:hover,
+.sessionListScrollContainer::-webkit-scrollbar-thumb:hover,
+.insightScrollContainer::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* 页面容器 */
+.pageContainer {
+  width: 100%;
+  height: calc(100vh - 64px - 48px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 顶部卡片 */
+.topCard {
+  margin-bottom: 16px;
+  flex-shrink: 0;
+}
+
+.topCardHeader {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.title {
+  margin: 0;
+}
+
+.titleIcon {
+  margin-right: 8px;
+}
+
+.storeSelect {
+  width: 200px;
+}
+
+/* 概览数据容器 */
+.overviewContainer {
+  margin-top: 16px;
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+/* 概览项容器和标签样式由 antd 组件提供 */
+
+.overviewValue {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.overviewValueRevenue {
+  font-size: 20px;
+  font-weight: bold;
+  color: #1890ff;
+}
+
+.overviewValueProfit {
+  font-size: 20px;
+  font-weight: bold;
+  color: #52c41a;
+}
+
+/* 三列布局容器 */
+.threeColumnLayout {
+  display: flex;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* 会话列表卡片 */
+.sessionCard {
+  width: 280px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.sessionCardBody {
+  padding: 0;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sessionListContainer {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* 会话项 */
+.sessionItem {
+  position: relative;
+  cursor: pointer;
+  padding: 12px 16px;
+  border-left: 3px solid transparent;
+  transition: background-color 0.2s;
+}
+
+.sessionItem:hover,
+.sessionItemSelected {
+  background-color: rgba(0, 0, 0, 0.06);
+}
+
+.sessionItemSelected {
+  border-left-color: #1890ff;
+}
+
+.sessionItemContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sessionItemText {
+  flex: 1;
+  font-size: 14px;
+}
+
+.sessionItemTextSelected {
+  flex: 1;
+  font-size: 14px;
+  color: #1890ff;
+  font-weight: 500;
+}
+
+.sessionItemActions {
+  opacity: 0;
+  transition: opacity 0.2s;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.sessionItem:hover .sessionItemActions,
+.sessionItemSelected .sessionItemActions {
+  opacity: 1;
+}
+
+/* 对话区卡片 */
+.chatCard {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.chatCardBody {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.chatContainer {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  background: #fafafa;
+  min-height: 0;
+}
+
+.messagesSpace {
+  width: 100%;
+}
+
+/* 消息项 */
+.messageItem {
+  display: flex;
+}
+
+.messageItemUser {
+  justify-content: flex-end;
+}
+
+.messageItemAssistant {
+  justify-content: flex-start;
+}
+
+.messageBubble {
+  max-width: 70%;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.messageBubbleUser {
+  flex-direction: row-reverse;
+}
+
+.messageBubbleAssistant {
+  flex-direction: row;
+}
+
+.messageAvatar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.messageAvatarUser {
+  background-color: #1890ff;
+}
+
+.messageAvatarAssistant {
+  background-color: #52c41a;
+}
+
+.messageCard {
+  flex: 1;
+  min-width: 0;
+}
+
+.messageCardUser {
+  background-color: #1890ff;
+  border-color: #1890ff;
+}
+
+.messageCardAssistant {
+  background-color: #fff;
+  border-color: #d9d9d9;
+}
+
+.messageCardBody {
+  padding: 12px;
+}
+
+.messageCardBodyUser {
+  color: #fff;
+}
+
+.messageCardBodyAssistant {
+  color: #000;
+}
+
+.messageContent {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.messageContentUser {
+  color: #fff;
+}
+
+.messageContentAssistant {
+  color: #000;
+}
+
+.messageTime {
+  font-size: 11px;
+}
+
+.messageTimeUser {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.chatDivider {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.inputContainer {
+  padding: 16px;
+  flex-shrink: 0;
+}
+
+.inputWrapper {
+  width: 100%;
+}
+
+.sendButton {
+  height: auto;
+}
+
+/* 智能洞察卡片 */
+.insightCard {
+  width: 320px;
+  flex-shrink: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.insightCardBody {
+  padding: 0;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.insightContainer {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.insightSpace {
+  width: 100%;
+}
+
+.insightItemCard {
+  border-color: #d9d9d9;
+}
+
+.insightItemSpace {
+  width: 100%;
+}
+
+.insightActionButton {
+  padding: 0;
+}
+
+.emptyState {
+  margin-top: 100px;
+}
+
+.emptyStateInsight {
+  margin-top: 50px;
+}
+
+/* 洞察图标颜色 */
+.insightIconWarning {
+  color: #faad14;
+}
+
+.insightIconSuccess {
+  color: #52c41a;
+}
+
+.insightIconError {
+  color: #ff4d4f;
+}
+
+.insightIconInfo {
+  color: #1890ff;
+}

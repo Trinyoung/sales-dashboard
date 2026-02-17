@@ -1,0 +1,92 @@
+{
+  "name": "sales-dashboard",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "electron-dist/main.js",
+  "scripts": {
+    "lint": "eslint .",
+    "preview": "vite preview",
+    "dev": "concurrently -n vite,electron -c blue,green \"vite\" \"node scripts/wait-and-start-electron.js\"",
+    "build": "vite build && electron-builder"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^5.6.1",
+    "@types/xlsx": "^0.0.36",
+    "antd": "^5.24.4",
+    "axios": "^1.8.4",
+    "dayjs": "^1.11.13",
+    "echarts": "^5.6.0",
+    "echarts-for-react": "^3.0.3",
+    "lodash": "^4.17.21",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.4.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.21.0",
+    "@types/lodash": "^4.17.16",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react-swc": "^3.8.0",
+    "playwright": "^1.48.0",
+    "autoprefixer": "^10.4.23",
+    "concurrently": "^9.1.2",
+    "electron": "^35.0.3",
+    "electron-builder": "^25.1.8",
+    "eslint": "^9.21.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "globals": "^15.15.0",
+    "less": "^4.2.2",
+    "less-loader": "^12.2.0",
+    "postcss": "^8.5.6",
+    "@tailwindcss/postcss": "^4.1.18",
+    "tailwindcss": "^4.1.18",
+    "typescript": "~5.7.2",
+    "typescript-eslint": "^8.24.1",
+    "tsx": "^4.19.2",
+    "vite": "^6.2.0",
+    "wait-on": "^8.0.3"
+  },
+  "build": {
+    "appId": "com.sales-dashboard.app",
+    "productName": "销售数据分析系统",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "public/logo.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "mac": {
+      "icon": "public/logo.png",
+      "category": "public.app-category.business"
+    },
+    "linux": {
+      "icon": "public/logo.png",
+      "category": "Office"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "销售数据分析系统"
+    }
+  }
+}

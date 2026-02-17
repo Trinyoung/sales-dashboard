@@ -1,0 +1,119 @@
+.bellButton {
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 18px;
+  padding: 4px 8px;
+}
+
+.bellButton:hover {
+  color: #1890ff;
+}
+
+.popover {
+  max-width: 400px;
+}
+
+.popoverContent {
+  max-height: 500px;
+  display: flex;
+  flex-direction: column;
+}
+
+.popoverHeader {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  flex-shrink: 0;
+}
+
+.headerContent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.popoverBody {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 400px;
+}
+
+.popoverBody::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.popoverBody::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 10px;
+}
+
+.popoverBody::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  transition: background 0.2s;
+}
+
+.popoverBody::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.emptyState {
+  padding: 40px 20px;
+}
+
+.notificationItem {
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.notificationItem:hover {
+  background-color: #f5f5f5;
+}
+
+.notificationItem.unread {
+  background-color: #e6f7ff;
+  border-left: 3px solid #1890ff;
+}
+
+.notificationItem.unread:hover {
+  background-color: #bae7ff;
+}
+
+.notificationContent {
+  width: 100%;
+}
+
+.notificationHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.notificationTitle {
+  font-size: 14px;
+  margin: 0;
+}
+
+.notificationTime {
+  font-size: 12px;
+}
+
+.notificationText {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.65);
+  line-height: 1.5;
+}
+
+.deleteButton {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.notificationItem:hover .deleteButton {
+  opacity: 1;
+}
+
