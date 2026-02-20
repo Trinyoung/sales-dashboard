@@ -213,7 +213,7 @@ export abstract class BaseSyncService extends EventEmitter implements ISyncServi
   ): Promise<{ success: boolean; count: number }> {
     console.log(`[${this.platform}] uploadOrders 进入，orders.length=${orders.length}`);
     try {
-      const batchSize = 500;
+      const batchSize = 50;
       let totalUploaded = 0;
       for (let i = 0; i < orders.length; i += batchSize) {
         const batch = orders.slice(i, i + batchSize);

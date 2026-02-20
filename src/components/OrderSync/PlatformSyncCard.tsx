@@ -34,6 +34,10 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
   const [dateRange, setDateRange] = useState<[Dayjs | null, Dayjs | null]>([dayjs(), dayjs()]);
   const [jdStationNo, setJdStationNoState] = useState<string>('');
   const [jdStationNoInput, setJdStationNoInput] = useState<string>('');
+  const [curlCommands, setCurlCommands] = useState<{
+    count?: string;
+    list?: string;
+  }>({});
   const { theme } = useTheme();
 
   useEffect(() => {
@@ -44,6 +48,14 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
     const statusHandler = (data: any) => {
       if (data.platform === platform) {
         setSyncProgress(data.message);
+        
+        // 处理 curl 命令
+        if (data.data?.type === 'curl' && data.data?.command) {
+          setCurlCommands(prev => ({
+            ...prev,
+            [data.data.curlType]: data.data.command
+          }));
+        }
       }
     };
 
@@ -102,6 +114,7 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
     setSyncStatus('syncing');
     setSyncProgress('开始同步...');
     setSyncResult(null);
+    setCurlCommands({});
 
     try {
       let result;
@@ -373,6 +386,99 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
               ✅ 同步成功：共 {syncResult.orderCount} 条订单，上传 {syncResult.uploadedCount} 条
               {syncResult.failedCount ? `，失败 ${syncResult.failedCount} 条` : ''}
             </Text>
+          </div>
+        )}
+
+        {/* CURL 命令显示 */}
+        {(curlCommands.count || curlCommands.list) && (
+          <div style={{ marginTop: 16 }}>
+            <Text strong style={{ display: 'block', marginBottom: 8 }}>CURL 命令（可复制到 Postman 测试）</Text>
+            
+            {curlCommands.count && (
+              <Card
+                size="small"
+                style={{
+                  marginBottom: 8,
+                  border: `1px solid ${theme.colors.border}`,
+                  borderRadius: 8,
+                }}
+              >
+                <div style={{ marginBottom: 8 }}>
+                  <Text type="secondary" style={{ fontSize: 12 }}>订单计数接口</Text>
+                </div>
+                <div
+                  style={{
+                    padding: 12,
+                    backgroundColor: theme.colors.surface,
+                    borderRadius: 4,
+                    border: `1px solid ${theme.colors.border}`,
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    whiteSpace: 'pre-wrap',
+                    overflow: 'auto',
+                    maxHeight: 200,
+                  }}
+                >
+                  {curlCommands.count}
+                </div>
+                <Button
+                  size="small"
+                  icon={<CopyOutlined />}
+                  onClick={async () => {
+                    if (curlCommands.count) {
+                      await navigator.clipboard.writeText(curlCommands.count);
+                      message.success('订单计数接口 curl 已复制');
+                    }
+                  }}
+                  style={{ marginTop: 8, float: 'right' }}
+                >
+                  复制
+                </Button>
+              </Card>
+            )}
+            
+            {curlCommands.list && (
+              <Card
+                size="small"
+                style={{
+                  marginBottom: 8,
+                  border: `1px solid ${theme.colors.border}`,
+                  borderRadius: 8,
+                }}
+              >
+                <div style={{ marginBottom: 8 }}>
+                  <Text type="secondary" style={{ fontSize: 12 }}>订单列表接口</Text>
+                </div>
+                <div
+                  style={{
+                    padding: 12,
+                    backgroundColor: theme.colors.surface,
+                    borderRadius: 4,
+                    border: `1px solid ${theme.colors.border}`,
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    whiteSpace: 'pre-wrap',
+                    overflow: 'auto',
+                    maxHeight: 200,
+                  }}
+                >
+                  {curlCommands.list}
+                </div>
+                <Button
+                  size="small"
+                  icon={<CopyOutlined />}
+                  onClick={async () => {
+                    if (curlCommands.list) {
+                      await navigator.clipboard.writeText(curlCommands.list);
+                      message.success('订单列表接口 curl 已复制');
+                    }
+                  }}
+                  style={{ marginTop: 8, float: 'right' }}
+                >
+                  复制
+                </Button>
+              </Card>
+            )}
           </div>
         )}
 

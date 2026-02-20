@@ -294,7 +294,7 @@ export class ElemeSyncService extends BaseSyncService {
 
       // 等待订单接口被调用（最多等待 15 秒）
       console.log('[ElemeSyncService] 等待订单接口被调用...');
-      const maxWaitTime = 15000;
+      const maxWaitTime = 150000;
       const startTime = Date.now();
       
       while (!capturedConfig && Date.now() - startTime < maxWaitTime) {
@@ -390,12 +390,12 @@ export class ElemeSyncService extends BaseSyncService {
     // 步骤1: 尝试加载保存的配置
     let orderConfig = await this.loadConfig();
 
-    // 步骤2: 如果没有配置，拦截页面获取
-    if (!orderConfig) {
-      console.log('[ElemeSyncService] 未找到配置文件，首次拦截页面获取配置');
+    // 步骤2: 如果没有配置或配置过期，拦截页面获取
+    if (!orderConfig || this.isConfigExpired(orderConfig)) {
+      console.log(!orderConfig ? '[ElemeSyncService] 未找到配置文件' : '[ElemeSyncService] 配置已过期');
       this.emit('status', {
         platform: this.platform,
-        message: '首次运行，正在获取配置信息...',
+        message: !orderConfig ? '首次运行，正在获取配置信息...' : '配置已过期，正在更新...',
       });
       
       orderConfig = await this.captureConfigFromOrderPage();
@@ -583,6 +583,18 @@ export class ElemeSyncService extends BaseSyncService {
       console.log(`[ElemeSyncService] 请求体:`, JSON.stringify(body, null, 2));
       console.log(`[ElemeSyncService] 请求头:`, JSON.stringify(headers, null, 2));
 
+      // 生成 curl 命令，方便在 Postman 中测试
+      const curlCommand = this.generateCurlCommand(ElemeSyncService.COUNT_API_URL, headers, body);
+      this.emit('status', {
+        platform: this.platform,
+        message: `订单计数接口 curl 命令已生成`,
+        data: {
+          type: 'curl',
+          curlType: 'count',
+          command: curlCommand
+        }
+      });
+
       this.emit('status', {
         platform: this.platform,
         message: '正在获取订单总数...',
@@ -606,6 +618,7 @@ export class ElemeSyncService extends BaseSyncService {
                 status: response.status,
                 statusText: response.statusText,
                 error: `HTTP ${response.status}: ${text.substring(0, 200)}`,
+                isAuthError: response.status === 401 || response.status === 403 || text.includes('认证') || text.includes('过期') || text.includes('登录'),
               };
             }
 
@@ -631,12 +644,21 @@ export class ElemeSyncService extends BaseSyncService {
         }
       );
 
-      await page.close();
-
       console.log(`[ElemeSyncService] 计数接口响应状态: ${response.status || '未知'} ${response.statusText || ''}`);
 
       if (!response.success) {
         console.log(`[ElemeSyncService] ❌ 计数接口请求失败: ${response.error}`);
+        
+        // 检测是否是认证错误
+        if (response.isAuthError) {
+          console.log('[ElemeSyncService] ❌ 认证错误，可能是 bx-et 过期');
+          this.emit('error', {
+            platform: this.platform,
+            error: '认证已过期，请重新登录',
+          });
+          return null;
+        }
+        
         this.emit('error', {
           platform: this.platform,
           error: `订单计数接口请求失败: ${response.error}`,
@@ -669,7 +691,6 @@ export class ElemeSyncService extends BaseSyncService {
 
       return totalCount;
     } catch (e) {
-      await page.close();
       const msg = e instanceof Error ? e.message : String(e);
       console.log(`[ElemeSyncService] ❌ 计数接口请求异常:`, e);
       this.emit('error', {
@@ -688,7 +709,8 @@ export class ElemeSyncService extends BaseSyncService {
   private async fetchOrdersWithConfig(
     startDate: string,
     endDate: string,
-    orderConfig: ElemeOrderConfig
+    orderConfig: ElemeOrderConfig,
+    retryCount: number = 0
   ): Promise<any[] | null> {
     const beginTime = `${startDate}T00:00:00`;
     const endTime = `${endDate}T23:59:59`;
@@ -743,6 +765,21 @@ export class ElemeSyncService extends BaseSyncService {
       if (!notInLoginPage) {
         console.log('[ElemeSyncService] ❌ 已跳转到登录页，需先登录');
         await page.close();
+        
+        // 尝试重新获取配置
+        if (retryCount < 2) {
+          console.log('[ElemeSyncService] 尝试重新获取配置...');
+          this.emit('status', {
+            platform: this.platform,
+            message: '认证已过期，正在重新获取配置...',
+          });
+          
+          const newConfig = await this.captureConfigFromOrderPage();
+          if (newConfig) {
+            return this.fetchOrdersWithConfig(startDate, endDate, newConfig, retryCount + 1);
+          }
+        }
+        
         this.emit('error', {
           platform: this.platform,
           error: '未登录饿了么，请先完成登录',
@@ -760,10 +797,28 @@ export class ElemeSyncService extends BaseSyncService {
       }
 
       // 第一步：获取总订单数
-      // const totalCount = await this.getOrderCount(page, startDate, endDate, orderConfig);
-      const totalCount = 20;
+      const totalCount = await this.getOrderCount(page, startDate, endDate, orderConfig);
       if (totalCount === null) {
         console.log('[ElemeSyncService] ❌ 获取订单总数失败，使用默认单次请求');
+        
+        // 尝试重新获取配置
+        if (retryCount < 2) {
+          console.log('[ElemeSyncService] 可能是 bx-et 过期，尝试重新获取配置...');
+          this.emit('status', {
+            platform: this.platform,
+            message: '认证可能已过期，正在重新获取配置...',
+          });
+          
+          await page.close();
+          const newConfig = await this.captureConfigFromOrderPage();
+          if (newConfig) {
+            return this.fetchOrdersWithConfig(startDate, endDate, newConfig, retryCount + 1);
+          }
+          // 如果重新获取配置失败，创建新页面继续执行
+          context = await this.getContext(true);
+          page = await context.newPage();
+        }
+        
         // 如果获取总订单数失败，使用默认单次请求
         const orders = await this.fetchOrdersPage(page, orderConfig, beginTime, endTime, 0, ElemeSyncService.DEFAULT_LIMIT);
         await page.close();
@@ -796,6 +851,22 @@ export class ElemeSyncService extends BaseSyncService {
         const pageOrders = await this.fetchOrdersPage(page, orderConfig, beginTime, endTime, offset, limit);
         if (!pageOrders || !Array.isArray(pageOrders)) {
           console.log(`[ElemeSyncService] ❌ 获取第 ${pageIndex + 1} 页失败，停止分页`);
+          
+          // 尝试重新获取配置
+          if (retryCount < 2) {
+            console.log('[ElemeSyncService] 可能是 bx-et 过期，尝试重新获取配置...');
+            this.emit('status', {
+              platform: this.platform,
+              message: '认证可能已过期，正在重新获取配置...',
+            });
+            
+            await page.close();
+            const newConfig = await this.captureConfigFromOrderPage();
+            if (newConfig) {
+              return this.fetchOrdersWithConfig(startDate, endDate, newConfig, retryCount + 1);
+            }
+          }
+          
           break;
         }
 
@@ -816,12 +887,63 @@ export class ElemeSyncService extends BaseSyncService {
       await page.close();
       const msg = e instanceof Error ? e.message : String(e);
       console.log(`[ElemeSyncService] ❌ 请求异常:`, e);
+      
+      // 尝试重新获取配置
+      if (retryCount < 2) {
+        console.log('[ElemeSyncService] 可能是 bx-et 过期，尝试重新获取配置...');
+        this.emit('status', {
+          platform: this.platform,
+          message: '认证可能已过期，正在重新获取配置...',
+        });
+        
+        const newConfig = await this.captureConfigFromOrderPage();
+        if (newConfig) {
+          return this.fetchOrdersWithConfig(startDate, endDate, newConfig, retryCount + 1);
+        }
+      }
+      
       this.emit('error', {
         platform: this.platform,
         error: `直接请求订单接口失败: ${msg}`,
       });
       return null;
     }
+  }
+
+/**
+   * 检查配置是否过期
+   * @param orderConfig 订单配置
+   * @returns 是否过期
+   */
+  private isConfigExpired(orderConfig: ElemeOrderConfig): boolean {
+    const capturedAt = new Date(orderConfig.capturedAt);
+    const now = new Date();
+    const diffHours = (now.getTime() - capturedAt.getTime()) / (1000 * 60 * 60);
+    return diffHours > 24; // 配置超过 24 小时认为过期
+  }
+
+  /**
+   * 生成 curl 命令，方便在 Postman 中测试
+   * @param url 请求 URL
+   * @param headers 请求头
+   * @param body 请求体
+   * @returns curl 命令字符串
+   */
+  private generateCurlCommand(url: string, headers: Record<string, string>, body: any): string {
+    let curlCommand = `curl '${url}' \\\n`;
+    
+    // 添加请求头
+    Object.entries(headers).forEach(([key, value]) => {
+      curlCommand += `  -H '${key}: ${value}' \\\n`;
+    });
+    
+    // 添加请求体
+    curlCommand += `  --data-raw '${JSON.stringify(body)}' \\\n`;
+    
+    // 添加压缩选项
+    curlCommand += `  --compressed`;
+    
+    return curlCommand;
   }
 
   /**
@@ -869,6 +991,18 @@ export class ElemeSyncService extends BaseSyncService {
       };
 
       console.log(`[ElemeSyncService] 发起请求：offset=${offset}, limit=${limit}`);
+      
+      // 生成 curl 命令，方便在 Postman 中测试
+      const curlCommand = this.generateCurlCommand(ElemeSyncService.ORDER_API_URL, headers, body);
+      this.emit('status', {
+        platform: this.platform,
+        message: `订单列表接口 curl 命令已生成`,
+        data: {
+          type: 'curl',
+          curlType: 'list',
+          command: curlCommand
+        }
+      });
 
       // 在浏览器环境中执行 fetch（对齐后端实现，关键：credentials: 'include'）
       const response = await page.evaluate(
@@ -888,6 +1022,7 @@ export class ElemeSyncService extends BaseSyncService {
                 status: response.status,
                 statusText: response.statusText,
                 error: `HTTP ${response.status}: ${text.substring(0, 200)}`,
+                isAuthError: response.status === 401 || response.status === 403 || text.includes('认证') || text.includes('过期') || text.includes('登录'),
               };
             }
 
@@ -917,6 +1052,17 @@ export class ElemeSyncService extends BaseSyncService {
 
       if (!response.success) {
         console.log(`[ElemeSyncService] ❌ 接口请求失败: ${response.error}`);
+        
+        // 检测是否是认证错误
+        if (response.isAuthError) {
+          console.log('[ElemeSyncService] ❌ 认证错误，可能是 bx-et 过期');
+          this.emit('error', {
+            platform: this.platform,
+            error: '认证已过期，请重新登录',
+          });
+          return null;
+        }
+        
         this.emit('error', {
           platform: this.platform,
           error: `订单接口请求失败: ${response.error}`,
@@ -941,7 +1087,7 @@ export class ElemeSyncService extends BaseSyncService {
         return null;
       }
 
-      console.log(`[ElemeSyncService] ✅ 接口返回数据:`, JSON.stringify(data, null, 2));
+      // console.log(`[ElemeSyncService] ✅ 接口返回数据:`, JSON.stringify(data, null, 2));
 
       const orders =
         data?.result?.orders ??
