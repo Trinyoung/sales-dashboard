@@ -32,7 +32,12 @@ export interface UnifiedOrder {
   distance?: string;
   items: OrderItem[];
   /** 精简备份：仅保留必要字段，减小上传体积 */
-  orderData: { orderId: string; storeId: string; orderTime: string; platform: string };
+  orderData: {
+    orderId: string;
+    storeId: string;
+    orderTime: string;
+    platform: string;
+  };
   syncedAt: Date;
   dataVersion: string;
 }

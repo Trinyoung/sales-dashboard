@@ -14,7 +14,7 @@ interface LogoProps {
 const Logo: React.FC<LogoProps> = ({ size = 32, className, src }) => {
   // 优先使用传入的src，其次使用public目录下的logo文件
   const logoPath = src || '/logo.png';
-  
+
   // 尝试使用图片，如果失败则使用SVG
   const [imageError, setImageError] = React.useState(false);
 
@@ -52,14 +52,14 @@ const Logo: React.FC<LogoProps> = ({ size = 32, className, src }) => {
     >
       {/* 背景圆形 */}
       <circle cx="32" cy="32" r="30" fill="url(#gradient1)" opacity="0.1" />
-      
+
       {/* 数据柱状图 */}
       <rect x="12" y="40" width="6" height="12" rx="2" fill="url(#gradient1)" />
       <rect x="20" y="32" width="6" height="20" rx="2" fill="url(#gradient1)" />
       <rect x="28" y="24" width="6" height="28" rx="2" fill="url(#gradient2)" />
       <rect x="36" y="28" width="6" height="24" rx="2" fill="url(#gradient2)" />
       <rect x="44" y="36" width="6" height="16" rx="2" fill="url(#gradient2)" />
-      
+
       {/* 折线图 */}
       <path
         d="M 12 48 L 20 40 L 28 32 L 36 36 L 44 44"
@@ -69,14 +69,14 @@ const Logo: React.FC<LogoProps> = ({ size = 32, className, src }) => {
         strokeLinejoin="round"
         fill="none"
       />
-      
+
       {/* 数据点 */}
       <circle cx="12" cy="48" r="2.5" fill="url(#gradient2)" />
       <circle cx="20" cy="40" r="2.5" fill="url(#gradient2)" />
       <circle cx="28" cy="32" r="2.5" fill="url(#gradient2)" />
       <circle cx="36" cy="36" r="2.5" fill="url(#gradient2)" />
       <circle cx="44" cy="44" r="2.5" fill="url(#gradient2)" />
-      
+
       {/* 渐变定义 */}
       <defs>
         <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">

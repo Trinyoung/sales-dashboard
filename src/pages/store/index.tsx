@@ -16,10 +16,22 @@ import {
   Col,
   Tag,
 } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
+import {
+  PlusOutlined,
+  EditOutlined,
+  DeleteOutlined,
+  SearchOutlined,
+} from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import useStores from './hook';
-import { Store, StoreCreate, StoreUpdate, StorePlatformCodes, PLATFORM_NAMES, Platform } from './models';
+import {
+  Store,
+  StoreCreate,
+  StoreUpdate,
+  StorePlatformCodes,
+  PLATFORM_NAMES,
+  Platform,
+} from './models';
 
 const { Title } = Typography;
 const { TextArea } = Input;
@@ -39,10 +51,16 @@ const StoreForm: React.FC<{
       if (initialValues) {
         // 将对象格式的 platformCodes 转换为表单需要的格式
         const platformCodesArray = [
-          { platform: 'meituan', code: initialValues.platformCodes?.meituan || '' },
+          {
+            platform: 'meituan',
+            code: initialValues.platformCodes?.meituan || '',
+          },
           { platform: 'elem', code: initialValues.platformCodes?.eleme || '' }, // 注意：前端用 elem，后端用 eleme
           { platform: 'jd', code: initialValues.platformCodes?.jd || '' },
-          { platform: 'offline', code: initialValues.platformCodes?.offline || '' },
+          {
+            platform: 'offline',
+            code: initialValues.platformCodes?.offline || '',
+          },
         ];
         form.setFieldsValue({
           storeName: initialValues.storeName,
@@ -69,16 +87,19 @@ const StoreForm: React.FC<{
     try {
       const values = await form.validateFields();
       setSubmitting(true);
-      
+
       // 将表单的平台代码数组转换为后端需要的对象格式
       const platformCodes: StorePlatformCodes = {};
-      values.platformCodes.forEach((pc: { platform: Platform; code: string }) => {
-        if (pc.code.trim() !== '') {
-          // 注意：elem 在前端，但后端使用 eleme
-          const platformKey = pc.platform === 'elem' ? 'eleme' : pc.platform;
-          platformCodes[platformKey as keyof StorePlatformCodes] = pc.code.trim();
+      values.platformCodes.forEach(
+        (pc: { platform: Platform; code: string }) => {
+          if (pc.code.trim() !== '') {
+            // 注意：elem 在前端，但后端使用 eleme
+            const platformKey = pc.platform === 'elem' ? 'eleme' : pc.platform;
+            platformCodes[platformKey as keyof StorePlatformCodes] =
+              pc.code.trim();
+          }
         }
-      });
+      );
 
       const submitData = {
         storeName: values.storeName,
@@ -88,11 +109,14 @@ const StoreForm: React.FC<{
       };
 
       if (initialValues?._id) {
-        await onSubmit({ ...submitData, _id: initialValues._id } as StoreUpdate);
+        await onSubmit({
+          ...submitData,
+          _id: initialValues._id,
+        } as StoreUpdate);
       } else {
         await onSubmit(submitData as StoreCreate);
       }
-      
+
       form.resetFields();
       onCancel();
     } catch (error) {
@@ -140,22 +164,20 @@ const StoreForm: React.FC<{
           <TextArea rows={2} placeholder="请输入门店地址" />
         </Form.Item>
 
-        <Form.Item
-          name="storeCode"
-          label="门店代码"
-        >
+        <Form.Item name="storeCode" label="门店代码">
           <Input placeholder="请输入门店代码（可选）" />
         </Form.Item>
 
-        <Form.Item
-          name="platformCodes"
-          label="平台代码"
-        >
+        <Form.Item name="platformCodes" label="平台代码">
           <Form.List name="platformCodes">
-            {(fields) => (
+            {fields => (
               <>
                 {fields.map(({ key, name, ...restField }) => {
-                  const platform = form.getFieldValue(['platformCodes', name, 'platform']) as Platform;
+                  const platform = form.getFieldValue([
+                    'platformCodes',
+                    name,
+                    'platform',
+                  ]) as Platform;
                   return (
                     <Form.Item
                       key={key}
@@ -167,9 +189,17 @@ const StoreForm: React.FC<{
                     </Form.Item>
                   );
                 })}
-                <Space direction="vertical" style={{ width: '100%' }} size="middle">
+                <Space
+                  direction="vertical"
+                  style={{ width: '100%' }}
+                  size="middle"
+                >
                   {fields.map(({ key, name, ...restField }) => {
-                    const platform = form.getFieldValue(['platformCodes', name, 'platform']) as Platform;
+                    const platform = form.getFieldValue([
+                      'platformCodes',
+                      name,
+                      'platform',
+                    ]) as Platform;
                     return (
                       <Row key={key} gutter={16}>
                         <Col span={6}>
@@ -185,7 +215,9 @@ const StoreForm: React.FC<{
                             name={[name, 'code']}
                             noStyle
                           >
-                            <Input placeholder={`请输入${PLATFORM_NAMES[platform]}平台代码`} />
+                            <Input
+                              placeholder={`请输入${PLATFORM_NAMES[platform]}平台代码`}
+                            />
                           </Form.Item>
                         </Col>
                       </Row>
@@ -202,7 +234,14 @@ const StoreForm: React.FC<{
 };
 
 const StoreManagement: React.FC = () => {
-  const { stores, loading, fetchStores, createStore, updateStore, deleteStore } = useStores();
+  const {
+    stores,
+    loading,
+    fetchStores,
+    createStore,
+    updateStore,
+    deleteStore,
+  } = useStores();
   const [formVisible, setFormVisible] = useState(false);
   const [editingStore, setEditingStore] = useState<Store | undefined>();
 
@@ -259,7 +298,10 @@ const StoreManagement: React.FC = () => {
       key: 'platformCodes',
       width: 300,
       render: (_: any, record: Store) => {
-        if (!record.platformCodes || Object.keys(record.platformCodes).length === 0) {
+        if (
+          !record.platformCodes ||
+          Object.keys(record.platformCodes).length === 0
+        ) {
           return <span style={{ color: '#8c8c8c' }}>暂无</span>;
         }
         return (
@@ -308,11 +350,7 @@ const StoreManagement: React.FC = () => {
             okText="确定"
             cancelText="取消"
           >
-            <Button
-              type="link"
-              danger
-              icon={<DeleteOutlined />}
-            >
+            <Button type="link" danger icon={<DeleteOutlined />}>
               删除
             </Button>
           </Popconfirm>
@@ -339,11 +377,7 @@ const StoreManagement: React.FC = () => {
         }}
       >
         <Space>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleCreate}
-          >
+          <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
             创建门店
           </Button>
         </Space>
@@ -365,7 +399,7 @@ const StoreManagement: React.FC = () => {
           pagination={{
             pageSize: 20,
             showSizeChanger: true,
-            showTotal: (total) => `共 ${total} 条记录`,
+            showTotal: total => `共 ${total} 条记录`,
             pageSizeOptions: ['10', '20', '50', '100'],
           }}
           scroll={{ x: 1000 }}

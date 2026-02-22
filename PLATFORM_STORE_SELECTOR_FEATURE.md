@@ -20,8 +20,8 @@
 import { Select, Tag } from 'antd';
 
 // 新增图标
-import { 
-  ShopOutlined, 
+import {
+  ShopOutlined,
   EnvironmentOutlined,
   InfoCircleOutlined,
 } from '@ant-design/icons';
@@ -56,7 +56,7 @@ const fetchStores = async () => {
   try {
     const response = await storeService.getStores();
     setStores(response);
-    
+
     // 如果有上次选中的门店，但门店列表中不存在了，清除选择
     if (selectedStore && !response.find(s => s._id === selectedStore)) {
       setSelectedStore(undefined);
@@ -88,9 +88,9 @@ const handleStoreChange = (storeId: string) => {
 
 ```typescript
 useEffect(() => {
-  fetchStores();        // ✅ 新增：获取门店列表
+  fetchStores(); // ✅ 新增：获取门店列表
   fetchPlatformStatus(); // 原有：获取平台状态
-  
+
   // ... 其他原有逻辑
 }, []);
 ```
@@ -117,7 +117,7 @@ useEffect(() => {
       <ShopOutlined style={{ fontSize: 18, color: theme.colors.primary }} />
       <Text strong style={{ fontSize: 15 }}>当前门店</Text>
     </div>
-    
+
     {/* 门店选择器 */}
     <Select
       value={selectedStore}
@@ -130,8 +130,8 @@ useEffect(() => {
       optionLabelProp="label"
     >
       {stores.map(store => (
-        <Option 
-          key={store._id} 
+        <Option
+          key={store._id}
           value={store._id!}
           label={store.storeName}
         >
@@ -160,10 +160,10 @@ useEffect(() => {
         </Option>
       ))}
     </Select>
-    
+
     {/* 当前选中门店信息展示 */}
     {currentStore && (
-      <div style={{ 
+      <div style={{
         padding: '12px 16px',
         borderRadius: 8,
         backgroundColor: 'rgba(24, 144, 255, 0.08)',
@@ -222,12 +222,14 @@ useEffect(() => {
 ### 3. 门店信息展示
 
 **下拉选项中显示：**
+
 - 门店图标
 - 门店名称（加粗）
 - 门店地址（带定位图标）
 - 门店编号（Tag 标签）
 
 **选中后在卡片底部显示：**
+
 - 门店名称
 - 门店地址
 - 支持的平台标签（美团/饿了么/京东）
@@ -284,6 +286,7 @@ useEffect(() => {
 **请求参数：** 无（可选 query 参数）
 
 **响应数据：**
+
 ```typescript
 Store[] // 门店数组
 
@@ -307,9 +310,9 @@ interface Store {
 
 ### localStorage 键值
 
-| 键名 | 类型 | 说明 |
-|------|------|------|
-| `selectedStoreId` | string | 当前选中的门店 ID (_id) |
+| 键名              | 类型   | 说明                     |
+| ----------------- | ------ | ------------------------ |
+| `selectedStoreId` | string | 当前选中的门店 ID (\_id) |
 
 ### 读取逻辑
 

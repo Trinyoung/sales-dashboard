@@ -57,9 +57,9 @@ export class OrderSyncSchedulerService extends EventEmitter {
     this.jdSync = jdSync;
 
     // 转发各平台同步事件
-    [elemeSync, meituanSync, jdSync].forEach((s) => {
-      s.on('status', (d) => this.emit('status', d));
-      s.on('error', (d) => this.emit('error', d));
+    [elemeSync, meituanSync, jdSync].forEach(s => {
+      s.on('status', d => this.emit('status', d));
+      s.on('error', d => this.emit('error', d));
     });
   }
 
@@ -112,7 +112,9 @@ export class OrderSyncSchedulerService extends EventEmitter {
     this.config.enabled = true;
     this.timerId = setInterval(() => this.checkAndRun(), CHECK_INTERVAL_MS);
     const next = this.getNextRunTime();
-    console.log(`[OrderSyncScheduler] 定时任务已启动，下次执行: ${next?.toLocaleString('zh-CN')}`);
+    console.log(
+      `[OrderSyncScheduler] 定时任务已启动，下次执行: ${next?.toLocaleString('zh-CN')}`
+    );
   }
 
   /**
@@ -157,7 +159,10 @@ export class OrderSyncSchedulerService extends EventEmitter {
     try {
       // 1. 美团
       try {
-        this.emit('status', { platform: 'meituan', message: '[定时] 开始同步美团订单...' });
+        this.emit('status', {
+          platform: 'meituan',
+          message: '[定时] 开始同步美团订单...',
+        });
         results.meituan = await this.meituanSync.syncDateRange(today, today);
       } catch (e) {
         const msg = e instanceof Error ? e.message : '未知错误';
@@ -167,7 +172,10 @@ export class OrderSyncSchedulerService extends EventEmitter {
 
       // 2. 饿了么
       try {
-        this.emit('status', { platform: 'eleme', message: '[定时] 开始同步饿了么订单...' });
+        this.emit('status', {
+          platform: 'eleme',
+          message: '[定时] 开始同步饿了么订单...',
+        });
         results.eleme = await this.elemeSync.syncDateRange(today, today);
       } catch (e) {
         const msg = e instanceof Error ? e.message : '未知错误';
@@ -178,7 +186,10 @@ export class OrderSyncSchedulerService extends EventEmitter {
       // 3. 京东 - 可配置跳过（接口易触发 601 风控，线上可关闭以降低事故风险）
       if (this.config.includeJd !== false) {
         try {
-          this.emit('status', { platform: 'jd', message: '[定时] 开始同步京东订单...' });
+          this.emit('status', {
+            platform: 'jd',
+            message: '[定时] 开始同步京东订单...',
+          });
           results.jd = await this.jdSync.syncDateRange(today, today);
         } catch (e) {
           const msg = e instanceof Error ? e.message : '未知错误';
@@ -186,15 +197,20 @@ export class OrderSyncSchedulerService extends EventEmitter {
           console.error('[OrderSyncScheduler] 京东同步失败:', msg);
         }
       } else {
-        results.jd = { success: false, message: '已关闭京东定时同步（规避 601 风控）' };
+        results.jd = {
+          success: false,
+          message: '已关闭京东定时同步（规避 601 风控）',
+        };
         console.log('[OrderSyncScheduler] 已跳过京东同步（includeJd=false）');
       }
 
       this.lastRunAt = new Date().toISOString();
       this.lastResult = results;
 
-      const successCount = Object.values(results).filter((r) => r.success).length;
-      console.log(`[OrderSyncScheduler] 定时同步完成: ${successCount}/3 平台成功`);
+      const successCount = Object.values(results).filter(r => r.success).length;
+      console.log(
+        `[OrderSyncScheduler] 定时同步完成: ${successCount}/3 平台成功`
+      );
     } finally {
       this.isRunning = false;
     }

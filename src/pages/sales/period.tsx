@@ -1,5 +1,4 @@
-
 const PeriodSales = () => {
-  return <></>
-}
+  return <></>;
+};
 export default PeriodSales;

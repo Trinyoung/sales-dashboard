@@ -1,6 +1,12 @@
 import { EventEmitter } from 'events';
 import type { Page, BrowserContext } from 'playwright';
-import type { Platform, LoginOptions, StatusEventData, ErrorEventData, IPlaywrightService } from '../types.js';
+import type {
+  Platform,
+  LoginOptions,
+  StatusEventData,
+  ErrorEventData,
+  IPlaywrightService,
+} from '../types.js';
 import { saveCookies, clearCookies } from '../platform-cookie-store.service.js';
 
 /**
@@ -37,25 +43,30 @@ export class BaseLoginService extends EventEmitter {
    * @param shopId 可选的店铺ID
    * @returns 缓存的登录状态，如果缓存不存在或已过期则返回 null
    */
-  protected getCachedLoginStatus(platform: Platform, shopId?: string): boolean | null {
+  protected getCachedLoginStatus(
+    platform: Platform,
+    shopId?: string
+  ): boolean | null {
     const cacheKey = `${platform}-${shopId || 'default'}`;
     const cached = BaseLoginService.loginStatusCache.get(cacheKey);
-    
+
     if (!cached) {
       return null;
     }
-    
+
     const now = Date.now();
     const age = now - cached.timestamp;
-    
+
     // 检查缓存是否过期
     if (age > BaseLoginService.CACHE_DURATION) {
       console.log(`[${platform}] 缓存已过期（${Math.round(age / 1000)}秒前）`);
       BaseLoginService.loginStatusCache.delete(cacheKey);
       return null;
     }
-    
-    console.log(`[${platform}] ✓ 使用缓存结果（${Math.round(age / 1000)}秒前）: ${cached.isLoggedIn ? '已登录' : '未登录'}`);
+
+    console.log(
+      `[${platform}] ✓ 使用缓存结果（${Math.round(age / 1000)}秒前）: ${cached.isLoggedIn ? '已登录' : '未登录'}`
+    );
     return cached.isLoggedIn;
   }
 
@@ -65,13 +76,19 @@ export class BaseLoginService extends EventEmitter {
    * @param isLoggedIn 登录状态
    * @param shopId 可选的店铺ID
    */
-  protected setCachedLoginStatus(platform: Platform, isLoggedIn: boolean, shopId?: string): void {
+  protected setCachedLoginStatus(
+    platform: Platform,
+    isLoggedIn: boolean,
+    shopId?: string
+  ): void {
     const cacheKey = `${platform}-${shopId || 'default'}`;
     BaseLoginService.loginStatusCache.set(cacheKey, {
       isLoggedIn,
-      timestamp: Date.now()
+      timestamp: Date.now(),
     });
-    console.log(`[${platform}] 缓存已更新: ${isLoggedIn ? '已登录' : '未登录'}`);
+    console.log(
+      `[${platform}] 缓存已更新: ${isLoggedIn ? '已登录' : '未登录'}`
+    );
   }
 
   /**
@@ -86,11 +103,11 @@ export class BaseLoginService extends EventEmitter {
         keysToDelete.push(key);
       }
     });
-    
+
     keysToDelete.forEach(key => {
       BaseLoginService.loginStatusCache.delete(key);
     });
-    
+
     if (keysToDelete.length > 0) {
       console.log(`[${platform}] 已清除 ${keysToDelete.length} 个缓存项`);
     }
@@ -109,7 +126,7 @@ export class BaseLoginService extends EventEmitter {
 
     // 验证登录类型和参数
     const actualLoginType = loginType || 'qrcode'; // 默认为扫码登录
-    
+
     if (actualLoginType === 'password') {
       if (!options.username || !options.password) {
         throw new Error('账号密码登录需要提供用户名和密码');
@@ -119,7 +136,9 @@ export class BaseLoginService extends EventEmitter {
         throw new Error('短信验证码登录需要提供手机号和验证码');
       }
     } else if (actualLoginType !== 'qrcode') {
-      throw new Error(`不支持的登录类型: ${actualLoginType}，仅支持 qrcode、password 和 sms`);
+      throw new Error(
+        `不支持的登录类型: ${actualLoginType}，仅支持 qrcode、password 和 sms`
+      );
     }
 
     try {
@@ -139,9 +158,11 @@ export class BaseLoginService extends EventEmitter {
       });
 
       // 等待页面加载完成
-      await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {
-        // 忽略超时，继续执行
-      });
+      await page
+        .waitForLoadState('networkidle', { timeout: 10000 })
+        .catch(() => {
+          // 忽略超时，继续执行
+        });
       await page.waitForTimeout(2000);
 
       // 清除 Cookie 和本地存储（在页面加载后清除）
@@ -156,7 +177,9 @@ export class BaseLoginService extends EventEmitter {
       });
 
       // 如果清除后页面变成空白，重新加载
-      const pageContent = await page.evaluate(() => document.body?.innerText || '').catch(() => '');
+      const pageContent = await page
+        .evaluate(() => document.body?.innerText || '')
+        .catch(() => '');
       if (!pageContent || pageContent.trim().length < 10) {
         this.emit('status', {
           platform,
@@ -166,16 +189,23 @@ export class BaseLoginService extends EventEmitter {
           waitUntil: 'domcontentloaded',
           timeout: 30000,
         });
-        await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+        await page
+          .waitForLoadState('networkidle', { timeout: 10000 })
+          .catch(() => {});
         await page.waitForTimeout(2000);
       }
 
       // 根据登录类型处理
       const actualLoginType = loginType || 'qrcode'; // 默认为扫码登录
       let success = false;
-      
+
       if (actualLoginType === 'password') {
-        success = await this.handlePasswordLogin(page, platform, options.username!, options.password!);
+        success = await this.handlePasswordLogin(
+          page,
+          platform,
+          options.username!,
+          options.password!
+        );
         if (success) {
           await page.waitForTimeout(1000);
           await this.saveCookiesToLocalStorage(platform, context);
@@ -183,9 +213,14 @@ export class BaseLoginService extends EventEmitter {
         await page.close();
       } else if (actualLoginType === 'sms') {
         // SMS 登录时，页面可能已经被 handleSmsLogin 复用或关闭，不需要在这里关闭
-        success = await this.handleSmsLogin(page, platform, options.mobile!, options.code!);
+        success = await this.handleSmsLogin(
+          page,
+          platform,
+          options.mobile!,
+          options.code!
+        );
         if (success && context) {
-          await new Promise((r) => setTimeout(r, 1000));
+          await new Promise(r => setTimeout(r, 1000));
           await this.saveCookiesToLocalStorage(platform, context);
         }
       } else if (actualLoginType === 'qrcode') {
@@ -211,10 +246,13 @@ export class BaseLoginService extends EventEmitter {
   /**
    * 登录成功后，将 Cookie 保存到 localStorage（快速登录检查用）
    */
-  protected async saveCookiesToLocalStorage(platform: Platform, context: BrowserContext): Promise<void> {
+  protected async saveCookiesToLocalStorage(
+    platform: Platform,
+    context: BrowserContext
+  ): Promise<void> {
     try {
       const cookies = await context.cookies();
-      const serializable = cookies.map((c) => ({
+      const serializable = cookies.map(c => ({
         name: c.name,
         value: c.value,
         domain: c.domain,
@@ -235,7 +273,12 @@ export class BaseLoginService extends EventEmitter {
    * 抽象方法：处理账号密码登录
    */
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async handlePasswordLogin(_page: Page, _platform: Platform, _username: string, _password: string): Promise<boolean> {
+  async handlePasswordLogin(
+    _page: Page,
+    _platform: Platform,
+    _username: string,
+    _password: string
+  ): Promise<boolean> {
     throw new Error('handlePasswordLogin 方法需要在子类中实现');
   }
 
@@ -243,7 +286,12 @@ export class BaseLoginService extends EventEmitter {
    * 抽象方法：处理短信验证码登录
    */
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async handleSmsLogin(_page: Page, _platform: Platform, _mobile: string, _code: string): Promise<boolean> {
+  async handleSmsLogin(
+    _page: Page,
+    _platform: Platform,
+    _mobile: string,
+    _code: string
+  ): Promise<boolean> {
     throw new Error('handleSmsLogin 方法需要在子类中实现');
   }
 
@@ -267,7 +315,10 @@ export class BaseLoginService extends EventEmitter {
    * 抽象方法：发送验证码
    */
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  async sendVerificationCode(_platform: Platform, _mobile: string): Promise<boolean> {
+  async sendVerificationCode(
+    _platform: Platform,
+    _mobile: string
+  ): Promise<boolean> {
     throw new Error('sendVerificationCode 方法需要在子类中实现');
   }
 
@@ -275,9 +326,9 @@ export class BaseLoginService extends EventEmitter {
    * 退出登录
    * 清除 Cookie、本地存储，并关闭浏览器上下文
    * 即使没有登录状态，也会尝试删除数据目录
-   * 
+   *
    * 优化：使用异步删除，不阻塞用户操作，避免文件锁定问题
-   * 
+   *
    * 注意：不调用 getContext，而是直接关闭已存在的上下文，避免创建新的上下文导致文件被锁定
    */
   async logout(platform: Platform): Promise<boolean> {
@@ -336,24 +387,25 @@ export class BaseLoginService extends EventEmitter {
   /**
    * 在后台异步删除用户数据目录
    * 延迟删除可以避免文件锁定问题，因为浏览器进程有足够时间完全退出
-   * 
+   *
    * @param platform 平台名称
    * @param delay 延迟时间（毫秒），默认 30000ms（30秒，从10秒增加）
    */
   private deleteInBackground(platform: Platform, delay: number = 30000): void {
     console.log(`[${platform}] 将在 ${delay / 1000} 秒后异步删除数据目录`);
-    
+
     setTimeout(async () => {
       try {
         console.log(`[${platform}] 开始后台删除数据目录...`);
         await this.playwrightService.deleteUserDataDir(platform);
         console.log(`[${platform}] ✓ 后台删除成功`);
-        
+
         // 删除成功后，移除标记文件（如果存在）
         try {
           const path = await import('path');
           const fs = await import('fs/promises');
-          const userDataDir = await this.playwrightService.getUserDataDir(platform);
+          const userDataDir =
+            await this.playwrightService.getUserDataDir(platform);
           const markerFile = path.join(userDataDir, '.marked-for-deletion');
           await fs.unlink(markerFile).catch(() => {
             // 忽略错误
@@ -362,10 +414,11 @@ export class BaseLoginService extends EventEmitter {
           // 忽略错误
         }
       } catch (deleteError) {
-        const errorMessage = deleteError instanceof Error ? deleteError.message : '未知错误';
+        const errorMessage =
+          deleteError instanceof Error ? deleteError.message : '未知错误';
         console.error(`[${platform}] ✗ 后台删除失败: ${errorMessage}`);
         console.error(`[${platform}] 提示：数据目录将在下次应用启动时清理`);
-        
+
         // ✅ 失败时保持标记文件，供应用启动时清理
         // 标记文件已在 logout() 中创建
       }

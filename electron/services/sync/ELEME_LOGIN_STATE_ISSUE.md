@@ -10,11 +10,11 @@
 
 当前系统使用了**三个不同的域名**，导致 Cookie 无法跨域共享：
 
-| 场景 | 域名 | 代码位置 |
-|------|------|---------|
-| 登录流程 | `https://melody.shop.ele.me/login` | `PlaywrightService.getPlatformConfig()` → `loginUrl` |
-| 检查登录状态 | `https://napos-order-pc.faas.ele.me/` | `PlaywrightService.getPlatformConfig()` → `orderUrl` |
-| 同步订单 | `https://melody.shop.ele.me/app/shop/{shopId}/order__querying` | `ElemeSyncService.fetchOrdersWithConfig()` |
+| 场景         | 域名                                                           | 代码位置                                             |
+| ------------ | -------------------------------------------------------------- | ---------------------------------------------------- |
+| 登录流程     | `https://melody.shop.ele.me/login`                             | `PlaywrightService.getPlatformConfig()` → `loginUrl` |
+| 检查登录状态 | `https://napos-order-pc.faas.ele.me/`                          | `PlaywrightService.getPlatformConfig()` → `orderUrl` |
+| 同步订单     | `https://melody.shop.ele.me/app/shop/{shopId}/order__querying` | `ElemeSyncService.fetchOrdersWithConfig()`           |
 
 **问题分析：**
 
@@ -67,7 +67,7 @@ async checkLoginStatus(platform: Platform): Promise<boolean> {
   const allCookies = await context.cookies();
   const keyCookies = ['USERID', 'SID', 'ELEME_KEY', 'ubt_ssid', 'track_id', '_tb_token_', 'cookie2'];
   const foundCookies = allCookies.filter((c) => keyCookies.includes(c.name));
-  
+
   // ❌ 可能找不到 Cookie，因为：
   // 1. Cookie 设置在 melody.shop.ele.me 域下
   // 2. 当前访问的是 napos-order-pc.faas.ele.me
@@ -82,23 +82,23 @@ async checkLoginStatus(platform: Platform): Promise<boolean> {
 private async fetchOrdersWithConfig(...): Promise<any[] | null> {
   // ✅ 正确：访问的是 melody.shop.ele.me
   const orderPageUrl = `https://melody.shop.ele.me/app/shop/${orderConfig.shopId}/order__querying`;
-  await page.goto(orderPageUrl, { 
+  await page.goto(orderPageUrl, {
     waitUntil: 'domcontentloaded',
-    timeout: 10000 
+    timeout: 10000
   });
 
   // 检查登录状态
   const loginCheck = await page.evaluate(() => {
     const cookies = document.cookie;
     return {
-      hasCookies: 
+      hasCookies:
         cookies.includes('USERID') ||
         cookies.includes('SID') ||
         cookies.includes('ELEME_KEY'),
       notInLoginPage: !url.includes('/login'),
     };
   });
-  
+
   // ✅ 能找到 Cookie，因为域名一致
 }
 ```
@@ -106,6 +106,7 @@ private async fetchOrdersWithConfig(...): Promise<any[] | null> {
 ### 5. 为什么同一个页面不同时间登录状态不同
 
 **原因一：Cookie 过期**
+
 ```typescript
 // Cookie 有过期时间
 {
@@ -116,6 +117,7 @@ private async fetchOrdersWithConfig(...): Promise<any[] | null> {
 ```
 
 **原因二：Session Cookie vs Persistent Cookie**
+
 ```typescript
 // Session Cookie（关闭浏览器即失效）
 {
@@ -131,11 +133,13 @@ private async fetchOrdersWithConfig(...): Promise<any[] | null> {
 ```
 
 **原因三：风控 token 时效性**
+
 - 请求头中的 `bx-et` 是风控 token，有效期很短（几分钟到几小时）
 - 该 token 可能存储在 Cookie、LocalStorage 或动态生成
 - 过期后需要重新获取
 
 **原因四：页面重定向**
+
 ```typescript
 // 访问订单页面时：
 1. 如果登录有效 → 停留在订单页面
@@ -150,6 +154,7 @@ const isLoginPage = currentUrl.includes('/login');
 ## 问题影响
 
 ### 场景 1：登录成功后立即检查
+
 ```
 1. 用户在 melody.shop.ele.me/login 登录 ✅
 2. Cookie 保存在 melody.shop.ele.me 域下 ✅
@@ -158,6 +163,7 @@ const isLoginPage = currentUrl.includes('/login');
 ```
 
 ### 场景 2：同步订单成功但检查显示未登录
+
 ```
 1. 同步订单访问 melody.shop.ele.me/app/shop/.../order__querying ✅
 2. 能读取 Cookie，同步成功 ✅
@@ -166,6 +172,7 @@ const isLoginPage = currentUrl.includes('/login');
 ```
 
 ### 场景 3：时间导致的不一致
+
 ```
 T0: 登录成功，Cookie 有效期 30 分钟
 T1 (5分钟后): 检查登录状态 → "已登录" ✅
@@ -192,11 +199,13 @@ eleme: {
 ```
 
 **优点：**
+
 - Cookie 域名一致，登录状态检查准确
 - 与同步订单逻辑保持一致
 - 符合饿了么新版商家后台的访问方式
 
 **缺点：**
+
 - orderUrl 需要动态拼接 shopId
 - 需要从 Cookie 或配置中获取 shopId
 
@@ -228,7 +237,7 @@ async checkLoginStatus(platform: Platform): Promise<boolean> {
 ```typescript
 async checkLoginStatus(platform: Platform): Promise<boolean> {
   const context = await this.playwrightService.getContext(platform, true);
-  
+
   // 检查所有饿了么相关域名的 Cookie
   const domains = [
     'https://melody.shop.ele.me/',
@@ -240,16 +249,16 @@ async checkLoginStatus(platform: Platform): Promise<boolean> {
     await page.goto(domain, { waitUntil: 'domcontentloaded', timeout: 10000 });
     const cookies = await context.cookies();
     await page.close();
-    
-    const hasLoginCookie = cookies.some(c => 
+
+    const hasLoginCookie = cookies.some(c =>
       ['USERID', 'SID', 'ELEME_KEY'].includes(c.name)
     );
-    
+
     if (hasLoginCookie) {
       return true;  // 任一域名有登录 Cookie 即视为已登录
     }
   }
-  
+
   return false;
 }
 ```
@@ -265,6 +274,7 @@ async checkLoginStatus(platform: Platform): Promise<boolean> {
    - 如需访问具体订单页，动态拼接 shopId
 
 3. **统一登录状态检查逻辑**：
+
    ```typescript
    // 检查登录状态时访问 melody 域名
    await page.goto('https://melody.shop.ele.me/', {
@@ -275,8 +285,10 @@ async checkLoginStatus(platform: Platform): Promise<boolean> {
 
 4. **增加日志**：记录 Cookie 的域名信息，便于调试
    ```typescript
-   foundCookies.forEach((c) => {
-     console.log(`Cookie: ${c.name}, Domain: ${c.domain}, Expires: ${c.expires ? new Date(c.expires * 1000) : 'Session'}`);
+   foundCookies.forEach(c => {
+     console.log(
+       `Cookie: ${c.name}, Domain: ${c.domain}, Expires: ${c.expires ? new Date(c.expires * 1000) : 'Session'}`
+     );
    });
    ```
 

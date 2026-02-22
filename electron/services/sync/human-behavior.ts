@@ -8,11 +8,14 @@ import type { Page } from 'playwright';
 /** 随机延迟 [min, max] 毫秒 */
 export function humanDelay(minMs: number, maxMs: number): Promise<void> {
   const ms = minMs + Math.random() * (maxMs - minMs);
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 /** 模拟真人点击：先移动鼠标到元素，短暂停顿后点击 */
-export async function humanClick(page: Page, selector: string): Promise<boolean> {
+export async function humanClick(
+  page: Page,
+  selector: string
+): Promise<boolean> {
   try {
     const el = await page.$(selector);
     if (!el) return false;
@@ -37,14 +40,24 @@ export async function humanClick(page: Page, selector: string): Promise<boolean>
 }
 
 /** 模拟真人滚动（向下滚动一小段，模拟浏览） */
-export async function humanScroll(page: Page, direction: 'down' | 'up' = 'down'): Promise<void> {
-  const delta = direction === 'down' ? 200 + Math.random() * 300 : -(200 + Math.random() * 300);
+export async function humanScroll(
+  page: Page,
+  direction: 'down' | 'up' = 'down'
+): Promise<void> {
+  const delta =
+    direction === 'down'
+      ? 200 + Math.random() * 300
+      : -(200 + Math.random() * 300);
   await page.mouse.wheel(0, delta);
   await humanDelay(300, 800);
 }
 
 /** 模拟真人输入（逐字输入，带随机延迟） */
-export async function humanType(page: Page, selector: string, text: string): Promise<boolean> {
+export async function humanType(
+  page: Page,
+  selector: string,
+  text: string
+): Promise<boolean> {
   try {
     const el = await page.$(selector);
     if (!el) return false;

@@ -1,6 +1,12 @@
 // 数据导入2 API 服务（AI-enhanced BI）
 
-import { ImportParams, ImportResult, ImportType, Platform, PLATFORM_NAMES } from './models';
+import {
+  ImportParams,
+  ImportResult,
+  ImportType,
+  Platform,
+  PLATFORM_NAMES,
+} from './models';
 import http from '../../utils/http';
 
 // 平台代码到中文名称的映射
@@ -25,7 +31,7 @@ export default {
   /**
    * 导入数据到 AI-enhanced BI
    * 接口：POST http://localhost:8000/api/v1/import/{type}
-   * 
+   *
    * 示例：
    * - 门店数据：POST http://localhost:8000/api/v1/import/store-metrics
    * - 进货数据：POST http://localhost:8000/api/v1/import/purchase-data
@@ -34,9 +40,9 @@ export default {
   importData: async (params: ImportParams): Promise<ImportResult> => {
     const formData = new FormData();
     formData.append('file', params.file);
-    formData.append('store_id', params.storeId);  // 注意：使用 store_id 而不是 storeId
-    formData.append('platform', PLATFORM_MAP[params.platform]);  // 转换为中文名称（如"美团"）
-    
+    formData.append('store_id', params.storeId); // 注意：使用 store_id 而不是 storeId
+    formData.append('platform', PLATFORM_MAP[params.platform]); // 转换为中文名称（如"美团"）
+
     if (params.description) {
       formData.append('description', params.description);
     }

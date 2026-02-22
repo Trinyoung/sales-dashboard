@@ -8,7 +8,7 @@ export enum PaymentMethod {
   WeChat = 2,
   Alipay = 3,
   BankCard = 4,
-  Other = 5
+  Other = 5,
 }
 
 export interface Channel {

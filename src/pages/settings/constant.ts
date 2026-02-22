@@ -5,5 +5,5 @@ export const paymentMethodMap: Record<PaymentMethod, string> = {
   [PaymentMethod.WeChat]: '微信',
   [PaymentMethod.Alipay]: '支付宝',
   [PaymentMethod.BankCard]: '银行卡',
-  [PaymentMethod.Other]: '其他'
-}; 
+  [PaymentMethod.Other]: '其他',
+};

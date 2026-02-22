@@ -1,5 +1,4 @@
 const Payment = () => {
-  return <>
-  </>
-}
+  return <></>;
+};
 export default Payment;

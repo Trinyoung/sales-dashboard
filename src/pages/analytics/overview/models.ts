@@ -21,5 +21,3 @@ export interface Channel {
   createdAt: string;
   // __v: number;
 }
-
-

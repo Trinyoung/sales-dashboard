@@ -1,11 +1,33 @@
 // 门店每日营业状况查看页面
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Card, Table, Row, Col, Statistic, Select, DatePicker, Button, Form, message, Tooltip } from 'antd';
-import { ReloadOutlined, ShoppingCartOutlined, QuestionCircleOutlined } from '@ant-design/icons';
+import {
+  Card,
+  Table,
+  Row,
+  Col,
+  Statistic,
+  Select,
+  DatePicker,
+  Button,
+  Form,
+  message,
+  Tooltip,
+} from 'antd';
+import {
+  ReloadOutlined,
+  ShoppingCartOutlined,
+  QuestionCircleOutlined,
+} from '@ant-design/icons';
 import dayjs, { Dayjs } from 'dayjs';
 import useStoreDaily from './hook';
-import { StoreDailyQuery, QuickDateRange, Platform, StoreDailyData, PLATFORM_NAMES } from './models';
+import {
+  StoreDailyQuery,
+  QuickDateRange,
+  Platform,
+  StoreDailyData,
+  PLATFORM_NAMES,
+} from './models';
 import type { ColumnsType } from 'antd/es/table';
 import ReactECharts from 'echarts-for-react';
 import storeService from '../../store/service';
@@ -36,8 +58,17 @@ const QUICK_DATE_OPTIONS: Array<{ label: string; value: QuickDateRange }> = [
 ];
 
 const StoreDaily: React.FC = () => {
-  const { loading, data, summary, fetchData, getFilteredData, storeId, setStoreId, rawData } = useStoreDaily();
-  
+  const {
+    loading,
+    data,
+    summary,
+    fetchData,
+    getFilteredData,
+    storeId,
+    setStoreId,
+    rawData,
+  } = useStoreDaily();
+
   const [platform, setPlatform] = useState<Platform>('all');
   const [quickRange, setQuickRange] = useState<QuickDateRange>('last7days');
   const [stores, setStores] = useState<Store[]>([]);
@@ -53,8 +84,8 @@ const StoreDaily: React.FC = () => {
         // 设置第一个门店为默认值（如果当前没有选择门店）
         if (data && data.length > 0) {
           const currentStoreId = storeId || '';
-          const hasValidStore = data.some(store => 
-            (store.storeCode || store._id || '') === currentStoreId
+          const hasValidStore = data.some(
+            store => (store.storeCode || store._id || '') === currentStoreId
           );
           if (!hasValidStore) {
             const firstStore = data[0];
@@ -76,10 +107,9 @@ const StoreDaily: React.FC = () => {
   // 默认设置为最近7天
   const defaultStartDate = dayjs().subtract(6, 'day');
   const defaultEndDate = dayjs();
-  const [dateRangePicker, setDateRangePicker] = useState<[Dayjs | null, Dayjs | null]>([
-    defaultStartDate,
-    defaultEndDate
-  ]);
+  const [dateRangePicker, setDateRangePicker] = useState<
+    [Dayjs | null, Dayjs | null]
+  >([defaultStartDate, defaultEndDate]);
   const [monthPicker, setMonthPicker] = useState<Dayjs | null>(null);
 
   // 获取筛选后的数据
@@ -90,56 +120,81 @@ const StoreDaily: React.FC = () => {
   // 计算外卖数据汇总（美团+饿了么+京东）
   const deliverySummary = useMemo(() => {
     const deliveryPlatforms: Platform[] = ['meituan', 'elem', 'jingdong'];
-    const deliveryData = filteredData.filter(item => deliveryPlatforms.includes(item.platform));
-    
-    const totalRevenue = deliveryData.reduce((sum, item) => sum + item.revenue, 0);
-    const totalOrders = deliveryData.reduce((sum, item) => sum + item.orderCount, 0);
-    const totalCustomers = deliveryData.reduce((sum, item) => sum + item.customerCount, 0);
+    const deliveryData = filteredData.filter(item =>
+      deliveryPlatforms.includes(item.platform)
+    );
+
+    const totalRevenue = deliveryData.reduce(
+      (sum, item) => sum + item.revenue,
+      0
+    );
+    const totalOrders = deliveryData.reduce(
+      (sum, item) => sum + item.orderCount,
+      0
+    );
+    const totalCustomers = deliveryData.reduce(
+      (sum, item) => sum + item.customerCount,
+      0
+    );
     const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
-    
+
     return {
       totalRevenue,
       totalOrders,
       totalCustomers,
-      avgOrderValue
+      avgOrderValue,
     };
   }, [filteredData]);
 
   // 计算线下数据汇总
   const offlineSummary = useMemo(() => {
-    const offlineData = filteredData.filter(item => item.platform === 'offline');
-    
-    const totalRevenue = offlineData.reduce((sum, item) => sum + item.revenue, 0);
-    const totalOrders = offlineData.reduce((sum, item) => sum + item.orderCount, 0);
-    const totalCustomers = offlineData.reduce((sum, item) => sum + item.customerCount, 0);
+    const offlineData = filteredData.filter(
+      item => item.platform === 'offline'
+    );
+
+    const totalRevenue = offlineData.reduce(
+      (sum, item) => sum + item.revenue,
+      0
+    );
+    const totalOrders = offlineData.reduce(
+      (sum, item) => sum + item.orderCount,
+      0
+    );
+    const totalCustomers = offlineData.reduce(
+      (sum, item) => sum + item.customerCount,
+      0
+    );
     const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0;
-    
+
     return {
       totalRevenue,
       totalOrders,
       totalCustomers,
-      avgOrderValue
+      avgOrderValue,
     };
   }, [filteredData]);
 
   // 按日期获取进货数据汇总（从 by-date 接口的 summary.purchaseCost 中获取）
   const purchaseDataByDate = useMemo(() => {
-    const dateMap = new Map<string, { 
-      total: number; 
-      ziyan: number; 
-      kuaile: number; 
-      offline: number;
-      channels: Record<string, number>; // 使用渠道名称作为 key
-    }>();
-    
-    rawData.forEach((item) => {
+    const dateMap = new Map<
+      string,
+      {
+        total: number;
+        ziyan: number;
+        kuaile: number;
+        offline: number;
+        channels: Record<string, number>; // 使用渠道名称作为 key
+      }
+    >();
+
+    rawData.forEach(item => {
       const date = item.date;
-      let purchaseCost = { 
-        total: 0, 
-        ziyan: 0, 
-        kuaile: 0, 
+      let purchaseCost = {
+        total: 0,
+        ziyan: 0,
+        kuaile: 0,
         offline: 0,
-        channels: {} as Record<string, number>
+        channels: {} as Record<string, number>,
       };
       // 从 summary.purchaseCost 中获取
       if (item.summary?.purchaseCost) {
@@ -148,8 +203,11 @@ const StoreDaily: React.FC = () => {
 
         // 优先从 channels 数组中获取数据（实际返回的数据结构）
         // debugger;
-        if (purchaseCostData.channels && Array.isArray(purchaseCostData.channels)) {
-          purchaseCostData.channels.forEach((channel) => {
+        if (
+          purchaseCostData.channels &&
+          Array.isArray(purchaseCostData.channels)
+        ) {
+          purchaseCostData.channels.forEach(channel => {
             console.log(channel);
             const channelName = channel.channelName;
             const amount = channel.amount || 0;
@@ -160,7 +218,7 @@ const StoreDaily: React.FC = () => {
           // 如果 purchaseCost 直接以渠道名称为 key（实际返回的数据结构）
           // 遍历 purchaseCost 对象的所有 key，排除 total、channels、ziyan、kuaile、offline 等已知字段
           const knownKeys = ['total', 'channels', '紫燕', '快驴', '线下'];
-          Object.keys(purchaseCostData).forEach((key) => {
+          Object.keys(purchaseCostData).forEach(key => {
             if (!knownKeys.includes(key)) {
               const value = purchaseCostData[key];
               // 如果值是数字，则作为渠道金额
@@ -169,7 +227,7 @@ const StoreDaily: React.FC = () => {
               }
             }
           });
-          
+
           // 兼容旧格式：从 ziyan/kuaile/offline 字段获取
           // if (purchaseCostData['紫燕'] !== undefined) {
           //   channels['紫燕'] = (channels['紫燕'] || 0) + (purchaseCostData.ziyan || 0);
@@ -180,24 +238,39 @@ const StoreDaily: React.FC = () => {
           // if (purchaseCostData['线下'] !== undefined) {
           //   channels['线下'] = (channels['线下'] || 0) + (purchaseCostData.offline || 0);
           // }
-          
+
           // 如果直接以渠道名称为 key（如 '紫燕'、'快驴'、'线下'）
-          if (purchaseCostData.channels?.['紫燕'] !== undefined && typeof purchaseCostData.channels?.['紫燕']?.amount === 'number') {
-            channels['紫燕'] = (channels['紫燕'] || 0) + purchaseCostData?.channels?.['紫燕']?.amount;
+          if (
+            purchaseCostData.channels?.['紫燕'] !== undefined &&
+            typeof purchaseCostData.channels?.['紫燕']?.amount === 'number'
+          ) {
+            channels['紫燕'] =
+              (channels['紫燕'] || 0) +
+              purchaseCostData?.channels?.['紫燕']?.amount;
           }
-          if (purchaseCostData.channels?.['快驴'] !== undefined && typeof purchaseCostData?.channels?.['快驴']?.amount === 'number') {
-            channels['快驴'] = (channels['快驴'] || 0) + purchaseCostData?.channels?.['快驴']?.amount;
+          if (
+            purchaseCostData.channels?.['快驴'] !== undefined &&
+            typeof purchaseCostData?.channels?.['快驴']?.amount === 'number'
+          ) {
+            channels['快驴'] =
+              (channels['快驴'] || 0) +
+              purchaseCostData?.channels?.['快驴']?.amount;
           }
-          if (purchaseCostData?.channels?.['线下'] !== undefined && typeof purchaseCostData?.channels?.['线下']?.amount === 'number') {
-            channels['线下'] = (channels['线下'] || 0) + purchaseCostData?.channels?.['线下']?.amount;
+          if (
+            purchaseCostData?.channels?.['线下'] !== undefined &&
+            typeof purchaseCostData?.channels?.['线下']?.amount === 'number'
+          ) {
+            channels['线下'] =
+              (channels['线下'] || 0) +
+              purchaseCostData?.channels?.['线下']?.amount;
           }
         }
-        
+
         // 计算各渠道的金额（用于兼容旧代码）
         const ziyanValue = channels['紫燕'] || 0;
         const kuaileValue = channels['快驴'] || 0;
         const offlineValue = channels['线下'] || 0;
-        
+
         purchaseCost = {
           total: purchaseCostData.total || 0,
           ziyan: ziyanValue,
@@ -206,10 +279,10 @@ const StoreDaily: React.FC = () => {
           channels,
         };
       }
-      
+
       dateMap.set(date, purchaseCost);
     });
-    
+
     return dateMap;
   }, [rawData]);
 
@@ -221,10 +294,13 @@ const StoreDaily: React.FC = () => {
     let totalAmount = 0;
 
     // 从 purchaseDataByDate 中汇总数据
-    purchaseDataByDate.forEach((purchaseData) => {
+    purchaseDataByDate.forEach(purchaseData => {
       // 优先从 channels 对象中获取数据（使用渠道名称作为 key）
       // channels 对象的值是 number，不是对象
-      if (purchaseData.channels && Object.keys(purchaseData.channels).length > 0) {
+      if (
+        purchaseData.channels &&
+        Object.keys(purchaseData.channels).length > 0
+      ) {
         ziyanAmount += purchaseData.channels['紫燕'] ?? 0;
         kuaileAmount += purchaseData.channels['快驴'] ?? 0;
         offlineAmount += purchaseData.channels['线下'] ?? 0;
@@ -236,15 +312,14 @@ const StoreDaily: React.FC = () => {
       }
       totalAmount += purchaseData.total ?? 0;
     });
-    
+
     return {
       ziyan: ziyanAmount,
       kuaile: kuaileAmount,
       offline: offlineAmount,
-      total: totalAmount
+      total: totalAmount,
     };
   }, [purchaseDataByDate]);
-
 
   // 初始化加载数据
   useEffect(() => {
@@ -261,10 +336,10 @@ const StoreDaily: React.FC = () => {
   // 处理快捷时间选择
   const handleQuickRangeChange = (value: QuickDateRange) => {
     setQuickRange(value);
-    
+
     // 清空月份选择器，因为快捷时间和月份查询互斥
     setMonthPicker(null);
-    
+
     if (value === 'custom') {
       // 自定义时间，不自动查询，保持当前日期范围
       return;
@@ -315,17 +390,19 @@ const StoreDaily: React.FC = () => {
   };
 
   // 处理日期范围选择
-  const handleDateRangeChange = (dates: [Dayjs | null, Dayjs | null] | null) => {
+  const handleDateRangeChange = (
+    dates: [Dayjs | null, Dayjs | null] | null
+  ) => {
     if (!dates || !dates[0] || !dates[1]) {
       setDateRangePicker([null, null]);
       return;
     }
-    
+
     setDateRangePicker(dates);
     setQuickRange('custom');
     // 清空月份选择器，因为日期范围和月份查询互斥
     setMonthPicker(null);
-    
+
     handleQuery({
       quickRange: 'custom',
       startDate: dates[0].format('YYYY-MM-DD'),
@@ -336,15 +413,15 @@ const StoreDaily: React.FC = () => {
   // 处理月份选择
   const handleMonthChange = (date: Dayjs | null) => {
     setMonthPicker(date);
-    
+
     // 清空快捷时间和日期范围，因为月份查询和它们互斥
     if (date) {
       setQuickRange('custom');
       setDateRangePicker([null, null]);
-      
+
       const startDate = date.startOf('month');
       const endDate = date.endOf('month');
-      
+
       handleQuery({
         month: date.format('YYYY-MM'),
         startDate: startDate.format('YYYY-MM-DD'),
@@ -406,13 +483,16 @@ const StoreDaily: React.FC = () => {
 
   // 按日期分组数据
   const groupedData = useMemo(() => {
-    const dateMap = new Map<string, {
-      date: string;
-      meituan?: StoreDailyData;
-      elem?: StoreDailyData;
-      jingdong?: StoreDailyData;
-      offline?: StoreDailyData;
-    }>();
+    const dateMap = new Map<
+      string,
+      {
+        date: string;
+        meituan?: StoreDailyData;
+        elem?: StoreDailyData;
+        jingdong?: StoreDailyData;
+        offline?: StoreDailyData;
+      }
+    >();
 
     filteredData.forEach(item => {
       if (!dateMap.has(item.date)) {
@@ -425,27 +505,39 @@ const StoreDaily: React.FC = () => {
       }
     });
 
-    return Array.from(dateMap.values()).sort((a, b) => 
-      dayjs(a.date).valueOf() - dayjs(b.date).valueOf()
+    return Array.from(dateMap.values()).sort(
+      (a, b) => dayjs(a.date).valueOf() - dayjs(b.date).valueOf()
     );
   }, [filteredData]);
 
   // 计算每列的最大值和最小值
   const columnExtremes = useMemo(() => {
-    const extremes: Record<string, { max: number; min: number; maxIndices: Set<number>; minIndices: Set<number> }> = {};
-    
+    const extremes: Record<
+      string,
+      {
+        max: number;
+        min: number;
+        maxIndices: Set<number>;
+        minIndices: Set<number>;
+      }
+    > = {};
+
     const platforms: Platform[] = ['meituan', 'elem', 'jingdong', 'offline'];
     const fields = ['orderCount', 'revenue', 'customerCount', 'avgOrderValue'];
-    
+
     platforms.forEach(platform => {
       fields.forEach(field => {
         const key = `${platform}_${field}`;
         const values: Array<{ value: number; index: number }> = [];
-        
+
         groupedData.forEach((record, index) => {
           // 只处理有效的平台，排除 'all'
           if (platform === 'all') return;
-          const platformKey = platform as 'meituan' | 'elem' | 'jingdong' | 'offline';
+          const platformKey = platform as
+            | 'meituan'
+            | 'elem'
+            | 'jingdong'
+            | 'offline';
           const data = record[platformKey] as StoreDailyData | undefined;
           if (data && data[field as keyof StoreDailyData] !== undefined) {
             const value = data[field as keyof StoreDailyData] as number;
@@ -454,16 +546,16 @@ const StoreDaily: React.FC = () => {
             }
           }
         });
-        
+
         if (values.length > 0) {
           const sortedValues = [...values].sort((a, b) => a.value - b.value);
           const maxValue = sortedValues[sortedValues.length - 1].value;
           const minValue = sortedValues[0].value;
-          
+
           // 找出所有最大值和最小值的索引
           const maxIndices = new Set<number>();
           const minIndices = new Set<number>();
-          
+
           values.forEach(({ value, index }) => {
             if (Math.abs(value - maxValue) < 0.01) {
               maxIndices.add(index);
@@ -472,7 +564,7 @@ const StoreDaily: React.FC = () => {
               minIndices.add(index);
             }
           });
-          
+
           extremes[key] = {
             max: maxValue,
             min: minValue,
@@ -482,35 +574,44 @@ const StoreDaily: React.FC = () => {
         }
       });
     });
-    
+
     return extremes;
   }, [groupedData]);
 
   // 创建平台列
   const createPlatformColumns = (platform: Platform, platformName: string) => {
-    const createCell = (field: string, title: string, width: number, format?: (value: number) => string) => {
+    const createCell = (
+      field: string,
+      title: string,
+      width: number,
+      format?: (value: number) => string
+    ) => {
       const key = `${platform}_${field}`;
       return {
         title,
         key,
         width,
         align: 'right' as const,
-        render: (_: unknown, record: Record<string, unknown>, index: number) => {
+        render: (
+          _: unknown,
+          record: Record<string, unknown>,
+          index: number
+        ) => {
           // 只处理有效的平台，排除 'all'
           if (platform === 'all') return '-';
           const data = record[platform] as StoreDailyData | undefined;
           if (!data || data[field as keyof StoreDailyData] === undefined) {
             return '-';
           }
-          
+
           const value = data[field as keyof StoreDailyData] as number;
           if (typeof value !== 'number' || isNaN(value)) {
             return '-';
           }
-          
+
           const extremes = columnExtremes[key];
           let color = '';
-          
+
           if (extremes) {
             // 判断是否为最大值或最小值
             if (extremes.maxIndices.has(index)) {
@@ -519,9 +620,9 @@ const StoreDaily: React.FC = () => {
               color = '#52c41a'; // 绿色 - 最小值
             }
           }
-          
+
           const displayValue = format ? format(value) : value.toString();
-          
+
           return (
             <span style={{ color, fontWeight: color ? 600 : 'normal' }}>
               {displayValue}
@@ -536,10 +637,15 @@ const StoreDaily: React.FC = () => {
       key: platform,
       children: [
         createCell('orderCount', '订单数', 100),
-        createCell('revenue', '营业收入（元）', 120, (v) => `¥${v.toFixed(2)}`),
+        createCell('revenue', '营业收入（元）', 120, v => `¥${v.toFixed(2)}`),
         createCell('customerCount', '顾客数', 100),
         {
-          ...createCell('avgOrderValue', '客单价（元）', 120, (v) => `¥${v.toFixed(2)}`),
+          ...createCell(
+            'avgOrderValue',
+            '客单价（元）',
+            120,
+            v => `¥${v.toFixed(2)}`
+          ),
           className: 'platform-divider-column',
         },
       ],
@@ -548,51 +654,78 @@ const StoreDaily: React.FC = () => {
 
   // 计算汇总列的极值
   const summaryExtremes = useMemo(() => {
-    const extremes: Record<string, { max: number; min: number; maxIndices: Set<number>; minIndices: Set<number> }> = {};
-    
+    const extremes: Record<
+      string,
+      {
+        max: number;
+        min: number;
+        maxIndices: Set<number>;
+        minIndices: Set<number>;
+      }
+    > = {};
+
     const summaryFields = [
-      { key: 'totalOrderCount', getValue: (record: Record<string, unknown>) => {
-        const platforms: Array<'meituan' | 'elem' | 'jingdong' | 'offline'> = ['meituan', 'elem', 'jingdong', 'offline'];
-        return platforms.reduce((sum, platform) => {
-          const data = record[platform] as StoreDailyData | undefined;
-          return sum + (data?.orderCount || 0);
-        }, 0);
-      }},
-      { key: 'totalRevenue', getValue: (record: Record<string, unknown>) => {
-        const platforms: Array<'meituan' | 'elem' | 'jingdong' | 'offline'> = ['meituan', 'elem', 'jingdong', 'offline'];
-        return platforms.reduce((sum, platform) => {
-          const data = record[platform] as StoreDailyData | undefined;
-          return sum + (data?.revenue || 0);
-        }, 0);
-      }},
-      { key: 'totalCustomerCount', getValue: (record: Record<string, unknown>) => {
-        const platforms: Array<'meituan' | 'elem' | 'jingdong' | 'offline'> = ['meituan', 'elem', 'jingdong', 'offline'];
-        return platforms.reduce((sum, platform) => {
-          const data = record[platform] as StoreDailyData | undefined;
-          return sum + (data?.customerCount || 0);
-        }, 0);
-      }},
-      { key: 'purchaseCost', getValue: (record: Record<string, unknown>) => {
-        const date = record.date as string;
-        const purchaseData = purchaseDataByDate.get(date);
-        return purchaseData?.total || 0;
-      }},
-      { key: 'profit', getValue: (record: Record<string, unknown>) => {
-        const platforms: Array<'meituan' | 'elem' | 'jingdong' | 'offline'> = ['meituan', 'elem', 'jingdong', 'offline'];
-        const revenue = platforms.reduce((sum, platform) => {
-          const data = record[platform] as StoreDailyData | undefined;
-          return sum + (data?.revenue || 0);
-        }, 0);
-        const date = record.date as string;
-        const purchaseData = purchaseDataByDate.get(date);
-        const purchaseCost = purchaseData?.total || 0;
-        return revenue - purchaseCost;
-      }},
+      {
+        key: 'totalOrderCount',
+        getValue: (record: Record<string, unknown>) => {
+          const platforms: Array<'meituan' | 'elem' | 'jingdong' | 'offline'> =
+            ['meituan', 'elem', 'jingdong', 'offline'];
+          return platforms.reduce((sum, platform) => {
+            const data = record[platform] as StoreDailyData | undefined;
+            return sum + (data?.orderCount || 0);
+          }, 0);
+        },
+      },
+      {
+        key: 'totalRevenue',
+        getValue: (record: Record<string, unknown>) => {
+          const platforms: Array<'meituan' | 'elem' | 'jingdong' | 'offline'> =
+            ['meituan', 'elem', 'jingdong', 'offline'];
+          return platforms.reduce((sum, platform) => {
+            const data = record[platform] as StoreDailyData | undefined;
+            return sum + (data?.revenue || 0);
+          }, 0);
+        },
+      },
+      {
+        key: 'totalCustomerCount',
+        getValue: (record: Record<string, unknown>) => {
+          const platforms: Array<'meituan' | 'elem' | 'jingdong' | 'offline'> =
+            ['meituan', 'elem', 'jingdong', 'offline'];
+          return platforms.reduce((sum, platform) => {
+            const data = record[platform] as StoreDailyData | undefined;
+            return sum + (data?.customerCount || 0);
+          }, 0);
+        },
+      },
+      {
+        key: 'purchaseCost',
+        getValue: (record: Record<string, unknown>) => {
+          const date = record.date as string;
+          const purchaseData = purchaseDataByDate.get(date);
+          return purchaseData?.total || 0;
+        },
+      },
+      {
+        key: 'profit',
+        getValue: (record: Record<string, unknown>) => {
+          const platforms: Array<'meituan' | 'elem' | 'jingdong' | 'offline'> =
+            ['meituan', 'elem', 'jingdong', 'offline'];
+          const revenue = platforms.reduce((sum, platform) => {
+            const data = record[platform] as StoreDailyData | undefined;
+            return sum + (data?.revenue || 0);
+          }, 0);
+          const date = record.date as string;
+          const purchaseData = purchaseDataByDate.get(date);
+          const purchaseCost = purchaseData?.total || 0;
+          return revenue - purchaseCost;
+        },
+      },
     ];
-    
+
     summaryFields.forEach(({ key, getValue }) => {
       const values: Array<{ value: number; index: number }> = [];
-      
+
       groupedData.forEach((record, index) => {
         const value = getValue(record);
         // 对于进货成本和利润，允许0和负数
@@ -604,16 +737,16 @@ const StoreDaily: React.FC = () => {
           }
         }
       });
-      
+
       if (values.length > 0) {
         const sortedValues = [...values].sort((a, b) => a.value - b.value);
         const maxValue = sortedValues[sortedValues.length - 1].value;
         const minValue = sortedValues[0].value;
-        
+
         // 找出所有最大值和最小值的索引
         const maxIndices = new Set<number>();
         const minIndices = new Set<number>();
-        
+
         values.forEach(({ value, index }) => {
           if (Math.abs(value - maxValue) < 0.01) {
             maxIndices.add(index);
@@ -622,7 +755,7 @@ const StoreDaily: React.FC = () => {
             minIndices.add(index);
           }
         });
-        
+
         extremes[key] = {
           max: maxValue,
           min: minValue,
@@ -631,44 +764,59 @@ const StoreDaily: React.FC = () => {
         };
       }
     });
-    
+
     return extremes;
   }, [groupedData, purchaseDataByDate]);
 
   // 计算每日汇总数据
   const dailySummaryColumns = useMemo(() => {
-    const createSummaryCell = (key: string, title: string, width: number, format?: (value: number) => string) => {
+    const createSummaryCell = (
+      key: string,
+      title: string,
+      width: number,
+      format?: (value: number) => string
+    ) => {
       return {
         title,
         key,
         width,
         align: 'right' as const,
         fixed: 'right' as const,
-        render: (_: unknown, record: Record<string, unknown>, index: number) => {
-          const platforms: Array<'meituan' | 'elem' | 'jingdong' | 'offline'> = ['meituan', 'elem', 'jingdong', 'offline'];
+        render: (
+          _: unknown,
+          record: Record<string, unknown>,
+          index: number
+        ) => {
+          const platforms: Array<'meituan' | 'elem' | 'jingdong' | 'offline'> =
+            ['meituan', 'elem', 'jingdong', 'offline'];
           let total = 0;
-          
+
           if (key === 'totalOrderCount') {
             total = platforms.reduce((sum, platform) => {
               const data = record[platform] as StoreDailyData | undefined;
               return sum + (data?.orderCount || 0);
             }, 0);
-            
+
             // 计算线上和线下的订单数
-            const onlinePlatforms: Array<'meituan' | 'elem' | 'jingdong'> = ['meituan', 'elem', 'jingdong'];
+            const onlinePlatforms: Array<'meituan' | 'elem' | 'jingdong'> = [
+              'meituan',
+              'elem',
+              'jingdong',
+            ];
             const onlineOrderCount = onlinePlatforms.reduce((sum, platform) => {
               const data = record[platform] as StoreDailyData | undefined;
               return sum + (data?.orderCount || 0);
             }, 0);
-            const offlineOrderCount = (record.offline as StoreDailyData | undefined)?.orderCount || 0;
-            
+            const offlineOrderCount =
+              (record.offline as StoreDailyData | undefined)?.orderCount || 0;
+
             if (total <= 0) {
               return '-';
             }
-            
+
             const extremes = summaryExtremes[key];
             let color = '';
-            
+
             if (extremes) {
               if (extremes.maxIndices.has(index)) {
                 color = '#ff4d4f'; // 红色 - 最大值
@@ -676,9 +824,17 @@ const StoreDaily: React.FC = () => {
                 color = '#52c41a'; // 绿色 - 最小值
               }
             }
-            
+
             return (
-              <span style={{ color, fontWeight: color ? 600 : 'normal', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span
+                style={{
+                  color,
+                  fontWeight: color ? 600 : 'normal',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                }}
+              >
                 {total}
                 <Tooltip
                   title={
@@ -688,7 +844,13 @@ const StoreDaily: React.FC = () => {
                     </div>
                   }
                 >
-                  <QuestionCircleOutlined style={{ color: color || '#8c8c8c', fontSize: 12, cursor: 'pointer' }} />
+                  <QuestionCircleOutlined
+                    style={{
+                      color: color || '#8c8c8c',
+                      fontSize: 12,
+                      cursor: 'pointer',
+                    }}
+                  />
                 </Tooltip>
               </span>
             );
@@ -697,22 +859,27 @@ const StoreDaily: React.FC = () => {
               const data = record[platform] as StoreDailyData | undefined;
               return sum + (data?.revenue || 0);
             }, 0);
-            
+
             // 计算线上和线下的营业总额
-            const onlinePlatforms: Array<'meituan' | 'elem' | 'jingdong'> = ['meituan', 'elem', 'jingdong'];
+            const onlinePlatforms: Array<'meituan' | 'elem' | 'jingdong'> = [
+              'meituan',
+              'elem',
+              'jingdong',
+            ];
             const onlineRevenue = onlinePlatforms.reduce((sum, platform) => {
               const data = record[platform] as StoreDailyData | undefined;
               return sum + (data?.revenue || 0);
             }, 0);
-            const offlineRevenue = (record.offline as StoreDailyData | undefined)?.revenue || 0;
-            
+            const offlineRevenue =
+              (record.offline as StoreDailyData | undefined)?.revenue || 0;
+
             if (total <= 0) {
               return '-';
             }
-            
+
             const extremes = summaryExtremes[key];
             let color = '';
-            
+
             if (extremes) {
               if (extremes.maxIndices.has(index)) {
                 color = '#ff4d4f'; // 红色 - 最大值
@@ -720,11 +887,21 @@ const StoreDaily: React.FC = () => {
                 color = '#52c41a'; // 绿色 - 最小值
               }
             }
-            
-            const displayValue = format ? format(total) : `¥${total.toFixed(2)}`;
-            
+
+            const displayValue = format
+              ? format(total)
+              : `¥${total.toFixed(2)}`;
+
             return (
-              <span style={{ color, fontWeight: color ? 600 : 'normal', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span
+                style={{
+                  color,
+                  fontWeight: color ? 600 : 'normal',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                }}
+              >
                 {displayValue}
                 <Tooltip
                   title={
@@ -734,7 +911,13 @@ const StoreDaily: React.FC = () => {
                     </div>
                   }
                 >
-                  <QuestionCircleOutlined style={{ color: color || '#8c8c8c', fontSize: 12, cursor: 'pointer' }} />
+                  <QuestionCircleOutlined
+                    style={{
+                      color: color || '#8c8c8c',
+                      fontSize: 12,
+                      cursor: 'pointer',
+                    }}
+                  />
                 </Tooltip>
               </span>
             );
@@ -748,14 +931,14 @@ const StoreDaily: React.FC = () => {
             const date = record.date as string;
             const purchaseData = purchaseDataByDate.get(date);
             const purchaseCost = purchaseData?.total || 0;
-            
+
             if (purchaseCost <= 0) {
               return '-';
             }
-            
+
             const extremes = summaryExtremes[key];
             let color = '';
-            
+
             if (extremes) {
               if (extremes.maxIndices.has(index)) {
                 color = '#ff4d4f'; // 红色 - 最大值
@@ -763,25 +946,47 @@ const StoreDaily: React.FC = () => {
                 color = '#52c41a'; // 绿色 - 最小值
               }
             }
-            
-            const displayValue = format ? format(purchaseCost) : `¥${purchaseCost.toFixed(2)}`;
-            
+
+            const displayValue = format
+              ? format(purchaseCost)
+              : `¥${purchaseCost.toFixed(2)}`;
+
             return (
-              <span style={{ color, fontWeight: color ? 600 : 'normal', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span
+                style={{
+                  color,
+                  fontWeight: color ? 600 : 'normal',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                }}
+              >
                 {displayValue}
-                {purchaseData && purchaseData.channels && Object.keys(purchaseData.channels).length > 0 && (
-                  <Tooltip
-                    title={
-                      <div>
-                        {Object.entries(purchaseData.channels).map(([channelName, amount]) => (
-                          <div key={channelName}>{channelName}: ￥{amount.toFixed(2)}</div>
-                        ))}
-                      </div>
-                    }
-                  >
-                    <QuestionCircleOutlined style={{ color: color || '#8c8c8c', fontSize: 12, cursor: 'pointer' }} />
-                  </Tooltip>
-                )}
+                {purchaseData &&
+                  purchaseData.channels &&
+                  Object.keys(purchaseData.channels).length > 0 && (
+                    <Tooltip
+                      title={
+                        <div>
+                          {Object.entries(purchaseData.channels).map(
+                            ([channelName, amount]) => (
+                              <div key={channelName}>
+                                {channelName}: ￥{amount.toFixed(2)}
+                              </div>
+                            )
+                          )}
+                        </div>
+                      }
+                    >
+                      <QuestionCircleOutlined
+                        style={{
+                          color: color || '#8c8c8c',
+                          fontSize: 12,
+                          cursor: 'pointer',
+                        }}
+                      />
+                    </Tooltip>
+                  )}
               </span>
             );
           } else if (key === 'profit') {
@@ -794,11 +999,11 @@ const StoreDaily: React.FC = () => {
             const purchaseData = purchaseDataByDate.get(date);
             const purchaseCost = purchaseData?.total || 0;
             total = revenue - purchaseCost;
-            
+
             // 利润处理
             const extremes = summaryExtremes[key];
             let color = '';
-            
+
             if (extremes) {
               if (extremes.maxIndices.has(index)) {
                 color = '#ff4d4f'; // 红色 - 最大值
@@ -806,28 +1011,30 @@ const StoreDaily: React.FC = () => {
                 color = '#52c41a'; // 绿色 - 最小值
               }
             }
-            
+
             // 利润为负数时显示红色
             if (total < 0) {
               color = '#ff4d4f';
             }
-            
-            const displayValue = format ? format(total) : `¥${total.toFixed(2)}`;
-            
+
+            const displayValue = format
+              ? format(total)
+              : `¥${total.toFixed(2)}`;
+
             return (
               <span style={{ color, fontWeight: color ? 600 : 'normal' }}>
                 {displayValue}
               </span>
             );
           }
-          
+
           if (total <= 0) {
             return '-';
           }
-          
+
           const extremes = summaryExtremes[key];
           let color = '';
-          
+
           if (extremes) {
             // 判断是否为最大值或最小值
             if (extremes.maxIndices.has(index)) {
@@ -836,9 +1043,9 @@ const StoreDaily: React.FC = () => {
               color = '#52c41a'; // 绿色 - 最小值
             }
           }
-          
+
           const displayValue = format ? format(total) : total.toString();
-          
+
           return (
             <span style={{ color, fontWeight: color ? 600 : 'normal' }}>
               {displayValue}
@@ -850,10 +1057,20 @@ const StoreDaily: React.FC = () => {
 
     return [
       createSummaryCell('totalOrderCount', '订单总数', 120),
-      createSummaryCell('totalRevenue', '营业总额（元）', 140, (v) => `¥${v.toFixed(2)}`),
+      createSummaryCell(
+        'totalRevenue',
+        '营业总额（元）',
+        140,
+        v => `¥${v.toFixed(2)}`
+      ),
       createSummaryCell('totalCustomerCount', '顾客总数', 120),
-      createSummaryCell('purchaseCost', '进货成本（元）', 140, (v) => `¥${v.toFixed(2)}`),
-      createSummaryCell('profit', '利润（元）', 140, (v) => `¥${v.toFixed(2)}`),
+      createSummaryCell(
+        'purchaseCost',
+        '进货成本（元）',
+        140,
+        v => `¥${v.toFixed(2)}`
+      ),
+      createSummaryCell('profit', '利润（元）', 140, v => `¥${v.toFixed(2)}`),
     ];
   }, [summaryExtremes, purchaseDataByDate]);
 
@@ -891,11 +1108,11 @@ const StoreDaily: React.FC = () => {
 
   // 平台颜色映射
   const platformColors: Record<Platform, string> = {
-    meituan: '#ffc107',  // 黄色
-    elem: '#1890ff',     // 蓝色
+    meituan: '#ffc107', // 黄色
+    elem: '#1890ff', // 蓝色
     jingdong: '#ff4d4f', // 红色
-    offline: '#8c8c8c',  // 灰色
-    all: '#722ed1',      // 紫色（全部平台，备用）
+    offline: '#8c8c8c', // 灰色
+    all: '#722ed1', // 紫色（全部平台，备用）
   };
 
   // 准备图表数据
@@ -904,7 +1121,7 @@ const StoreDaily: React.FC = () => {
 
     // 按日期和平台分组
     const datePlatformMap = new Map<string, Map<Platform, StoreDailyData>>();
-    
+
     filteredData.forEach(item => {
       if (!datePlatformMap.has(item.date)) {
         datePlatformMap.set(item.date, new Map());
@@ -913,10 +1130,14 @@ const StoreDaily: React.FC = () => {
     });
 
     const dates = Array.from(datePlatformMap.keys()).sort();
-    const platforms = Array.from(new Set(filteredData.map(item => item.platform)));
-    
+    const platforms = Array.from(
+      new Set(filteredData.map(item => item.platform))
+    );
+
     const series = platforms.map(platform => {
-      const platformName = filteredData.find(d => d.platform === platform)?.platformName || PLATFORM_NAMES[platform];
+      const platformName =
+        filteredData.find(d => d.platform === platform)?.platformName ||
+        PLATFORM_NAMES[platform];
       return {
         name: platformName,
         type: 'line' as const,
@@ -942,16 +1163,22 @@ const StoreDaily: React.FC = () => {
       tooltip: {
         trigger: 'axis' as const,
         formatter: (params: unknown) => {
-          const paramsArray = params as Array<{ axisValue: string; seriesName: string; value: number }>;
+          const paramsArray = params as Array<{
+            axisValue: string;
+            seriesName: string;
+            value: number;
+          }>;
           let result = `${paramsArray[0]?.axisValue || ''}<br/>`;
-          paramsArray.forEach((param) => {
+          paramsArray.forEach(param => {
             result += `${param.seriesName}: ¥${param.value.toFixed(2)}<br/>`;
           });
           return result;
         },
       },
       legend: {
-        data: platforms.map(p => data.find(d => d.platform === p)?.platformName || p),
+        data: platforms.map(
+          p => data.find(d => d.platform === p)?.platformName || p
+        ),
         top: 30,
       },
       grid: {
@@ -980,7 +1207,7 @@ const StoreDaily: React.FC = () => {
     if (filteredData.length === 0) return null;
 
     const datePlatformMap = new Map<string, Map<Platform, StoreDailyData>>();
-    
+
     filteredData.forEach(item => {
       if (!datePlatformMap.has(item.date)) {
         datePlatformMap.set(item.date, new Map());
@@ -989,10 +1216,14 @@ const StoreDaily: React.FC = () => {
     });
 
     const dates = Array.from(datePlatformMap.keys()).sort();
-    const platforms = Array.from(new Set(filteredData.map(item => item.platform)));
-    
+    const platforms = Array.from(
+      new Set(filteredData.map(item => item.platform))
+    );
+
     const series = platforms.map(platform => {
-      const platformName = filteredData.find(d => d.platform === platform)?.platformName || PLATFORM_NAMES[platform];
+      const platformName =
+        filteredData.find(d => d.platform === platform)?.platformName ||
+        PLATFORM_NAMES[platform];
       return {
         name: platformName,
         type: 'bar' as const,
@@ -1015,7 +1246,11 @@ const StoreDaily: React.FC = () => {
         trigger: 'axis' as const,
       },
       legend: {
-        data: platforms.map(p => filteredData.find(d => d.platform === p)?.platformName || PLATFORM_NAMES[p]),
+        data: platforms.map(
+          p =>
+            filteredData.find(d => d.platform === p)?.platformName ||
+            PLATFORM_NAMES[p]
+        ),
         top: 30,
       },
       grid: {
@@ -1041,27 +1276,27 @@ const StoreDaily: React.FC = () => {
 
     // 获取所有日期并排序
     const dates = Array.from(purchaseDataByDate.keys()).sort();
-    
+
     // 收集所有渠道名称
     const channelNamesSet = new Set<string>();
-    purchaseDataByDate.forEach((purchaseData) => {
+    purchaseDataByDate.forEach(purchaseData => {
       if (purchaseData.channels) {
         Object.keys(purchaseData.channels).forEach(channelName => {
           channelNamesSet.add(channelName);
         });
       }
     });
-    
+
     const channelNames = Array.from(channelNamesSet);
-    
+
     // 如果没有渠道数据，返回 null
     if (channelNames.length === 0) return null;
 
     // 渠道颜色映射
     const channelColors: Record<string, string> = {
-      '紫燕': '#2bc155',
-      '快驴': '#1890ff',
-      '线下': '#8c8c8c',
+      紫燕: '#2bc155',
+      快驴: '#1890ff',
+      线下: '#8c8c8c',
     };
 
     // 为每个渠道创建系列
@@ -1089,9 +1324,13 @@ const StoreDaily: React.FC = () => {
       tooltip: {
         trigger: 'axis' as const,
         formatter: (params: unknown) => {
-          const paramsArray = params as Array<{ axisValue: string; seriesName: string; value: number }>;
+          const paramsArray = params as Array<{
+            axisValue: string;
+            seriesName: string;
+            value: number;
+          }>;
           let result = `${paramsArray[0]?.axisValue || ''}<br/>`;
-          paramsArray.forEach((param) => {
+          paramsArray.forEach(param => {
             result += `${param.seriesName}: ¥${param.value.toFixed(2)}<br/>`;
           });
           return result;
@@ -1139,7 +1378,9 @@ const StoreDaily: React.FC = () => {
       `}</style>
       {/* 页面标题 */}
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ margin: 0, fontSize: 24, fontWeight: 600, color: '#262626' }}>
+        <h1
+          style={{ margin: 0, fontSize: 24, fontWeight: 600, color: '#262626' }}
+        >
           门店数据分析
         </h1>
         <p style={{ margin: '8px 0 0 0', color: '#8c8c8c', fontSize: 14 }}>
@@ -1148,35 +1389,45 @@ const StoreDaily: React.FC = () => {
       </div>
 
       {/* 筛选器卡片 */}
-      <Card 
-        title={<span style={{ fontSize: 18, fontWeight: 600, color: '#262626' }}>查询条件</span>}
-        style={{ 
+      <Card
+        title={
+          <span style={{ fontSize: 18, fontWeight: 600, color: '#262626' }}>
+            查询条件
+          </span>
+        }
+        style={{
           marginBottom: 24,
           borderRadius: 12,
           boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
-          border: '1px solid #f0f0f0'
+          border: '1px solid #f0f0f0',
         }}
         bodyStyle={{ padding: '24px' }}
       >
-        <Form 
-          layout="inline" 
+        <Form
+          layout="inline"
           style={{ marginBottom: 0 }}
           wrapperCol={{ style: { marginBottom: 0 } }}
         >
-          <Form.Item 
-            label={<span style={{ fontWeight: 500, fontSize: 14, color: '#595959' }}>门店</span>}
+          <Form.Item
+            label={
+              <span style={{ fontWeight: 500, fontSize: 14, color: '#595959' }}>
+                门店
+              </span>
+            }
             style={{ marginBottom: 20, marginRight: 24 }}
           >
             <Select
               value={storeId}
-              onChange={(value) => setStoreId(value)}
+              onChange={value => setStoreId(value)}
               placeholder="请选择门店"
               style={{ width: 200 }}
               loading={loadingStores}
               showSearch
               allowClear
               filterOption={(input, option) =>
-                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                (option?.label ?? '')
+                  .toLowerCase()
+                  .includes(input.toLowerCase())
               }
               options={stores.map(store => ({
                 value: store.storeCode || store._id || '',
@@ -1184,14 +1435,18 @@ const StoreDaily: React.FC = () => {
               }))}
             />
           </Form.Item>
-          
-          <Form.Item 
-            label={<span style={{ fontWeight: 500, fontSize: 14, color: '#595959' }}>平台筛选</span>}
+
+          <Form.Item
+            label={
+              <span style={{ fontWeight: 500, fontSize: 14, color: '#595959' }}>
+                平台筛选
+              </span>
+            }
             style={{ marginBottom: 20, marginRight: 24 }}
           >
             <Select
               value={platform}
-              onChange={(value) => {
+              onChange={value => {
                 setPlatform(value);
               }}
               style={{ width: 140 }}
@@ -1203,9 +1458,13 @@ const StoreDaily: React.FC = () => {
               ))}
             </Select>
           </Form.Item>
-          
-          <Form.Item 
-            label={<span style={{ fontWeight: 500, fontSize: 14, color: '#595959' }}>快捷时间</span>}
+
+          <Form.Item
+            label={
+              <span style={{ fontWeight: 500, fontSize: 14, color: '#595959' }}>
+                快捷时间
+              </span>
+            }
             style={{ marginBottom: 20, marginRight: 24 }}
           >
             <Select
@@ -1222,21 +1481,32 @@ const StoreDaily: React.FC = () => {
             </Select>
           </Form.Item>
 
-          <Form.Item 
-            label={<span style={{ fontWeight: 500, fontSize: 14, color: '#595959' }}>日期范围</span>}
+          <Form.Item
+            label={
+              <span style={{ fontWeight: 500, fontSize: 14, color: '#595959' }}>
+                日期范围
+              </span>
+            }
             style={{ marginBottom: 20, marginRight: 24 }}
           >
             <RangePicker
               value={dateRangePicker}
               onChange={handleDateRangeChange}
               format="YYYY-MM-DD"
-              disabled={monthPicker !== null || (quickRange !== 'custom' && quickRange !== undefined)}
+              disabled={
+                monthPicker !== null ||
+                (quickRange !== 'custom' && quickRange !== undefined)
+              }
               style={{ width: 240 }}
             />
           </Form.Item>
 
-          <Form.Item 
-            label={<span style={{ fontWeight: 500, fontSize: 14, color: '#595959' }}>按月查询</span>}
+          <Form.Item
+            label={
+              <span style={{ fontWeight: 500, fontSize: 14, color: '#595959' }}>
+                按月查询
+              </span>
+            }
             style={{ marginBottom: 20, marginRight: 24 }}
           >
             <DatePicker
@@ -1257,12 +1527,12 @@ const StoreDaily: React.FC = () => {
               onClick={() => handleQuery()}
               loading={loading}
               size="large"
-              style={{ 
+              style={{
                 height: 40,
                 borderRadius: 8,
                 fontWeight: 500,
                 minWidth: 120,
-                boxShadow: '0 2px 8px rgba(24, 144, 255, 0.3)'
+                boxShadow: '0 2px 8px rgba(24, 144, 255, 0.3)',
               }}
             >
               刷新数据
@@ -1273,17 +1543,29 @@ const StoreDaily: React.FC = () => {
 
       {/* 汇总统计卡片 - 四个维度同一行展示，自适应宽度 */}
       {summary && (
-        <div style={{ 
-          marginBottom: 24,
-          display: 'flex',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '20px',
-          width: '100%'
-        }}>
+        <div
+          style={{
+            marginBottom: 24,
+            display: 'flex',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '20px',
+            width: '100%',
+          }}
+        >
           {/* 营业收入维度 */}
           <Card
-            title={<span style={{ fontSize: 16, fontWeight: 600, color: 'rgba(255,255,255,0.95)' }}>营业收入</span>}
+            title={
+              <span
+                style={{
+                  fontSize: 16,
+                  fontWeight: 600,
+                  color: 'rgba(255,255,255,0.95)',
+                }}
+              >
+                营业收入
+              </span>
+            }
             style={{
               borderRadius: 12,
               boxShadow: '0 6px 20px rgba(102, 126, 234, 0.3)',
@@ -1293,29 +1575,39 @@ const StoreDaily: React.FC = () => {
               minWidth: '240px',
               maxWidth: 'none',
               transition: 'all 0.3s ease',
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
             bodyStyle={{ padding: '24px 20px' }}
             hoverable
-            onMouseEnter={(e) => {
+            onMouseEnter={e => {
               e.currentTarget.style.transform = 'translateY(-4px)';
-              e.currentTarget.style.boxShadow = '0 8px 24px rgba(102, 126, 234, 0.4)';
+              e.currentTarget.style.boxShadow =
+                '0 8px 24px rgba(102, 126, 234, 0.4)';
             }}
-            onMouseLeave={(e) => {
+            onMouseLeave={e => {
               e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 6px 20px rgba(102, 126, 234, 0.3)';
+              e.currentTarget.style.boxShadow =
+                '0 6px 20px rgba(102, 126, 234, 0.3)';
             }}
           >
-            <div style={{ 
-              display: 'flex', 
-              flexDirection: 'row', 
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              gap: '16px'
-            }}>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                justifyContent: 'space-between',
+                gap: '16px',
+              }}
+            >
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.9)', fontSize: 14 }}>总营业收入</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.9)', fontSize: 14 }}
+                    >
+                      总营业收入
+                    </span>
+                  }
                   value={summary.totalRevenue}
                   precision={2}
                   prefix="￥"
@@ -1324,20 +1616,40 @@ const StoreDaily: React.FC = () => {
               </div>
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}>外卖营业收入</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}
+                    >
+                      外卖营业收入
+                    </span>
+                  }
                   value={deliverySummary.totalRevenue}
                   precision={2}
                   prefix="￥"
-                  valueStyle={{ color: 'rgba(255,255,255,0.95)', fontSize: 18, fontWeight: 500 }}
+                  valueStyle={{
+                    color: 'rgba(255,255,255,0.95)',
+                    fontSize: 18,
+                    fontWeight: 500,
+                  }}
                 />
               </div>
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}>线下营业收入</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}
+                    >
+                      线下营业收入
+                    </span>
+                  }
                   value={offlineSummary.totalRevenue}
                   precision={2}
                   prefix="￥"
-                  valueStyle={{ color: 'rgba(255,255,255,0.95)', fontSize: 18, fontWeight: 500 }}
+                  valueStyle={{
+                    color: 'rgba(255,255,255,0.95)',
+                    fontSize: 18,
+                    fontWeight: 500,
+                  }}
                 />
               </div>
             </div>
@@ -1345,7 +1657,17 @@ const StoreDaily: React.FC = () => {
 
           {/* 单量维度 */}
           <Card
-            title={<span style={{ fontSize: 16, fontWeight: 600, color: 'rgba(255,255,255,0.95)' }}>单量</span>}
+            title={
+              <span
+                style={{
+                  fontSize: 16,
+                  fontWeight: 600,
+                  color: 'rgba(255,255,255,0.95)',
+                }}
+              >
+                单量
+              </span>
+            }
             style={{
               borderRadius: 12,
               boxShadow: '0 6px 20px rgba(240, 147, 251, 0.3)',
@@ -1355,48 +1677,90 @@ const StoreDaily: React.FC = () => {
               minWidth: '240px',
               maxWidth: 'none',
               transition: 'all 0.3s ease',
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
             bodyStyle={{ padding: '24px 20px' }}
             hoverable
-            onMouseEnter={(e) => {
+            onMouseEnter={e => {
               e.currentTarget.style.transform = 'translateY(-4px)';
-              e.currentTarget.style.boxShadow = '0 8px 24px rgba(240, 147, 251, 0.4)';
+              e.currentTarget.style.boxShadow =
+                '0 8px 24px rgba(240, 147, 251, 0.4)';
             }}
-            onMouseLeave={(e) => {
+            onMouseLeave={e => {
               e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 6px 20px rgba(240, 147, 251, 0.3)';
+              e.currentTarget.style.boxShadow =
+                '0 6px 20px rgba(240, 147, 251, 0.3)';
             }}
           >
-            <div style={{ 
-              display: 'flex', 
-              flexDirection: 'row', 
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              gap: '16px'
-            }}>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                justifyContent: 'space-between',
+                gap: '16px',
+              }}
+            >
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.9)', fontSize: 14 }}>总订单数</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.9)', fontSize: 14 }}
+                    >
+                      总订单数
+                    </span>
+                  }
                   value={summary.totalOrders}
-                  prefix={<ShoppingCartOutlined style={{ color: 'rgba(255,255,255,0.9)' }} />}
+                  prefix={
+                    <ShoppingCartOutlined
+                      style={{ color: 'rgba(255,255,255,0.9)' }}
+                    />
+                  }
                   valueStyle={{ color: '#fff', fontSize: 20, fontWeight: 600 }}
                 />
               </div>
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}>外卖订单数</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}
+                    >
+                      外卖订单数
+                    </span>
+                  }
                   value={deliverySummary.totalOrders}
-                  prefix={<ShoppingCartOutlined style={{ color: 'rgba(255,255,255,0.85)' }} />}
-                  valueStyle={{ color: 'rgba(255,255,255,0.95)', fontSize: 18, fontWeight: 500 }}
+                  prefix={
+                    <ShoppingCartOutlined
+                      style={{ color: 'rgba(255,255,255,0.85)' }}
+                    />
+                  }
+                  valueStyle={{
+                    color: 'rgba(255,255,255,0.95)',
+                    fontSize: 18,
+                    fontWeight: 500,
+                  }}
                 />
               </div>
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}>线下订单数</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}
+                    >
+                      线下订单数
+                    </span>
+                  }
                   value={offlineSummary.totalOrders}
-                  prefix={<ShoppingCartOutlined style={{ color: 'rgba(255,255,255,0.85)' }} />}
-                  valueStyle={{ color: 'rgba(255,255,255,0.95)', fontSize: 18, fontWeight: 500 }}
+                  prefix={
+                    <ShoppingCartOutlined
+                      style={{ color: 'rgba(255,255,255,0.85)' }}
+                    />
+                  }
+                  valueStyle={{
+                    color: 'rgba(255,255,255,0.95)',
+                    fontSize: 18,
+                    fontWeight: 500,
+                  }}
                 />
               </div>
             </div>
@@ -1404,7 +1768,17 @@ const StoreDaily: React.FC = () => {
 
           {/* 顾客人数维度 */}
           <Card
-            title={<span style={{ fontSize: 16, fontWeight: 600, color: 'rgba(255,255,255,0.95)' }}>顾客人数</span>}
+            title={
+              <span
+                style={{
+                  fontSize: 16,
+                  fontWeight: 600,
+                  color: 'rgba(255,255,255,0.95)',
+                }}
+              >
+                顾客人数
+              </span>
+            }
             style={{
               borderRadius: 12,
               boxShadow: '0 6px 20px rgba(79, 172, 254, 0.3)',
@@ -1414,48 +1788,90 @@ const StoreDaily: React.FC = () => {
               minWidth: '240px',
               maxWidth: 'none',
               transition: 'all 0.3s ease',
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
             bodyStyle={{ padding: '24px 20px' }}
             hoverable
-            onMouseEnter={(e) => {
+            onMouseEnter={e => {
               e.currentTarget.style.transform = 'translateY(-4px)';
-              e.currentTarget.style.boxShadow = '0 8px 24px rgba(79, 172, 254, 0.4)';
+              e.currentTarget.style.boxShadow =
+                '0 8px 24px rgba(79, 172, 254, 0.4)';
             }}
-            onMouseLeave={(e) => {
+            onMouseLeave={e => {
               e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 6px 20px rgba(79, 172, 254, 0.3)';
+              e.currentTarget.style.boxShadow =
+                '0 6px 20px rgba(79, 172, 254, 0.3)';
             }}
           >
-            <div style={{ 
-              display: 'flex', 
-              flexDirection: 'row', 
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              gap: '16px'
-            }}>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                justifyContent: 'space-between',
+                gap: '16px',
+              }}
+            >
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.9)', fontSize: 14 }}>总顾客数</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.9)', fontSize: 14 }}
+                    >
+                      总顾客数
+                    </span>
+                  }
                   value={summary.totalCustomers}
-                  prefix={<ShoppingCartOutlined style={{ color: 'rgba(255,255,255,0.9)' }} />}
+                  prefix={
+                    <ShoppingCartOutlined
+                      style={{ color: 'rgba(255,255,255,0.9)' }}
+                    />
+                  }
                   valueStyle={{ color: '#fff', fontSize: 20, fontWeight: 600 }}
                 />
               </div>
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}>外卖顾客数</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}
+                    >
+                      外卖顾客数
+                    </span>
+                  }
                   value={deliverySummary.totalCustomers}
-                  prefix={<ShoppingCartOutlined style={{ color: 'rgba(255,255,255,0.85)' }} />}
-                  valueStyle={{ color: 'rgba(255,255,255,0.95)', fontSize: 18, fontWeight: 500 }}
+                  prefix={
+                    <ShoppingCartOutlined
+                      style={{ color: 'rgba(255,255,255,0.85)' }}
+                    />
+                  }
+                  valueStyle={{
+                    color: 'rgba(255,255,255,0.95)',
+                    fontSize: 18,
+                    fontWeight: 500,
+                  }}
                 />
               </div>
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}>线下顾客数</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}
+                    >
+                      线下顾客数
+                    </span>
+                  }
                   value={offlineSummary.totalCustomers}
-                  prefix={<ShoppingCartOutlined style={{ color: 'rgba(255,255,255,0.85)' }} />}
-                  valueStyle={{ color: 'rgba(255,255,255,0.95)', fontSize: 18, fontWeight: 500 }}
+                  prefix={
+                    <ShoppingCartOutlined
+                      style={{ color: 'rgba(255,255,255,0.85)' }}
+                    />
+                  }
+                  valueStyle={{
+                    color: 'rgba(255,255,255,0.95)',
+                    fontSize: 18,
+                    fontWeight: 500,
+                  }}
                 />
               </div>
             </div>
@@ -1463,7 +1879,17 @@ const StoreDaily: React.FC = () => {
 
           {/* 客单价维度 */}
           <Card
-            title={<span style={{ fontSize: 16, fontWeight: 600, color: 'rgba(255,255,255,0.95)' }}>客单价</span>}
+            title={
+              <span
+                style={{
+                  fontSize: 16,
+                  fontWeight: 600,
+                  color: 'rgba(255,255,255,0.95)',
+                }}
+              >
+                客单价
+              </span>
+            }
             style={{
               borderRadius: 12,
               boxShadow: '0 6px 20px rgba(250, 112, 154, 0.3)',
@@ -1473,29 +1899,39 @@ const StoreDaily: React.FC = () => {
               minWidth: '240px',
               maxWidth: 'none',
               transition: 'all 0.3s ease',
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
             bodyStyle={{ padding: '24px 20px' }}
             hoverable
-            onMouseEnter={(e) => {
+            onMouseEnter={e => {
               e.currentTarget.style.transform = 'translateY(-4px)';
-              e.currentTarget.style.boxShadow = '0 8px 24px rgba(250, 112, 154, 0.4)';
+              e.currentTarget.style.boxShadow =
+                '0 8px 24px rgba(250, 112, 154, 0.4)';
             }}
-            onMouseLeave={(e) => {
+            onMouseLeave={e => {
               e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 6px 20px rgba(250, 112, 154, 0.3)';
+              e.currentTarget.style.boxShadow =
+                '0 6px 20px rgba(250, 112, 154, 0.3)';
             }}
           >
-            <div style={{ 
-              display: 'flex', 
-              flexDirection: 'row', 
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              gap: '16px'
-            }}>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                justifyContent: 'space-between',
+                gap: '16px',
+              }}
+            >
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.9)', fontSize: 14 }}>总平均客单价</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.9)', fontSize: 14 }}
+                    >
+                      总平均客单价
+                    </span>
+                  }
                   value={summary.avgOrderValue}
                   precision={2}
                   prefix="￥"
@@ -1504,20 +1940,40 @@ const StoreDaily: React.FC = () => {
               </div>
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}>外卖平均客单价</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}
+                    >
+                      外卖平均客单价
+                    </span>
+                  }
                   value={deliverySummary.avgOrderValue}
                   precision={2}
                   prefix="￥"
-                  valueStyle={{ color: 'rgba(255,255,255,0.95)', fontSize: 18, fontWeight: 500 }}
+                  valueStyle={{
+                    color: 'rgba(255,255,255,0.95)',
+                    fontSize: 18,
+                    fontWeight: 500,
+                  }}
                 />
               </div>
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}>线下平均客单价</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}
+                    >
+                      线下平均客单价
+                    </span>
+                  }
                   value={offlineSummary.avgOrderValue}
                   precision={2}
                   prefix="￥"
-                  valueStyle={{ color: 'rgba(255,255,255,0.95)', fontSize: 18, fontWeight: 500 }}
+                  valueStyle={{
+                    color: 'rgba(255,255,255,0.95)',
+                    fontSize: 18,
+                    fontWeight: 500,
+                  }}
                 />
               </div>
             </div>
@@ -1525,7 +1981,17 @@ const StoreDaily: React.FC = () => {
 
           {/* 进货成本维度 */}
           <Card
-            title={<span style={{ fontSize: 16, fontWeight: 600, color: 'rgba(255,255,255,0.95)' }}>进货成本</span>}
+            title={
+              <span
+                style={{
+                  fontSize: 16,
+                  fontWeight: 600,
+                  color: 'rgba(255,255,255,0.95)',
+                }}
+              >
+                进货成本
+              </span>
+            }
             style={{
               borderRadius: 12,
               boxShadow: '0 6px 20px rgba(43, 193, 85, 0.3)',
@@ -1535,29 +2001,39 @@ const StoreDaily: React.FC = () => {
               minWidth: '240px',
               maxWidth: 'none',
               transition: 'all 0.3s ease',
-              cursor: 'pointer'
+              cursor: 'pointer',
             }}
             bodyStyle={{ padding: '24px 20px' }}
             hoverable
-            onMouseEnter={(e) => {
+            onMouseEnter={e => {
               e.currentTarget.style.transform = 'translateY(-4px)';
-              e.currentTarget.style.boxShadow = '0 8px 24px rgba(43, 193, 85, 0.4)';
+              e.currentTarget.style.boxShadow =
+                '0 8px 24px rgba(43, 193, 85, 0.4)';
             }}
-            onMouseLeave={(e) => {
+            onMouseLeave={e => {
               e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 6px 20px rgba(43, 193, 85, 0.3)';
+              e.currentTarget.style.boxShadow =
+                '0 6px 20px rgba(43, 193, 85, 0.3)';
             }}
           >
-            <div style={{ 
-              display: 'flex', 
-              flexDirection: 'row', 
-              flexWrap: 'wrap',
-              justifyContent: 'space-between',
-              gap: '16px'
-            }}>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                justifyContent: 'space-between',
+                gap: '16px',
+              }}
+            >
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.9)', fontSize: 14 }}>总进货成本</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.9)', fontSize: 14 }}
+                    >
+                      总进货成本
+                    </span>
+                  }
                   value={purchaseSummary.total}
                   precision={2}
                   prefix="￥"
@@ -1566,29 +2042,59 @@ const StoreDaily: React.FC = () => {
               </div>
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}>紫燕</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}
+                    >
+                      紫燕
+                    </span>
+                  }
                   value={purchaseSummary.ziyan}
                   precision={2}
                   prefix="￥"
-                  valueStyle={{ color: 'rgba(255,255,255,0.95)', fontSize: 18, fontWeight: 500 }}
+                  valueStyle={{
+                    color: 'rgba(255,255,255,0.95)',
+                    fontSize: 18,
+                    fontWeight: 500,
+                  }}
                 />
               </div>
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}>快驴</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}
+                    >
+                      快驴
+                    </span>
+                  }
                   value={purchaseSummary.kuaile}
                   precision={2}
                   prefix="￥"
-                  valueStyle={{ color: 'rgba(255,255,255,0.95)', fontSize: 18, fontWeight: 500 }}
+                  valueStyle={{
+                    color: 'rgba(255,255,255,0.95)',
+                    fontSize: 18,
+                    fontWeight: 500,
+                  }}
                 />
               </div>
               <div style={{ flex: '1 1 0', minWidth: '120px' }}>
                 <Statistic
-                  title={<span style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}>线下</span>}
+                  title={
+                    <span
+                      style={{ color: 'rgba(255,255,255,0.85)', fontSize: 13 }}
+                    >
+                      线下
+                    </span>
+                  }
                   value={purchaseSummary.offline}
                   precision={2}
                   prefix="￥"
-                  valueStyle={{ color: 'rgba(255,255,255,0.95)', fontSize: 18, fontWeight: 500 }}
+                  valueStyle={{
+                    color: 'rgba(255,255,255,0.95)',
+                    fontSize: 18,
+                    fontWeight: 500,
+                  }}
                 />
               </div>
             </div>
@@ -1600,11 +2106,15 @@ const StoreDaily: React.FC = () => {
       <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
         <Col xs={24} lg={12}>
           <Card
-            title={<span style={{ fontSize: 16, fontWeight: 600 }}>营业收入趋势</span>}
+            title={
+              <span style={{ fontSize: 16, fontWeight: 600 }}>
+                营业收入趋势
+              </span>
+            }
             style={{
               borderRadius: 8,
               boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-              height: '100%'
+              height: '100%',
             }}
             bodyStyle={{ padding: '20px' }}
           >
@@ -1615,13 +2125,15 @@ const StoreDaily: React.FC = () => {
                 opts={{ renderer: 'svg' }}
               />
             ) : (
-              <div style={{ 
-                height: 400, 
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'center',
-                color: '#8c8c8c'
-              }}>
+              <div
+                style={{
+                  height: 400,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#8c8c8c',
+                }}
+              >
                 暂无数据
               </div>
             )}
@@ -1629,11 +2141,13 @@ const StoreDaily: React.FC = () => {
         </Col>
         <Col xs={24} lg={12}>
           <Card
-            title={<span style={{ fontSize: 16, fontWeight: 600 }}>订单数趋势</span>}
+            title={
+              <span style={{ fontSize: 16, fontWeight: 600 }}>订单数趋势</span>
+            }
             style={{
               borderRadius: 8,
               boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-              height: '100%'
+              height: '100%',
             }}
             bodyStyle={{ padding: '20px' }}
           >
@@ -1644,13 +2158,15 @@ const StoreDaily: React.FC = () => {
                 opts={{ renderer: 'svg' }}
               />
             ) : (
-              <div style={{ 
-                height: 400, 
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'center',
-                color: '#8c8c8c'
-              }}>
+              <div
+                style={{
+                  height: 400,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#8c8c8c',
+                }}
+              >
                 暂无数据
               </div>
             )}
@@ -1658,11 +2174,13 @@ const StoreDaily: React.FC = () => {
         </Col>
         <Col xs={24} lg={12}>
           <Card
-            title={<span style={{ fontSize: 16, fontWeight: 600 }}>进货统计</span>}
+            title={
+              <span style={{ fontSize: 16, fontWeight: 600 }}>进货统计</span>
+            }
             style={{
               borderRadius: 8,
               boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-              height: '100%'
+              height: '100%',
             }}
             bodyStyle={{ padding: '20px' }}
           >
@@ -1673,13 +2191,15 @@ const StoreDaily: React.FC = () => {
                 opts={{ renderer: 'svg' }}
               />
             ) : (
-              <div style={{ 
-                height: 400, 
-                display: 'flex', 
-                alignItems: 'center', 
-                justifyContent: 'center',
-                color: '#8c8c8c'
-              }}>
+              <div
+                style={{
+                  height: 400,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#8c8c8c',
+                }}
+              >
                 暂无数据
               </div>
             )}
@@ -1692,7 +2212,7 @@ const StoreDaily: React.FC = () => {
         title={<span style={{ fontSize: 16, fontWeight: 600 }}>详细数据</span>}
         style={{
           borderRadius: 8,
-          boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+          boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
         }}
         bodyStyle={{ padding: '20px' }}
       >
@@ -1700,14 +2220,14 @@ const StoreDaily: React.FC = () => {
           columns={columns}
           dataSource={groupedData}
           loading={loading}
-          rowKey={(record) => (record as { date: string }).date}
+          rowKey={record => (record as { date: string }).date}
           scroll={{ x: 2000 }}
           pagination={{
             pageSize: 20,
             showSizeChanger: true,
-            showTotal: (total) => `共 ${total} 条记录`,
+            showTotal: total => `共 ${total} 条记录`,
             pageSizeOptions: ['10', '20', '50', '100'],
-            style: { marginTop: 16 }
+            style: { marginTop: 16 },
           }}
           size="middle"
           bordered
@@ -1717,9 +2237,18 @@ const StoreDaily: React.FC = () => {
           }}
           summary={() => {
             // 计算合计数据（所有平台）
-            const totalRevenue = filteredData.reduce((sum, record) => sum + record.revenue, 0);
-            const totalOrderCount = filteredData.reduce((sum, record) => sum + record.orderCount, 0);
-            const totalCustomerCount = filteredData.reduce((sum, record) => sum + record.customerCount, 0);
+            const totalRevenue = filteredData.reduce(
+              (sum, record) => sum + record.revenue,
+              0
+            );
+            const totalOrderCount = filteredData.reduce(
+              (sum, record) => sum + record.orderCount,
+              0
+            );
+            const totalCustomerCount = filteredData.reduce(
+              (sum, record) => sum + record.customerCount,
+              0
+            );
             const totalPurchaseCost = purchaseSummary.total;
             const totalProfit = totalRevenue - totalPurchaseCost;
 
@@ -1734,36 +2263,67 @@ const StoreDaily: React.FC = () => {
             filteredData.forEach(record => {
               const platform = record.platform;
               // 只处理有效的平台，排除 'all'
-              if (platform !== 'all' && platformTotals[platform as keyof typeof platformTotals]) {
-                const totals = platformTotals[platform as keyof typeof platformTotals];
+              if (
+                platform !== 'all' &&
+                platformTotals[platform as keyof typeof platformTotals]
+              ) {
+                const totals =
+                  platformTotals[platform as keyof typeof platformTotals];
                 totals.revenue += record.revenue;
                 totals.orderCount += record.orderCount;
                 totals.customerCount += record.customerCount;
               }
             });
 
-            const renderPlatformSummary = (platform: 'meituan' | 'elem' | 'jingdong' | 'offline') => {
+            const renderPlatformSummary = (
+              platform: 'meituan' | 'elem' | 'jingdong' | 'offline'
+            ) => {
               const totals = platformTotals[platform];
-              const avgValue = totals.orderCount > 0 ? totals.revenue / totals.orderCount : 0;
+              const avgValue =
+                totals.orderCount > 0 ? totals.revenue / totals.orderCount : 0;
               return (
                 <>
                   <Table.Summary.Cell index={0} align="right">
-                    <span style={{ fontSize: 14, fontWeight: 600, color: '#1890ff' }}>
+                    <span
+                      style={{
+                        fontSize: 14,
+                        fontWeight: 600,
+                        color: '#1890ff',
+                      }}
+                    >
                       {totals.orderCount}
                     </span>
                   </Table.Summary.Cell>
                   <Table.Summary.Cell index={1} align="right">
-                    <span style={{ fontSize: 14, fontWeight: 600, color: '#1890ff' }}>
+                    <span
+                      style={{
+                        fontSize: 14,
+                        fontWeight: 600,
+                        color: '#1890ff',
+                      }}
+                    >
                       ¥{totals.revenue.toFixed(2)}
                     </span>
                   </Table.Summary.Cell>
                   <Table.Summary.Cell index={2} align="right">
-                    <span style={{ fontSize: 14, fontWeight: 600, color: '#1890ff' }}>
+                    <span
+                      style={{
+                        fontSize: 14,
+                        fontWeight: 600,
+                        color: '#1890ff',
+                      }}
+                    >
                       {totals.customerCount}
                     </span>
                   </Table.Summary.Cell>
                   <Table.Summary.Cell index={3} align="right">
-                    <span style={{ fontSize: 14, fontWeight: 600, color: '#1890ff' }}>
+                    <span
+                      style={{
+                        fontSize: 14,
+                        fontWeight: 600,
+                        color: '#1890ff',
+                      }}
+                    >
                       ¥{avgValue.toFixed(2)}
                     </span>
                   </Table.Summary.Cell>
@@ -1773,22 +2333,28 @@ const StoreDaily: React.FC = () => {
 
             // 计算汇总列的极值（用于标红标绿）
             const summaryValues = {
-              totalOrderCount: groupedData.map((record) => {
-                const platforms: Array<'meituan' | 'elem' | 'jingdong' | 'offline'> = ['meituan', 'elem', 'jingdong', 'offline'];
+              totalOrderCount: groupedData.map(record => {
+                const platforms: Array<
+                  'meituan' | 'elem' | 'jingdong' | 'offline'
+                > = ['meituan', 'elem', 'jingdong', 'offline'];
                 return platforms.reduce((sum, platform) => {
                   const data = record[platform] as StoreDailyData | undefined;
                   return sum + (data?.orderCount || 0);
                 }, 0);
               }),
-              totalRevenue: groupedData.map((record) => {
-                const platforms: Array<'meituan' | 'elem' | 'jingdong' | 'offline'> = ['meituan', 'elem', 'jingdong', 'offline'];
+              totalRevenue: groupedData.map(record => {
+                const platforms: Array<
+                  'meituan' | 'elem' | 'jingdong' | 'offline'
+                > = ['meituan', 'elem', 'jingdong', 'offline'];
                 return platforms.reduce((sum, platform) => {
                   const data = record[platform] as StoreDailyData | undefined;
                   return sum + (data?.revenue || 0);
                 }, 0);
               }),
-              totalCustomerCount: groupedData.map((record) => {
-                const platforms: Array<'meituan' | 'elem' | 'jingdong' | 'offline'> = ['meituan', 'elem', 'jingdong', 'offline'];
+              totalCustomerCount: groupedData.map(record => {
+                const platforms: Array<
+                  'meituan' | 'elem' | 'jingdong' | 'offline'
+                > = ['meituan', 'elem', 'jingdong', 'offline'];
                 return platforms.reduce((sum, platform) => {
                   const data = record[platform] as StoreDailyData | undefined;
                   return sum + (data?.customerCount || 0);
@@ -1796,7 +2362,10 @@ const StoreDaily: React.FC = () => {
               }),
             };
 
-            const getSummaryColor = (key: 'totalOrderCount' | 'totalRevenue' | 'totalCustomerCount', value: number) => {
+            const getSummaryColor = (
+              key: 'totalOrderCount' | 'totalRevenue' | 'totalCustomerCount',
+              value: number
+            ) => {
               const values = summaryValues[key].filter(v => v > 0);
               if (values.length === 0) return '';
               const maxValue = Math.max(...values);
@@ -1811,7 +2380,9 @@ const StoreDaily: React.FC = () => {
 
             return (
               <Table.Summary>
-                <Table.Summary.Row style={{ background: '#fafafa', fontWeight: 600 }}>
+                <Table.Summary.Row
+                  style={{ background: '#fafafa', fontWeight: 600 }}
+                >
                   <Table.Summary.Cell index={0} align="center">
                     <span style={{ fontSize: 14, fontWeight: 600 }}>合计</span>
                   </Table.Summary.Cell>
@@ -1821,49 +2392,67 @@ const StoreDaily: React.FC = () => {
                   {renderPlatformSummary('offline')}
                   {/* 汇总列合计 */}
                   <Table.Summary.Cell align="right" index={1}>
-                    <span style={{ 
-                      fontSize: 14, 
-                      fontWeight: 600, 
-                      color: getSummaryColor('totalOrderCount', totalOrderCount) || '#ff4d4f' 
-                    }}>
+                    <span
+                      style={{
+                        fontSize: 14,
+                        fontWeight: 600,
+                        color:
+                          getSummaryColor('totalOrderCount', totalOrderCount) ||
+                          '#ff4d4f',
+                      }}
+                    >
                       {totalOrderCount}
                     </span>
                   </Table.Summary.Cell>
                   <Table.Summary.Cell align="right" index={2}>
-                    <span style={{ 
-                      fontSize: 14, 
-                      fontWeight: 600, 
-                      color: getSummaryColor('totalRevenue', totalRevenue) || '#ff4d4f' 
-                    }}>
+                    <span
+                      style={{
+                        fontSize: 14,
+                        fontWeight: 600,
+                        color:
+                          getSummaryColor('totalRevenue', totalRevenue) ||
+                          '#ff4d4f',
+                      }}
+                    >
                       ¥{totalRevenue.toFixed(2)}
                     </span>
                   </Table.Summary.Cell>
                   <Table.Summary.Cell align="right" index={3}>
-                    <span style={{ 
-                      fontSize: 14, 
-                      fontWeight: 600, 
-                      color: getSummaryColor('totalCustomerCount', totalCustomerCount) || '#ff4d4f' 
-                    }}>
+                    <span
+                      style={{
+                        fontSize: 14,
+                        fontWeight: 600,
+                        color:
+                          getSummaryColor(
+                            'totalCustomerCount',
+                            totalCustomerCount
+                          ) || '#ff4d4f',
+                      }}
+                    >
                       {totalCustomerCount}
                     </span>
                   </Table.Summary.Cell>
                   {/* 进货成本 */}
                   <Table.Summary.Cell align="right" index={4}>
-                    <span style={{ 
-                      fontSize: 14, 
-                      fontWeight: 600, 
-                      color: '#ff4d4f' 
-                    }}>
+                    <span
+                      style={{
+                        fontSize: 14,
+                        fontWeight: 600,
+                        color: '#ff4d4f',
+                      }}
+                    >
                       ¥{totalPurchaseCost.toFixed(2)}
                     </span>
                   </Table.Summary.Cell>
                   {/* 利润 */}
                   <Table.Summary.Cell align="right" index={5}>
-                    <span style={{ 
-                      fontSize: 14, 
-                      fontWeight: 600, 
-                      color: totalProfit < 0 ? '#ff4d4f' : '#52c41a' 
-                    }}>
+                    <span
+                      style={{
+                        fontSize: 14,
+                        fontWeight: 600,
+                        color: totalProfit < 0 ? '#ff4d4f' : '#52c41a',
+                      }}
+                    >
                       ¥{totalProfit.toFixed(2)}
                     </span>
                   </Table.Summary.Cell>

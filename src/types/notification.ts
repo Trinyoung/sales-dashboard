@@ -54,4 +54,3 @@ export interface SSETimeoutEvent {
   type: 'timeout';
   message: string;
 }
-

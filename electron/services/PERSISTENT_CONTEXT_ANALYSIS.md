@@ -16,6 +16,7 @@
 #### 什么是 Persistent Context？
 
 Persistent Context 是 Playwright 提供的一种**持久化浏览器上下文**，它会：
+
 - ✅ 将所有浏览器数据保存到磁盘（userDataDir）
 - ✅ 包括 Cookies、LocalStorage、SessionStorage、IndexedDB 等
 - ✅ 关闭后数据不会丢失
@@ -41,6 +42,7 @@ const context = await chromium.launchPersistentContext(userDataDir, {
 ```
 
 **关键点**：
+
 - `userDataDir`：数据目录，类似 Chrome 的用户数据目录
 - 所有登录信息都保存在这个目录中
 - 多次打开使用同一个目录，登录状态会被保留
@@ -143,11 +145,13 @@ C:\Users\{username}\AppData\Roaming\销售数据分析系统\playwright-data\
 ```typescript
 // 如果 headless 状态不匹配，需要关闭旧上下文并创建新的
 if (existingHeadless !== headless) {
-  console.log(`[${platform}] headless 状态不匹配（现有: ${existingHeadless}, 请求: ${headless}），关闭旧上下文并创建新的`);
-  
+  console.log(
+    `[${platform}] headless 状态不匹配（现有: ${existingHeadless}, 请求: ${headless}），关闭旧上下文并创建新的`
+  );
+
   // 关闭旧 Context
   await context.close();
-  
+
   // 创建新 Context（使用同一个 userDataDir）
   // ✅ 登录状态会被自动加载！
 }
@@ -167,7 +171,7 @@ if (existingHeadless !== headless) {
 
 ```typescript
 // 方式1：监听请求
-page.on('request', (request) => {
+page.on('request', request => {
   console.log('请求URL:', request.url());
   console.log('请求方法:', request.method());
   console.log('请求头:', request.headers());
@@ -175,16 +179,16 @@ page.on('request', (request) => {
 });
 
 // 方式2：拦截并修改请求
-page.route('**/api/**', async (route) => {
+page.route('**/api/**', async route => {
   const request = route.request();
   // 修改请求
-  await route.continue({ 
-    postData: JSON.stringify({ modified: true })
+  await route.continue({
+    postData: JSON.stringify({ modified: true }),
   });
 });
 
 // 方式3：监听响应
-page.on('response', async (response) => {
+page.on('response', async response => {
   console.log('响应URL:', response.url());
   console.log('响应状态:', response.status());
   const body = await response.json();
@@ -199,20 +203,20 @@ page.on('response', async (response) => {
 **eleme-sync.service.ts 第 227-238 行**（拦截请求获取配置）：
 
 ```typescript
-page.on('request', async (request) => {
+page.on('request', async request => {
   const url = request.url();
-  
+
   // 匹配订单接口
   if (url.includes('/fulfill/weborder/queryAllOrders')) {
     console.log('[ElemeSyncService] 🎯 捕获到订单接口请求！');
-    
+
     // 提取 headers
     const headers = request.headers();
-    
+
     // 提取请求体
     const postData = request.postData();
     const body = JSON.parse(postData || '{}');
-    
+
     // 保存配置
     capturedConfig = {
       headers,
@@ -227,18 +231,18 @@ page.on('request', async (request) => {
 **eleme-sync.service.ts 第 693-722 行**（修改请求参数）：
 
 ```typescript
-await page.route(`**/fulfill/weborder/queryAllOrders/**`, async (route) => {
+await page.route(`**/fulfill/weborder/queryAllOrders/**`, async route => {
   const request = route.request();
   const postData = request.postData();
-  
+
   try {
     const body = JSON.parse(postData);
-    
+
     // 修改时间范围
     body.params.condition.beginTime = beginTime;
     body.params.condition.endTime = endTime;
     body.params.condition.limit = 1000;
-    
+
     // 继续请求（使用修改后的参数）
     await route.continue({ postData: JSON.stringify(body) });
   } catch (e) {
@@ -248,6 +252,7 @@ await page.route(`**/fulfill/weborder/queryAllOrders/**`, async (route) => {
 ```
 
 **关键**：
+
 - ✅ `page.on('request')` - 监听请求
 - ✅ `page.route()` - 拦截并修改请求
 - ✅ `request.headers()` - 获取请求头
@@ -326,27 +331,29 @@ Cron 任务触发
 
 #### 登录状态有效期
 
-| 平台 | Cookie 有效期 | 实际测试 |
-|------|-------------|---------|
-| 饿了么 | ~30 天 | ✅ 稳定 |
-| 美团 | ~7-14 天 | ✅ 稳定 |
-| 京东 | ~7-30 天 | ✅ 稳定 |
+| 平台   | Cookie 有效期 | 实际测试 |
+| ------ | ------------- | -------- |
+| 饿了么 | ~30 天        | ✅ 稳定  |
+| 美团   | ~7-14 天      | ✅ 稳定  |
+| 京东   | ~7-30 天      | ✅ 稳定  |
 
 **注意**：
+
 - 有效期取决于平台设置
 - 定期检查登录状态（每次同步前）
 - 登录过期时自动触发重新登录
 
 #### 数据持久化性能
 
-| 操作 | 开销 | 影响 |
-|------|------|------|
-| 保存 Cookies | ~10ms | ✅ 几乎无 |
-| 加载 Cookies | ~50ms | ✅ 几乎无 |
+| 操作         | 开销  | 影响        |
+| ------------ | ----- | ----------- |
+| 保存 Cookies | ~10ms | ✅ 几乎无   |
+| 加载 Cookies | ~50ms | ✅ 几乎无   |
 | 创建 Context | ~1-3s | ⚠️ 首次较慢 |
-| 复用 Context | ~10ms | ✅ 非常快 |
+| 复用 Context | ~10ms | ✅ 非常快   |
 
 **优化建议**：
+
 - ✅ 尽量复用 Context（不频繁创建和销毁）
 - ✅ 只在必要时切换 headless 状态
 - ✅ 定时检查登录状态（避免过期后才发现）
@@ -380,6 +387,7 @@ const context2 = await chromium.launchPersistentContext(
 **A**: ✅ 完全可以！
 
 Playwright 的请求拦截 API 在无头模式下完全正常：
+
 - `page.on('request')` ✅
 - `page.on('response')` ✅
 - `page.route()` ✅
@@ -392,11 +400,13 @@ Playwright 的请求拦截 API 在无头模式下完全正常：
 **A**: 取决于平台的 Cookie 有效期。
 
 通常：
+
 - 饿了么：~30 天
 - 美团：~7-14 天
 - 京东：~7-30 天
 
 **建议**：
+
 - 定期检查登录状态
 - 登录过期时自动重新登录
 - 或提醒用户重新登录
@@ -408,6 +418,7 @@ Playwright 的请求拦截 API 在无头模式下完全正常：
 如果同时运行多个 Playwright 实例，使用同一个 `userDataDir`，会导致冲突。
 
 **解决方案**：
+
 1. 使用文件锁（确保同一时间只有一个实例）
 2. 或使用不同的 `userDataDir`
 3. 或使用队列（任务排队执行）
@@ -431,9 +442,9 @@ await playwrightService.deleteUserDataDir('eleme');
 ```
 1. 登录饿了么（headless: false）
    ✅ 成功登录
-   
+
 2. 关闭浏览器
-   
+
 3. 立即同步订单（headless: true）
    ✅ 成功同步，无需重新登录
 ```
@@ -443,14 +454,14 @@ await playwrightService.deleteUserDataDir('eleme');
 ```
 1. 登录饿了么（headless: false）
    ✅ 成功登录
-   
+
 2. 完全退出应用
-   
+
 3. 重启应用
-   
+
 4. 检查登录状态
    ✅ 仍然是已登录状态
-   
+
 5. 同步订单（headless: true）
    ✅ 成功同步，无需重新登录
 ```
@@ -460,10 +471,10 @@ await playwrightService.deleteUserDataDir('eleme');
 ```
 1. 登录饿了么（headless: false，显示浏览器）
    ✅ 成功登录
-   
+
 2. 同步订单（headless: true，无头模式）
    ✅ 成功同步，使用持久化的登录状态
-   
+
 3. 再次登录（headless: false，显示浏览器）
    ✅ 仍然是已登录状态，无需重新登录
 ```
@@ -475,7 +486,7 @@ Day 1: 登录饿了么
 Day 2-30: 定时同步订单（每小时一次）
    ✅ 每次都使用持久化的登录状态
    ✅ 无需重新登录
-   
+
 Day 31: Cookie 过期
    ⚠️ 检测到登录过期
    ✅ 自动触发重新登录流程
@@ -491,12 +502,12 @@ async function login(platform: string) {
   // 创建 Context（headless: false，显示浏览器）
   const context = await playwrightService.getContext(platform, false);
   const page = await context.newPage();
-  
+
   // 访问登录页
   await page.goto('https://melody.shop.ele.me/login');
-  
+
   // 用户完成登录...
-  
+
   // ✅ Persistent Context 自动保存登录状态
   await page.close();
 }
@@ -511,20 +522,20 @@ async function syncOrders(platform: string, date: string) {
   // ✅ 使用同一个 userDataDir，自动加载登录状态
   const context = await playwrightService.getContext(platform, true);
   const page = await context.newPage();
-  
+
   // 拦截订单接口
-  page.on('request', (request) => {
+  page.on('request', request => {
     if (request.url().includes('/api/orders')) {
       console.log('✅ 拦截到订单请求！');
     }
   });
-  
+
   // 访问订单页面
   await page.goto('https://melody.shop.ele.me/app/shop/xxx/order');
-  
+
   // ✅ 已登录状态，不会跳转到登录页
   // ✅ 成功拦截订单接口
-  
+
   await page.close();
 }
 ```
@@ -536,14 +547,14 @@ async function syncOrders(platform: string, date: string) {
 async function scheduledSync() {
   // 检查登录状态
   const isLoggedIn = await checkLoginStatus('eleme');
-  
+
   if (!isLoggedIn) {
     console.log('⚠️ 登录状态已过期，尝试重新登录...');
-    
+
     // 自动重新登录（使用保存的账号密码或提醒用户）
     await autoLogin('eleme');
   }
-  
+
   // 同步订单
   await syncOrders('eleme', today);
 }

@@ -72,11 +72,22 @@ const RegisterPage = () => {
         }}
         bodyStyle={{ padding: '40px' }}
       >
-        <Space direction="vertical" size="large" style={{ width: '100%', textAlign: 'center' }}>
+        <Space
+          direction="vertical"
+          size="large"
+          style={{ width: '100%', textAlign: 'center' }}
+        >
           {/* Logo 和标题 */}
           <div>
             <Logo size={64} />
-            <Title level={2} style={{ marginTop: 16, marginBottom: 8, color: theme.colors.text }}>
+            <Title
+              level={2}
+              style={{
+                marginTop: 16,
+                marginBottom: 8,
+                color: theme.colors.text,
+              }}
+            >
               创建账号
             </Title>
             <Text type="secondary" style={{ fontSize: 14 }}>
@@ -98,11 +109,16 @@ const RegisterPage = () => {
                 { required: true, message: '请输入用户名' },
                 { min: 3, message: '用户名至少3个字符' },
                 { max: 20, message: '用户名最多20个字符' },
-                { pattern: /^[a-zA-Z0-9_]+$/, message: '用户名只能包含字母、数字和下划线' },
+                {
+                  pattern: /^[a-zA-Z0-9_]+$/,
+                  message: '用户名只能包含字母、数字和下划线',
+                },
               ]}
             >
               <Input
-                prefix={<UserOutlined style={{ color: theme.colors.textSecondary }} />}
+                prefix={
+                  <UserOutlined style={{ color: theme.colors.textSecondary }} />
+                }
                 placeholder="用户名"
                 style={{ borderRadius: 8 }}
               />
@@ -110,12 +126,14 @@ const RegisterPage = () => {
 
             <Form.Item
               name="realName"
-              rules={[
-                { max: 50, message: '真实姓名最多50个字符' },
-              ]}
+              rules={[{ max: 50, message: '真实姓名最多50个字符' }]}
             >
               <Input
-                prefix={<IdcardOutlined style={{ color: theme.colors.textSecondary }} />}
+                prefix={
+                  <IdcardOutlined
+                    style={{ color: theme.colors.textSecondary }}
+                  />
+                }
                 placeholder="真实姓名（可选）"
                 style={{ borderRadius: 8 }}
               />
@@ -123,12 +141,12 @@ const RegisterPage = () => {
 
             <Form.Item
               name="email"
-              rules={[
-                { type: 'email', message: '请输入有效的邮箱地址' },
-              ]}
+              rules={[{ type: 'email', message: '请输入有效的邮箱地址' }]}
             >
               <Input
-                prefix={<MailOutlined style={{ color: theme.colors.textSecondary }} />}
+                prefix={
+                  <MailOutlined style={{ color: theme.colors.textSecondary }} />
+                }
                 placeholder="邮箱（可选）"
                 style={{ borderRadius: 8 }}
               />
@@ -141,7 +159,11 @@ const RegisterPage = () => {
               ]}
             >
               <Input
-                prefix={<PhoneOutlined style={{ color: theme.colors.textSecondary }} />}
+                prefix={
+                  <PhoneOutlined
+                    style={{ color: theme.colors.textSecondary }}
+                  />
+                }
                 placeholder="手机号（可选）"
                 style={{ borderRadius: 8 }}
               />
@@ -156,7 +178,9 @@ const RegisterPage = () => {
               ]}
             >
               <Input.Password
-                prefix={<LockOutlined style={{ color: theme.colors.textSecondary }} />}
+                prefix={
+                  <LockOutlined style={{ color: theme.colors.textSecondary }} />
+                }
                 placeholder="密码"
                 style={{ borderRadius: 8 }}
               />
@@ -178,7 +202,9 @@ const RegisterPage = () => {
               ]}
             >
               <Input.Password
-                prefix={<LockOutlined style={{ color: theme.colors.textSecondary }} />}
+                prefix={
+                  <LockOutlined style={{ color: theme.colors.textSecondary }} />
+                }
                 placeholder="确认密码"
                 style={{ borderRadius: 8 }}
               />
@@ -229,4 +255,3 @@ const RegisterPage = () => {
 };
 
 export default RegisterPage;
-

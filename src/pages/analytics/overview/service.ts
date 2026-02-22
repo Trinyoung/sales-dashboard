@@ -1,6 +1,6 @@
 // api 文件，创建渠道，获取渠道等接口调用
 
-import { get } from '../../../utils/request'
+import { get } from '../../../utils/request';
 import { ChannelGroup } from './models';
 // import { Channel, ChannelCreate, ChannelUpdate, ChannelQuery } from './model'
 
@@ -21,6 +21,6 @@ export default {
   //   return del<boolean>(`/channels/${id}`);
   // }
   groupChannels: () => {
-    return get<ChannelGroup[]>('/channels/group')
-  }
+    return get<ChannelGroup[]>('/channels/group');
+  },
 };

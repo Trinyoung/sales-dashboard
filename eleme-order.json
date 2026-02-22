@@ -1,0 +1,506 @@
+{
+  "id": "8010230298575975709",
+  "shopId": 527005321,
+  "status": "SETTLED",
+  "remindOrderType": null,
+  "activeTime": "2026-02-11T18:46:07",
+  "settledTime": "2026-02-11T22:01:09",
+  "orderBusinessType": 1,
+  "header": {
+    "daySn": "9",
+    "orderType": "IN_SHOP_PICK_UP",
+    "orderPromptDesc": " 19:01  取餐",
+    "orderLatestStatus": "订单自动完结",
+    "shopName": "渝拌川重庆凉拌菜(湖滨花园店)",
+    "city": "苏州市",
+    "planDeliverTime": 1770807667000,
+    "planDeliverTiming": 833514,
+    "planDeliverTimingType": "POSITIVE",
+    "superOrder": false,
+    "groupOrder": true,
+    "platformBookOrder": false,
+    "bxOrder": false,
+    "showTaoBaoSg": true,
+    "batchType": null,
+    "groupTogetherOrder": null,
+    "groupMainOrder": null,
+    "groupMainOrderSn": null,
+    "groupOrderSns": null,
+    "groupOrderIds": null,
+    "groupOrderPrompt": null,
+    "deliveryTimeHasUpdated": false,
+    "deliveryTimeUpdateCutoff": null,
+    "historyDaySn": 9,
+    "historyPredictDeliveryTime": null,
+    "isKnightMeal": false,
+    "multiOrderPromptDesc": null,
+    "bookingSegmentDelivery": null,
+    "robotDelivery": false,
+    "oneToOneDirectDelivery": false,
+    "showDDShanti": false
+  },
+  "headerExtraInfo": {
+    "countDown": null,
+    "statusDesc": ""
+  },
+  "liabilityInfo": null,
+  "compensationInfo": null,
+  "compensationsInfo": null,
+  "reverseOrderInfo": null,
+  "afterSaleViewModel": null,
+  "abnormalReportInfo": null,
+  "customerRemindInfo": null,
+  "userInfo": {
+    "consigneeName": "淘宝闪购用户",
+    "consigneePhones": [],
+    "consigneeSecretPhones": ["收餐人 195****5273"],
+    "consigneeAddress": "",
+    "hasModifiedAddress": null,
+    "lastConsigneeAddress": null,
+    "customerSelectCollectionPoi": null,
+    "orderBusinessType": "TO_SHOP_PICK_UP",
+    "addressExtra": null,
+    "extraPoiInfo": null,
+    "phoneAlertDescription": "17895048574转914（分机号），3小时内有效；若无法拨通，请用短信将订单号发至10690510777，将收到新的联系号码。",
+    "distance": "<100m",
+    "lastDistance": "<100m",
+    "showCustomerPhone": true,
+    "tips": [
+      {
+        "content": "近180天第7次下单",
+        "hint": "",
+        "url": null,
+        "pcUrl": null,
+        "color": null
+      }
+    ],
+    "consigneeAddressImage": null,
+    "useConsigneeAddressImage": false,
+    "ticketCustomerPhones": [
+      "195****5273",
+      "收餐人 17895048574转914（分机号）"
+    ],
+    "showContractUserIm": false,
+    "inChangeFoods": false,
+    "showCannotContactHelp": true,
+    "cannotConcatHelpText": "联系不上",
+    "cannotConcatHelpImage": "https://gw.alicdn.com/imgextra/i3/O1CN01pQGsDf1SZaIH6FyYf_!!6000000002261-2-tps-60-60.png",
+    "sessionType": null,
+    "changeFoodV2Gray": true,
+    "changeFoodTip": null,
+    "userApplyChangeFoodTag": null
+  },
+  "mealPreparationInfoOld": null,
+  "mealPreparationInfo": {
+    "suggestContentTip": "19点12分 已出餐，店铺出餐超时率会根据商家、物流的实际情况进行最终判定",
+    "commonShowTime": 690,
+    "timeCountDownType": "stop",
+    "minMealCompleteTimeCount": -834234,
+    "alert": "您备餐时间太短，请确认是否真实上报出餐？",
+    "suggestTitle": "超过承诺出餐时间",
+    "mealTimeOut": true,
+    "mealComplete": true,
+    "showCompleteMealButton": null,
+    "enable": true,
+    "showActionTips": null,
+    "imageUrl": null,
+    "autoMealFinish": null,
+    "hideBookingOrderMealTimeOut": null,
+    "showStartMealButton": null,
+    "delayCallDelivery": false,
+    "allowanceReturnAmount": null,
+    "isPriorityCooking": null,
+    "priorityCookingRightLink": null
+  },
+  "deliveryInfo": null,
+  "foodInfo": {
+    "goodsCount": 1,
+    "goodsSpecies": 1,
+    "groups": [
+      {
+        "name": "",
+        "type": "NORMAL",
+        "items": [
+          {
+            "id": 2000001712387177,
+            "skuId": 300001753502412000,
+            "name": "招牌卤味素菜+米饭-到店自取[微辣+不麻+要香菜+要蒜末]",
+            "originalName": "招牌卤味素菜+米饭-到店自取",
+            "mealPreparation": "",
+            "categoryId": 1,
+            "price": 8.4,
+            "quantity": 1,
+            "total": 8.4,
+            "discount": 0,
+            "displayQuantity": true,
+            "additions": [],
+            "newSpecs": [],
+            "attributes": [
+              {
+                "name": "辣度",
+                "value": "微辣",
+                "extCode": null,
+                "values": ["微辣"]
+              },
+              {
+                "name": "麻度",
+                "value": "不麻",
+                "extCode": null,
+                "values": ["不麻"]
+              },
+              {
+                "name": "香菜",
+                "value": "要香菜",
+                "extCode": null,
+                "values": ["要香菜"]
+              },
+              {
+                "name": "蒜末",
+                "value": "要蒜末",
+                "extCode": null,
+                "values": ["要蒜末"]
+              }
+            ],
+            "extendCode": "",
+            "barCode": "",
+            "weight": 1,
+            "userPrice": 0,
+            "shopPrice": 0,
+            "vfoodId": 2000000850705882,
+            "partRefund": false,
+            "ingredients": [],
+            "ingredientsInfo": "",
+            "isCombo": false,
+            "comboItems": [],
+            "relatedItems": null,
+            "comboInfo": null,
+            "uniqueId": "0f4e866af-07a9-4dc2-bb6b-f970c8d4467d",
+            "ingredientIds": null,
+            "foodGroup": null,
+            "foodType": 0,
+            "eleItemCode": null,
+            "upcCode": "",
+            "unitDesc": null,
+            "soldType": null
+          }
+        ],
+        "newItems": [],
+        "relatedItems": []
+      }
+    ],
+    "packageFee": 0,
+    "packageQuantity": 0,
+    "deliveryFee": 0,
+    "goodsPackagingName": null
+  },
+  "remarkInfo": {
+    "giverPhone": "",
+    "greeting": null,
+    "remark": "1份餐具",
+    "lastRemark": null,
+    "invoiceTitle": null,
+    "remarkPrompt": ""
+  },
+  "settlementInfo": {
+    "payment": "ONLINE",
+    "paymentStatus": "SUCCESS",
+    "feeTag": null,
+    "tagPopTips": null,
+    "merchantActivityInfo": null,
+    "merchantItemActivityInfo": null,
+    "merchantDeliveryActivityInfo": null,
+    "deliveryBreakDiscount": null,
+    "platformServiceFeeInfo": {
+      "total": "0.50",
+      "totalSign": "NEGATIVE",
+      "savedAmount": null,
+      "title": "技术服务费（佣金）",
+      "tips": null,
+      "type": "COMMISSION_NON_X_PLUS_Y",
+      "feeList": [],
+      "feeGroup": [
+        {
+          "name": null,
+          "bgColor": "#f8f8f8",
+          "fees": [
+            {
+              "name": "技术服务费（佣金）",
+              "additionalName": null,
+              "price": "0.50",
+              "priceSign": "NEGATIVE",
+              "priceDesc": null,
+              "feeComeFromDesc": null,
+              "popTips": null,
+              "originPrice": null,
+              "description": null,
+              "bgColor": null,
+              "link": null,
+              "feeItems": null
+            }
+          ],
+          "borderLabel": null,
+          "popTips": null,
+          "actualPrice": null,
+          "actualPriceDesc": null,
+          "originPrice": null
+        }
+      ],
+      "totalDesc": null,
+      "popTips": false,
+      "totalSupplement": null,
+      "feeRuleDesc": [
+        {
+          "desc": "抽佣服务费合计=商家优惠后金额*抽佣费率",
+          "popTips": null
+        }
+      ],
+      "feeDetailDesc": null,
+      "feeLink": null
+    },
+    "technologyServiceFeeInfo": null,
+    "shopDeliveryFeeInfo": null,
+    "subTotalFeeInfo": {
+      "total": "8.40",
+      "totalSign": "YUAN",
+      "savedAmount": null,
+      "title": "商家优惠后金额",
+      "tips": null,
+      "type": null,
+      "feeList": [],
+      "feeGroup": [],
+      "totalDesc": null,
+      "popTips": false,
+      "totalSupplement": null,
+      "feeRuleDesc": null,
+      "feeDetailDesc": null,
+      "feeLink": null
+    },
+    "newPlatformServiceFeeInfo": null,
+    "publicWelfareFeeInfo": null,
+    "otherFeeInfo": null,
+    "expectedIncomeInfo": {
+      "total": "7.90",
+      "totalSign": null,
+      "savedAmount": null,
+      "title": "预计收入",
+      "tips": null,
+      "type": null,
+      "feeList": [],
+      "feeGroup": [],
+      "totalDesc": null,
+      "popTips": false,
+      "totalSupplement": null,
+      "feeRuleDesc": null,
+      "feeDetailDesc": null,
+      "feeLink": null
+    },
+    "customerPaidInfo": {
+      "total": "7.50",
+      "totalSign": "YUAN",
+      "savedAmount": null,
+      "title": "顾客实际支付",
+      "tips": "顾客实际支付=小计+配送费-商户补贴-平台补贴-代理商补贴-用户出资+畅享金用户出资+纯享金用户出资+联盟畅享金用户出资",
+      "type": "CUSTOMER_PAY",
+      "feeList": [],
+      "feeGroup": [
+        {
+          "name": null,
+          "bgColor": "#f8f8f8",
+          "fees": [
+            {
+              "name": "商家优惠后金额",
+              "additionalName": null,
+              "price": "8.40",
+              "priceSign": "YUAN",
+              "priceDesc": null,
+              "feeComeFromDesc": "已含打包费，且已扣除商家活动补贴费用。",
+              "popTips": null,
+              "originPrice": null,
+              "description": null,
+              "bgColor": null,
+              "link": null,
+              "feeItems": null
+            }
+          ],
+          "borderLabel": null,
+          "popTips": null,
+          "actualPrice": null,
+          "actualPriceDesc": null,
+          "originPrice": null
+        },
+        {
+          "name": null,
+          "bgColor": "#f8f8f8",
+          "fees": [
+            {
+              "name": "平台活动补贴（含合作商/第三方）",
+              "additionalName": null,
+              "price": "0.90",
+              "priceSign": "NEGATIVE",
+              "priceDesc": null,
+              "feeComeFromDesc": null,
+              "popTips": null,
+              "originPrice": null,
+              "description": null,
+              "bgColor": null,
+              "link": null,
+              "feeItems": [
+                {
+                  "name": "商品立减-招牌卤味素菜+米饭-到店自取",
+                  "price": "0.90",
+                  "priceSign": "NEGATIVE",
+                  "popTips": {
+                    "title": "商品立减-招牌卤味素菜+米饭-到店自取",
+                    "content": "针对单个商品的营销活动，可以支持商品特价，商品折扣，帮助商户推爆款、新品，提升转化"
+                  }
+                }
+              ]
+            }
+          ],
+          "borderLabel": null,
+          "popTips": null,
+          "actualPrice": null,
+          "actualPriceDesc": null,
+          "originPrice": null
+        }
+      ],
+      "totalDesc": null,
+      "popTips": false,
+      "totalSupplement": null,
+      "feeRuleDesc": [
+        {
+          "desc": "顾客实际支付=商家优惠后金额-平台活动补贴",
+          "popTips": null
+        }
+      ],
+      "feeDetailDesc": null,
+      "feeLink": null
+    },
+    "expectedIncomeDesc": "预计收入=商家优惠后金额-其他支出-技术服务费(佣金)-配送服务费",
+    "merchantActivityDowngrade": false,
+    "platformServiceFeeDowngrade": false,
+    "newPlatformServiceFeeDowngrade": null,
+    "publicWelfareFeeDowngrade": false,
+    "expectedIncomeDowngrade": true,
+    "customerPaidDowngrade": false,
+    "downgraded": false,
+    "orderTotalPrice": 8.4
+  },
+  "footer": {
+    "showRefundOrderButton": null,
+    "showPartRefundButton": false,
+    "showRefundButton": false,
+    "noRefundOrderReason": "",
+    "showInvalidOrderButton": false,
+    "cancelOrderInteractionGray": true,
+    "showCancel": false,
+    "showPartCancel": false,
+    "showChangeFood": false,
+    "showConfirmOrderButton": false,
+    "confirmPrompt": null,
+    "showPrintOrderButton": true,
+    "leftConfirmTime": -1,
+    "callDeliveryType": "DISABLE",
+    "autoAccept": false,
+    "chaoQuGouLowIncome": false,
+    "leftCanBeConfirmTime": null,
+    "showReissueFoodButton": false,
+    "smallCompensationGray": true
+  },
+  "grayFeature": {
+    "ticketPrintContextSwitch": false,
+    "newUserPhoneGraySwitch": true,
+    "newEstimatedIncomeSwitch": false,
+    "newFeeItemViewSwitch": true,
+    "afterSaleSwitch": false,
+    "reissueOrderSwitch": null,
+    "foodSafetyNegotiateSwitch": null,
+    "foodInsureSwitch": null,
+    "changeFoodV2Gray": true
+  },
+  "printDataInfo": {
+    "ticketConsigneeAddress": "到店自取:为保护顾客隐私已隐藏地址",
+    "statusForPrint": "到店自取",
+    "userTags": [],
+    "printInfo": [
+      {
+        "printContent": "--到店自取--"
+      },
+      {
+        "printContent": "取餐码9"
+      },
+      {
+        "printContent": "02-11 19:01 取餐"
+      }
+    ],
+    "orderSourceTag": "淘宝闪购",
+    "baiduWaimai": false,
+    "giverPhone": "",
+    "greeting": null,
+    "customerActualFee": 0,
+    "ticketPrintContext": {
+      "phoneAlert": "17895048574转914（分机号），3小时内有效；若无法拨通，请用短信将订单号发至10690510777，将收到新的联系号码。",
+      "predictTime": "02-11 19:01",
+      "totalDiscount": -0.9,
+      "totalAmount": 8.4,
+      "newPrintInfos": ["订单已完成"]
+    },
+    "bookedTime": null,
+    "activities": [
+      {
+        "categoryId": 11,
+        "type": "2",
+        "source": null,
+        "name": "商品立减",
+        "desc": "针对单个商品的营销活动，可以支持商品特价，商品折扣，帮助商户推爆款、新品，提升转化",
+        "couponCode": null,
+        "amount": -0.9,
+        "elemePart": 0.9,
+        "restaurantPart": 0,
+        "familyPart": 0,
+        "userPart": 0,
+        "id": 2485893789110,
+        "metaId": 1,
+        "bizExtra": {
+          "crmPromotion": false,
+          "giftPrd": null,
+          "strategyType": -1,
+          "activityUserTag": null,
+          "allowanceInfo": null
+        },
+        "shopGoldSubsidy": 0,
+        "bizExtraMsg": "{\"apCode\":\"waimaiPintuanSupplyItemPromotion\",\"crmPromotion\":false,\"isReverseCircle\":\"false\",\"raiseFlag\":false,\"raiseGroup\":-1,\"raiseType\":-1,\"strategyType\":-1,\"tags\":{\"alscId\":\"2601272254356750073\",\"assetPoolStrategyId\":\"2601261655756481222\"}}",
+        "orderAllPartiesPartList": [
+          {
+            "partName": "平台补贴",
+            "partAmount": "0.9"
+          }
+        ],
+        "foodId": 2000001712387177,
+        "foodIds": [2000001712387177]
+      }
+    ],
+    "hongbao": 0,
+    "deliveryFeeTotal": 0,
+    "vipDeliveryFeeDiscount": 0,
+    "payAmount": 7.5,
+    "printLogo": true,
+    "printBarCode": false,
+    "deliveryTypeLabel": null,
+    "logisticsSortingCode": null,
+    "hideUserInfoForShopTicket": true,
+    "hideAddressForUserTicket": false,
+    "privacyForChangeSelfDelivery": true,
+    "privacyProtectionRemark": "为保护顾客隐私，顾客地址已隐藏，请使用淘宝闪购商家端或者配送端查看。",
+    "hidePhoneForUserTicket": true
+  },
+  "insuranceInfo": {
+    "foodSafety": null
+  },
+  "noDisturbingInRest": null,
+  "reissueDeliveryInfos": null,
+  "foodSafetyNegotiateInfo": null,
+  "compareDate": null,
+  "ticketOrderIds": null,
+  "ticketCode": null
+}

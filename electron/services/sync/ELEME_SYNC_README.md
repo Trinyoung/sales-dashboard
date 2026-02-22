@@ -5,12 +5,14 @@
 饿了么订单同步服务 (`eleme-sync.service.ts`) 实现饿了么平台的订单获取与同步，**实现依据见项目根目录 `docs/PLATFORM_CONFIGURATION.md`「饿了么平台」章节**。
 
 **两种获取方式**（按文档「可直接调用」实现）：
+
 1. **直接请求**（推荐）：若已配置 `shopId`（如环境变量 `ELEME_SHOP_ID`），则按文档构造请求头/请求体直接 POST 订单接口，**不打开浏览器窗口**，节省性能。
 2. **页面拦截**：未配置 `shopId` 或直接请求失败时，打开订单管理页面并拦截 `queryAllOrders` 请求，作为回退方案。
 
 ## 🎯 核心功能
 
 ### 1. 订单数据获取
+
 - ✅ **直接请求订单接口**（配置 `shopId` 时）：按文档构造 POST，带 Cookie/请求头/请求体，不打开页面
 - ✅ **页面拦截**（回退）：拦截 `/fulfill/weborder/queryAllOrders`，改写 `params.condition`
 - ✅ **时间跨度限制：最近 30 天**（超出会校验报错）
@@ -18,12 +20,14 @@
 - ✅ 订单去重
 
 ### 2. 订单数据格式化
+
 - ✅ 解析订单ID（支持多种路径）
 - ✅ 解析时间（处理北京时间转换）
 - ✅ 提取门店信息、金额、状态等关键字段
 - ✅ 保留完整原始数据
 
 ### 3. 数据上传
+
 - ✅ 批量上传到后端（每批500条）
 - ✅ 自动重试机制（最多3次）
 - ✅ 进度事件通知
@@ -45,14 +49,17 @@
 实现依据：`docs/PLATFORM_CONFIGURATION.md` 中「订单查询」小节。
 
 ### 订单接口（文档约定）
+
 - **接口地址**: `https://app-api.shop.ele.me/fulfill/weborder/queryAllOrders/?method=OrderWebService.queryAllOrders`
 - **请求方法**: POST，Content-Type: `application/json;charset=UTF-8`
 - **订单管理页面**（回退时打开）: `https://napos-order-pc.faas.ele.me/`
 
 ### 拦截的请求路径
+
 - `**/fulfill/weborder/queryAllOrders**`（与文档一致）
 
 ### 订单数据提取路径（优先级顺序）
+
 1. `data?.result?.orders` - 饿了么实际返回格式
 2. `data?.result?.data` - 兼容 data 格式
 3. `data?.result?.list` - 兼容 list 格式
@@ -68,7 +75,7 @@
 body.params.condition.beginTime = `${startDate}T00:00:00`;
 body.params.condition.endTime = `${endDate}T23:59:59`;
 body.params.condition.offset = 0;
-body.params.condition.limit = 1000;  // 文档建议 1000 或更大
+body.params.condition.limit = 1000; // 文档建议 1000 或更大
 body.params.allOrderQueryType = body.params.allOrderQueryType ?? 'ALL';
 ```
 
@@ -129,11 +136,11 @@ const apiClient = new ApiClientService({
 const elemeSync = new ElemeSyncService(playwrightService, apiClient);
 
 // 监听事件
-elemeSync.on('status', (data) => {
+elemeSync.on('status', data => {
   console.log(`[${data.platform}] ${data.message}`);
 });
 
-elemeSync.on('error', (data) => {
+elemeSync.on('error', data => {
   console.error(`[${data.platform}] 错误: ${data.error}`);
 });
 
@@ -175,6 +182,7 @@ console.log(result2);
 ### 1. 时间格式处理
 
 饿了么使用北京时间格式（无时区标识）：
+
 - 格式：`"2026-01-12T19:54:47"`
 - 处理：转换为UTC时间存储（减去8小时）
 
@@ -196,6 +204,7 @@ return new Date(beijingTimestamp - 8 * 60 * 60 * 1000);
 ### 4. 请求拦截
 
 使用 `page.route()` 在请求发送前修改参数：
+
 - 修改 `params.condition` 的日期与分页：`beginTime`, `endTime`, `offset`, `limit`
 - 确保 `params.allOrderQueryType` 为 `'ALL'`（与文档一致）
 
@@ -265,7 +274,7 @@ return new Date(beijingTimestamp - 8 * 60 * 60 * 1000);
 监听 `status` 事件，可以看到拦截到的API URL：
 
 ```typescript
-elemeSync.on('status', (data) => {
+elemeSync.on('status', data => {
   if (data.message.includes('拦截到订单API')) {
     console.log('API URL:', data.message);
   }
@@ -277,7 +286,7 @@ elemeSync.on('status', (data) => {
 如果第一次请求没有获取到订单，会输出响应结构：
 
 ```typescript
-elemeSync.on('status', (data) => {
+elemeSync.on('status', data => {
   if (data.message.includes('响应结构')) {
     console.log('响应结构:', data.message);
   }

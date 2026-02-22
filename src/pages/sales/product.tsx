@@ -1,5 +1,4 @@
 const ProductSales = () => {
-  return <>
-  </> 
-}
+  return <></>;
+};
 export default ProductSales;

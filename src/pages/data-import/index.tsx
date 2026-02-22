@@ -1,8 +1,30 @@
 // 数据导入和录入页面
 
 import React, { useState, useEffect } from 'react';
-import { Card, Tabs, Upload, Button, message, Space, Typography, Select, Alert, Form, DatePicker, InputNumber, Row, Col, Divider } from 'antd';
-import { FileExcelOutlined, DownloadOutlined, UploadOutlined, PlusOutlined, DeleteOutlined } from '@ant-design/icons';
+import {
+  Card,
+  Tabs,
+  Upload,
+  Button,
+  message,
+  Space,
+  Typography,
+  Select,
+  Alert,
+  Form,
+  DatePicker,
+  InputNumber,
+  Row,
+  Col,
+  Divider,
+} from 'antd';
+import {
+  FileExcelOutlined,
+  DownloadOutlined,
+  UploadOutlined,
+  PlusOutlined,
+  DeleteOutlined,
+} from '@ant-design/icons';
 import type { UploadFile, UploadProps } from 'antd';
 import { Platform, PLATFORM_NAMES } from '../analytics/store-daily/models';
 import dayjs, { Dayjs } from 'dayjs';
@@ -13,8 +35,15 @@ import { ChannelType } from '../settings/model';
 import storeMetricsService from './store-metrics-service';
 import storeService from '../store/service';
 import { ImportParams, PlatformImportConfig } from './models';
-import { PurchaseChannel, PurchaseDataForm, PurchaseDataItem } from './purchase-models';
-import { StoreMetricsDataForm, StoreMetricsDataItem } from './store-metrics-models';
+import {
+  PurchaseChannel,
+  PurchaseDataForm,
+  PurchaseDataItem,
+} from './purchase-models';
+import {
+  StoreMetricsDataForm,
+  StoreMetricsDataItem,
+} from './store-metrics-models';
 import { Store } from '../store/models';
 
 const { TabPane } = Tabs;
@@ -69,7 +98,14 @@ const StoreAndPlatformSelector: React.FC<{
   onPlatformChange: (value: Platform) => void;
   stores: Store[];
   loadingStores: boolean;
-}> = ({ storeId, platform, onStoreChange, onPlatformChange, stores, loadingStores }) => {
+}> = ({
+  storeId,
+  platform,
+  onStoreChange,
+  onPlatformChange,
+  stores,
+  loadingStores,
+}) => {
   return (
     <Row gutter={16} style={{ marginBottom: 24 }}>
       <Col span={12}>
@@ -155,8 +191,8 @@ const StoreMetricsImport: React.FC = () => {
     }
 
     const uploadFile = fileList[0];
-    const file = uploadFile.originFileObj || uploadFile as unknown as File;
-    
+    const file = uploadFile.originFileObj || (uploadFile as unknown as File);
+
     if (!file) {
       message.error('文件不存在');
       return;
@@ -199,14 +235,16 @@ const StoreMetricsImport: React.FC = () => {
     }
   };
 
-  const config = platform ? PLATFORM_CONFIGS.find(c => c.platform === platform) : null;
+  const config = platform
+    ? PLATFORM_CONFIGS.find(c => c.platform === platform)
+    : null;
 
   const uploadProps: UploadProps = {
     name: 'file',
     multiple: false,
     accept: config?.supportedFormats.join(',') || '.xlsx,.xls,.csv',
     fileList,
-    beforeUpload: (file) => {
+    beforeUpload: file => {
       if (!config) {
         message.warning('请先选择平台');
         return false;
@@ -217,7 +255,9 @@ const StoreMetricsImport: React.FC = () => {
       );
 
       if (!isValidFormat) {
-        message.error(`只能上传 ${config.supportedFormats.join('、')} 格式的文件!`);
+        message.error(
+          `只能上传 ${config.supportedFormats.join('、')} 格式的文件!`
+        );
         return false;
       }
 
@@ -261,7 +301,10 @@ const StoreMetricsImport: React.FC = () => {
               <li>请先选择门店和平台，再上传文件</li>
               <li>支持格式：.xlsx、.xls、.csv</li>
               <li>文件大小：不超过 10MB</li>
-              <li>请确保 Excel 文件格式正确，包含必要的列（日期、订单数、营业额等）</li>
+              <li>
+                请确保 Excel
+                文件格式正确，包含必要的列（日期、订单数、营业额等）
+              </li>
               <li>导入前建议先备份数据</li>
             </ul>
           }
@@ -287,7 +330,8 @@ const StoreMetricsImport: React.FC = () => {
               </p>
               <p className="ant-upload-text">点击或拖拽文件到此区域上传</p>
               <p className="ant-upload-hint">
-                支持 {config.supportedFormats.join('、')} 格式，文件大小不超过 {config.maxFileSize}MB
+                支持 {config.supportedFormats.join('、')} 格式，文件大小不超过{' '}
+                {config.maxFileSize}MB
               </p>
             </Dragger>
 
@@ -384,14 +428,18 @@ const StoreMetricsEntry: React.FC = () => {
         message.warning('请填写所有日期的数据');
         return;
       }
-      if ((item.revenue ?? 0) < 0 || (item.orderCount ?? 0) < 0 || (item.customerCount ?? 0) < 0) {
+      if (
+        (item.revenue ?? 0) < 0 ||
+        (item.orderCount ?? 0) < 0 ||
+        (item.customerCount ?? 0) < 0
+      ) {
         message.warning('营业收入、单数、顾客数不能为负数');
         return;
       }
 
       // 转换日期格式（Dayjs对象转为字符串）
-      const dateStr = dayjs.isDayjs(item.date) 
-        ? item.date.format('YYYY-MM-DD') 
+      const dateStr = dayjs.isDayjs(item.date)
+        ? item.date.format('YYYY-MM-DD')
         : String(item.date);
 
       // 计算客单价（如果未填写或营业收入/单数有变化）
@@ -419,7 +467,8 @@ const StoreMetricsEntry: React.FC = () => {
         items: processedItems,
       };
 
-      const result = await storeMetricsService.submitStoreMetricsData(submitData);
+      const result =
+        await storeMetricsService.submitStoreMetricsData(submitData);
 
       if (result.success) {
         message.success('门店经营数据录入成功！');
@@ -476,8 +525,8 @@ const StoreMetricsEntry: React.FC = () => {
 
           <Row gutter={16}>
             <Col span={12}>
-              <Form.Item 
-                label="选择门店" 
+              <Form.Item
+                label="选择门店"
                 name="storeId"
                 rules={[{ required: true, message: '请选择门店' }]}
               >
@@ -486,7 +535,9 @@ const StoreMetricsEntry: React.FC = () => {
                   loading={loadingStores}
                   showSearch
                   filterOption={(input, option) =>
-                    (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                    (option?.label ?? '')
+                      .toLowerCase()
+                      .includes(input.toLowerCase())
                   }
                   options={stores.map(store => ({
                     value: store.storeCode || store._id || '',
@@ -496,15 +547,12 @@ const StoreMetricsEntry: React.FC = () => {
               </Form.Item>
             </Col>
             <Col span={12}>
-              <Form.Item 
-                label="选择平台" 
+              <Form.Item
+                label="选择平台"
                 name="platform"
                 rules={[{ required: true, message: '请选择平台' }]}
               >
-                <Select
-                  placeholder="请选择平台"
-                  options={PLATFORM_OPTIONS}
-                />
+                <Select placeholder="请选择平台" options={PLATFORM_OPTIONS} />
               </Form.Item>
             </Col>
           </Row>
@@ -555,7 +603,11 @@ const StoreMetricsEntry: React.FC = () => {
                           label="营业收入（元）"
                           rules={[
                             { required: true, message: '请输入营业收入' },
-                            { type: 'number', min: 0, message: '金额不能为负数' },
+                            {
+                              type: 'number',
+                              min: 0,
+                              message: '金额不能为负数',
+                            },
                           ]}
                         >
                           <InputNumber
@@ -574,7 +626,11 @@ const StoreMetricsEntry: React.FC = () => {
                           label="单数"
                           rules={[
                             { required: true, message: '请输入单数' },
-                            { type: 'number', min: 0, message: '单数不能为负数' },
+                            {
+                              type: 'number',
+                              min: 0,
+                              message: '单数不能为负数',
+                            },
                           ]}
                         >
                           <InputNumber
@@ -592,7 +648,11 @@ const StoreMetricsEntry: React.FC = () => {
                           label="顾客数"
                           rules={[
                             { required: true, message: '请输入顾客数' },
-                            { type: 'number', min: 0, message: '顾客数不能为负数' },
+                            {
+                              type: 'number',
+                              min: 0,
+                              message: '顾客数不能为负数',
+                            },
                           ]}
                         >
                           <InputNumber
@@ -611,26 +671,52 @@ const StoreMetricsEntry: React.FC = () => {
                           name={[name, 'avgOrderValue']}
                           label="客单价（元）"
                           rules={[
-                            { type: 'number', min: 0, message: '客单价不能为负数' },
+                            {
+                              type: 'number',
+                              min: 0,
+                              message: '客单价不能为负数',
+                            },
                           ]}
-                          dependencies={[['items', name, 'revenue'], ['items', name, 'orderCount']]}
+                          dependencies={[
+                            ['items', name, 'revenue'],
+                            ['items', name, 'orderCount'],
+                          ]}
                         >
                           {({ getFieldValue, setFieldValue }) => {
-                            const revenue = getFieldValue(['items', name, 'revenue']);
-                            const orderCount = getFieldValue(['items', name, 'orderCount']);
-                            const currentAvgOrderValue = getFieldValue(['items', name, 'avgOrderValue']);
-                            
+                            const revenue = getFieldValue([
+                              'items',
+                              name,
+                              'revenue',
+                            ]);
+                            const orderCount = getFieldValue([
+                              'items',
+                              name,
+                              'orderCount',
+                            ]);
+                            const currentAvgOrderValue = getFieldValue([
+                              'items',
+                              name,
+                              'avgOrderValue',
+                            ]);
+
                             // 当营业收入和单数都有值且单数大于0时，自动计算客单价
                             if (revenue && orderCount && orderCount > 0) {
                               const calculatedValue = revenue / orderCount;
                               // 只有当计算值与当前值不同时才更新（避免循环更新）
-                              if (Math.abs(calculatedValue - (currentAvgOrderValue || 0)) > 0.01) {
+                              if (
+                                Math.abs(
+                                  calculatedValue - (currentAvgOrderValue || 0)
+                                ) > 0.01
+                              ) {
                                 setTimeout(() => {
-                                  setFieldValue(['items', name, 'avgOrderValue'], calculatedValue);
+                                  setFieldValue(
+                                    ['items', name, 'avgOrderValue'],
+                                    calculatedValue
+                                  );
                                 }, 0);
                               }
                             }
-                            
+
                             return (
                               <InputNumber
                                 style={{ width: '100%' }}
@@ -721,7 +807,9 @@ const PurchaseImport: React.FC = () => {
     const fetchChannels = async () => {
       try {
         setLoadingChannels(true);
-        const data = await channelService.getChannels({ type: ChannelType.Import });
+        const data = await channelService.getChannels({
+          type: ChannelType.Import,
+        });
         setChannels(data);
       } catch (error) {
         console.error('获取进货渠道列表失败:', error);
@@ -750,8 +838,8 @@ const PurchaseImport: React.FC = () => {
     }
 
     const uploadFile = fileList[0];
-    const file = uploadFile.originFileObj || uploadFile as unknown as File;
-    
+    const file = uploadFile.originFileObj || (uploadFile as unknown as File);
+
     if (!file) {
       message.error('文件不存在');
       return;
@@ -799,7 +887,7 @@ const PurchaseImport: React.FC = () => {
     multiple: false,
     accept: '.xlsx,.xls,.csv',
     fileList,
-    beforeUpload: (file) => {
+    beforeUpload: file => {
       const isValidFormat = ['.xlsx', '.xls', '.csv'].some(format =>
         file.name.toLowerCase().endsWith(format.toLowerCase())
       );
@@ -872,7 +960,9 @@ const PurchaseImport: React.FC = () => {
                 loading={loadingStores}
                 showSearch
                 filterOption={(input, option) =>
-                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                  (option?.label ?? '')
+                    .toLowerCase()
+                    .includes(input.toLowerCase())
                 }
                 options={stores.map(store => ({
                   value: store.storeCode || store._id || '',
@@ -894,7 +984,9 @@ const PurchaseImport: React.FC = () => {
                 loading={loadingChannels}
                 showSearch
                 filterOption={(input, option) =>
-                  (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                  (option?.label ?? '')
+                    .toLowerCase()
+                    .includes(input.toLowerCase())
                 }
                 options={channels.map(channel => ({
                   value: channel._id,
@@ -982,7 +1074,9 @@ const PurchaseDataEntry: React.FC = () => {
     const fetchChannels = async () => {
       try {
         setLoadingChannels(true);
-        const data = await channelService.getChannels({ type: ChannelType.Import });
+        const data = await channelService.getChannels({
+          type: ChannelType.Import,
+        });
         setChannels(data);
       } catch (error) {
         console.error('获取进货渠道列表失败:', error);
@@ -1077,8 +1171,8 @@ const PurchaseDataEntry: React.FC = () => {
 
           <Row gutter={16} style={{ marginBottom: 24 }}>
             <Col span={12}>
-              <Form.Item 
-                label="选择门店" 
+              <Form.Item
+                label="选择门店"
                 name="storeId"
                 rules={[{ required: true, message: '请选择门店' }]}
               >
@@ -1087,7 +1181,9 @@ const PurchaseDataEntry: React.FC = () => {
                   loading={loadingStores}
                   showSearch
                   filterOption={(input, option) =>
-                    (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                    (option?.label ?? '')
+                      .toLowerCase()
+                      .includes(input.toLowerCase())
                   }
                   options={stores.map(store => ({
                     value: store.storeCode || store._id || '',
@@ -1103,7 +1199,7 @@ const PurchaseDataEntry: React.FC = () => {
               <Form.Item label="选择日期" required>
                 <DatePicker
                   value={selectedDate}
-                  onChange={(date) => setSelectedDate(date)}
+                  onChange={date => setSelectedDate(date)}
                   format="YYYY-MM-DD"
                   style={{ width: '100%' }}
                   placeholder="选择日期"
@@ -1118,10 +1214,14 @@ const PurchaseDataEntry: React.FC = () => {
             {(fields, { add, remove }) => (
               <>
                 {fields.map(({ key, name, ...restField }) => {
-                  const channelId = form.getFieldValue(['items', name, 'channel']);
+                  const channelId = form.getFieldValue([
+                    'items',
+                    name,
+                    'channel',
+                  ]);
                   const channel = channels.find(c => c._id === channelId);
                   const channelName = channel ? channel.name : '进货渠道';
-                  
+
                   return (
                     <Card
                       key={key}
@@ -1149,16 +1249,23 @@ const PurchaseDataEntry: React.FC = () => {
                             label="渠道"
                             rules={[{ required: true, message: '请选择渠道' }]}
                           >
-                            <Select 
+                            <Select
                               placeholder="选择渠道"
                               loading={loadingChannels}
                               showSearch
                               filterOption={(input, option) =>
-                                (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                                (option?.label ?? '')
+                                  .toLowerCase()
+                                  .includes(input.toLowerCase())
                               }
-                              onChange={(value) => {
-                                const selectedChannel = channels.find(c => c._id === value);
-                                form.setFieldValue(['items', name, 'channelName'], selectedChannel?.name || '');
+                              onChange={value => {
+                                const selectedChannel = channels.find(
+                                  c => c._id === value
+                                );
+                                form.setFieldValue(
+                                  ['items', name, 'channelName'],
+                                  selectedChannel?.name || ''
+                                );
                               }}
                               options={channels.map(ch => ({
                                 value: ch._id,
@@ -1174,7 +1281,11 @@ const PurchaseDataEntry: React.FC = () => {
                             label="进货金额（元）"
                             rules={[
                               { required: true, message: '请输入进货金额' },
-                              { type: 'number', min: 0, message: '金额不能为负数' },
+                              {
+                                type: 'number',
+                                min: 0,
+                                message: '金额不能为负数',
+                              },
                             ]}
                           >
                             <InputNumber

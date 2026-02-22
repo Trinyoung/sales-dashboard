@@ -7,17 +7,20 @@
 ## 🎯 核心功能
 
 ### 1. 订单数据获取
+
 - ✅ 拦截订单API响应
 - ✅ 自动设置日期范围
 - ✅ 处理分页（最多20页）
 - ✅ 订单去重
 
 ### 2. 订单数据格式化
+
 - ✅ 解析 `commonInfo` 和 `orderInfo`（支持JSON字符串和对象）
 - ✅ 提取订单ID、门店信息、金额、时间等关键字段
 - ✅ 保留完整原始数据
 
 ### 3. 数据上传
+
 - ✅ 批量上传到后端（每批500条）
 - ✅ 自动重试机制（最多3次）
 - ✅ 进度事件通知
@@ -25,6 +28,7 @@
 ## 🔧 API拦截逻辑
 
 拦截以下API路径的响应：
+
 - `/orderList`
 - `/order/history`
 - `/order/query`
@@ -34,6 +38,7 @@
 - `/new_fe/order`
 
 从以下路径提取订单数据：
+
 - `data?.data?.orderList`
 - `data?.data?.wmOrderList`
 - `data?.data?.list`
@@ -89,11 +94,11 @@ const apiClient = new ApiClientService({
 const meituanSync = new MeituanSyncService(playwrightService, apiClient);
 
 // 监听事件
-meituanSync.on('status', (data) => {
+meituanSync.on('status', data => {
   console.log(`[${data.platform}] ${data.message}`);
 });
 
-meituanSync.on('error', (data) => {
+meituanSync.on('error', data => {
   console.error(`[${data.platform}] 错误: ${data.error}`);
 });
 
@@ -220,7 +225,7 @@ constructor(...) {
 监听 `status` 事件，可以看到拦截到的API URL：
 
 ```typescript
-meituanSync.on('status', (data) => {
+meituanSync.on('status', data => {
   if (data.message.includes('拦截到订单API')) {
     console.log('API URL:', data.message);
   }

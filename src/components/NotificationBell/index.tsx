@@ -1,7 +1,16 @@
 // 消息提醒组件
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Badge, Popover, List, Typography, Button, Space, Empty, Tag } from 'antd';
+import {
+  Badge,
+  Popover,
+  List,
+  Typography,
+  Button,
+  Space,
+  Empty,
+  Tag,
+} from 'antd';
 import {
   BellOutlined,
   CheckOutlined,
@@ -22,11 +31,16 @@ const { Text, Paragraph } = Typography;
 
 const NotificationBell: React.FC = () => {
   const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [count, setCount] = useState<NotificationCount>({ total: 0, unread: 0 });
+  const [count, setCount] = useState<NotificationCount>({
+    total: 0,
+    unread: 0,
+  });
   const [visible, setVisible] = useState(false);
 
   // 获取类型标签颜色
-  const getTypeColor = (type?: Notification['notification_type'] | Notification['type']) => {
+  const getTypeColor = (
+    type?: Notification['notification_type'] | Notification['type']
+  ) => {
     const notificationType = type || 'info';
     switch (notificationType) {
       case 'success':
@@ -77,14 +91,17 @@ const NotificationBell: React.FC = () => {
   }, []);
 
   // 点击消息
-  const handleNotificationClick = useCallback((notification: Notification) => {
-    if (!notification.is_read && !notification.read) {
-      handleMarkAsRead(notification.id);
-    }
-    if (notification.link) {
-      window.location.href = notification.link;
-    }
-  }, [handleMarkAsRead]);
+  const handleNotificationClick = useCallback(
+    (notification: Notification) => {
+      if (!notification.is_read && !notification.read) {
+        handleMarkAsRead(notification.id);
+      }
+      if (notification.link) {
+        window.location.href = notification.link;
+      }
+    },
+    [handleMarkAsRead]
+  );
 
   // 初始化：连接 SSE 和加载消息
   useEffect(() => {
@@ -105,13 +122,15 @@ const NotificationBell: React.FC = () => {
     setCount(notificationService.getCount());
 
     // 监听新消息
-    const unsubscribeNotification = notificationService.onNotification((notification) => {
-      setNotifications(notificationService.getNotifications());
-      setCount(notificationService.getCount());
-    });
+    const unsubscribeNotification = notificationService.onNotification(
+      notification => {
+        setNotifications(notificationService.getNotifications());
+        setCount(notificationService.getCount());
+      }
+    );
 
     // 监听数量变化
-    const unsubscribeCount = notificationService.onCountChange((newCount) => {
+    const unsubscribeCount = notificationService.onCountChange(newCount => {
       setCount(newCount);
     });
 
@@ -164,45 +183,57 @@ const NotificationBell: React.FC = () => {
         ) : (
           <List
             dataSource={notifications}
-            renderItem={(notification) => (
-            <List.Item
-              className={`${styles.notificationItem} ${!notification.is_read && !notification.read ? styles.unread : ''}`}
-              onClick={() => handleNotificationClick(notification)}
-            >
-              <div className={styles.notificationContent}>
-                <div className={styles.notificationHeader}>
-                  <Space>
-                    <Tag color={getTypeColor(notification.notification_type || notification.type)} size="small">
-                      {notification.notification_type || notification.type || 'info'}
-                    </Tag>
-                    <Text strong className={styles.notificationTitle}>
-                      {notification.title}
-                    </Text>
-                  </Space>
-                  <Space>
-                    <Text type="secondary" className={styles.notificationTime}>
-                      {dayjs(notification.created_at || notification.timestamp).fromNow()}
-                    </Text>
-                    <Button
-                      type="text"
-                      size="small"
-                      icon={<CloseOutlined />}
-                      className={styles.deleteButton}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDelete(notification.id);
-                      }}
-                    />
-                  </Space>
+            renderItem={notification => (
+              <List.Item
+                className={`${styles.notificationItem} ${!notification.is_read && !notification.read ? styles.unread : ''}`}
+                onClick={() => handleNotificationClick(notification)}
+              >
+                <div className={styles.notificationContent}>
+                  <div className={styles.notificationHeader}>
+                    <Space>
+                      <Tag
+                        color={getTypeColor(
+                          notification.notification_type || notification.type
+                        )}
+                        size="small"
+                      >
+                        {notification.notification_type ||
+                          notification.type ||
+                          'info'}
+                      </Tag>
+                      <Text strong className={styles.notificationTitle}>
+                        {notification.title}
+                      </Text>
+                    </Space>
+                    <Space>
+                      <Text
+                        type="secondary"
+                        className={styles.notificationTime}
+                      >
+                        {dayjs(
+                          notification.created_at || notification.timestamp
+                        ).fromNow()}
+                      </Text>
+                      <Button
+                        type="text"
+                        size="small"
+                        icon={<CloseOutlined />}
+                        className={styles.deleteButton}
+                        onClick={e => {
+                          e.stopPropagation();
+                          handleDelete(notification.id);
+                        }}
+                      />
+                    </Space>
+                  </div>
+                  <Paragraph
+                    className={styles.notificationText}
+                    ellipsis={{ rows: 2, expandable: false }}
+                  >
+                    {notification.message || notification.content}
+                  </Paragraph>
                 </div>
-                <Paragraph
-                  className={styles.notificationText}
-                  ellipsis={{ rows: 2, expandable: false }}
-                >
-                  {notification.message || notification.content}
-                </Paragraph>
-              </div>
-            </List.Item>
+              </List.Item>
             )}
           />
         )}
@@ -240,4 +271,3 @@ const NotificationBell: React.FC = () => {
 };
 
 export default NotificationBell;
-

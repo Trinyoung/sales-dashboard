@@ -1,7 +1,13 @@
 // 订单分析 API 服务
 
 import { get } from '../../../utils/request';
-import { OrderQueryParams, OrderStatsParams, OrderListResponse, OrderStatsResponse, Order } from './models';
+import {
+  OrderQueryParams,
+  OrderStatsParams,
+  OrderListResponse,
+  OrderStatsResponse,
+  Order,
+} from './models';
 
 export default {
   /**
@@ -9,7 +15,7 @@ export default {
    */
   queryOrders: (params: OrderQueryParams) => {
     const queryParams: Record<string, string> = {};
-    
+
     if (params.platform) {
       queryParams.platform = params.platform;
     }
@@ -26,7 +32,9 @@ export default {
       queryParams.pageSize = String(params.pageSize);
     }
 
-    return get<OrderListResponse>('/unified-order/orders', { params: queryParams });
+    return get<OrderListResponse>('/unified-order/orders', {
+      params: queryParams,
+    });
   },
 
   /**
@@ -34,9 +42,9 @@ export default {
    */
   getOrderStats: (params: OrderStatsParams) => {
     const queryParams: Record<string, string> = {};
-    
+
     queryParams.statsType = params.statsType;
-    
+
     if (params.platform) {
       queryParams.platform = params.platform;
     }
@@ -50,7 +58,9 @@ export default {
       queryParams.dayOfWeek = String(params.dayOfWeek);
     }
 
-    return get<OrderStatsResponse>('/unified-order/stats', { params: queryParams });
+    return get<OrderStatsResponse>('/unified-order/stats', {
+      params: queryParams,
+    });
   },
 
   /**
@@ -64,4 +74,3 @@ export default {
     return get<Order>('/unified-order/detail', { params: queryParams });
   },
 };
-

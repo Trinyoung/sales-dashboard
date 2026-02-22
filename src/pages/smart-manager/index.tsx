@@ -49,7 +49,9 @@ const SmartManagerPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [sessions, setSessions] = useState<ChatSession[]>([]);
-  const [currentSession, setCurrentSession] = useState<ChatSession | null>(null);
+  const [currentSession, setCurrentSession] = useState<ChatSession | null>(
+    null
+  );
   const [messageInput, setMessageInput] = useState('');
   const [insights, setInsights] = useState<InsightCard[]>([]);
   const [overview, setOverview] = useState<TodayOverview | null>(null);
@@ -57,7 +59,9 @@ const SmartManagerPage: React.FC = () => {
   const [selectedStoreId, setSelectedStoreId] = useState<string>('');
   const [hoveredSessionId, setHoveredSessionId] = useState<string | null>(null);
   const [renameModalVisible, setRenameModalVisible] = useState(false);
-  const [renamingSessionId, setRenamingSessionId] = useState<string | null>(null);
+  const [renamingSessionId, setRenamingSessionId] = useState<string | null>(
+    null
+  );
   const [newTitle, setNewTitle] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -92,7 +96,9 @@ const SmartManagerPage: React.FC = () => {
         // 自动加载第一个会话的详情
         const firstSession = data[0];
         try {
-          const detail = await smartManagerService.getChatSessionDetail(firstSession.id);
+          const detail = await smartManagerService.getChatSessionDetail(
+            firstSession.id
+          );
           setCurrentSession(detail);
         } catch (error) {
           console.error('获取会话详情失败:', error);
@@ -113,9 +119,7 @@ const SmartManagerPage: React.FC = () => {
       const detail = await smartManagerService.getChatSessionDetail(sessionId);
       setCurrentSession(detail);
       // 更新会话列表中的会话信息
-      setSessions(prev =>
-        prev.map(s => (s.id === sessionId ? detail : s))
-      );
+      setSessions(prev => prev.map(s => (s.id === sessionId ? detail : s)));
     } catch (error) {
       console.error('获取会话详情失败:', error);
       message.error('获取会话详情失败');
@@ -168,7 +172,10 @@ const SmartManagerPage: React.FC = () => {
   // 创建新会话
   const handleCreateSession = async () => {
     try {
-      const newSession = await smartManagerService.createChatSession('新对话', selectedStoreId);
+      const newSession = await smartManagerService.createChatSession(
+        '新对话',
+        selectedStoreId
+      );
       setSessions(prev => [newSession, ...prev]);
       setCurrentSession(newSession);
       message.success('新会话已创建');
@@ -224,7 +231,10 @@ const SmartManagerPage: React.FC = () => {
     if (!currentSession) {
       // 如果没有当前会话，先创建一个
       try {
-        const newSession = await smartManagerService.createChatSession('新对话', selectedStoreId);
+        const newSession = await smartManagerService.createChatSession(
+          '新对话',
+          selectedStoreId
+        );
         setSessions(prev => [newSession, ...prev]);
         setCurrentSession(newSession);
       } catch {
@@ -330,7 +340,7 @@ const SmartManagerPage: React.FC = () => {
               ),
             };
           });
-          
+
           setSessions(prev =>
             prev.map(s =>
               s.id === sessionId
@@ -352,7 +362,7 @@ const SmartManagerPage: React.FC = () => {
         (error: Error) => {
           console.error('发送消息失败:', error);
           message.error('发送消息失败，请稍后重试');
-          
+
           // 移除失败的消息
           setCurrentSession(prev => {
             if (!prev) return prev;
@@ -371,14 +381,14 @@ const SmartManagerPage: React.FC = () => {
                 : s
             )
           );
-          
+
           setSending(false);
         }
       );
     } catch (error) {
       console.error('发送消息失败:', error);
       message.error('发送消息失败，请稍后重试');
-      
+
       // 移除失败的消息
       setCurrentSession(prev => {
         if (!prev) return prev;
@@ -397,7 +407,7 @@ const SmartManagerPage: React.FC = () => {
             : s
         )
       );
-      
+
       setSending(false);
     }
   };
@@ -446,7 +456,10 @@ const SmartManagerPage: React.FC = () => {
             placeholder="选择门店"
           >
             {stores.map(store => (
-              <Option key={store.storeCode || store._id} value={store.storeCode || store._id}>
+              <Option
+                key={store.storeCode || store._id}
+                value={store.storeCode || store._id}
+              >
                 {store.storeName}
               </Option>
             ))}
@@ -457,14 +470,15 @@ const SmartManagerPage: React.FC = () => {
             <div className={styles.overviewItem}>
               <Text type="secondary">今日营收</Text>
               <div className={styles.overviewValueRevenue}>
-                ¥{overview.revenue.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}
+                ¥
+                {overview.revenue.toLocaleString('zh-CN', {
+                  minimumFractionDigits: 2,
+                })}
               </div>
             </div>
             <div className={styles.overviewItem}>
               <Text type="secondary">今日订单</Text>
-              <div className={styles.overviewValue}>
-                {overview.orders} 单
-              </div>
+              <div className={styles.overviewValue}>{overview.orders} 单</div>
             </div>
             <div className={styles.overviewItem}>
               <Text type="secondary">客流量</Text>
@@ -481,7 +495,10 @@ const SmartManagerPage: React.FC = () => {
             <div className={styles.overviewItem}>
               <Text type="secondary">今日利润</Text>
               <div className={styles.overviewValueProfit}>
-                ¥{overview.profit.toLocaleString('zh-CN', { minimumFractionDigits: 2 })}
+                ¥
+                {overview.profit.toLocaleString('zh-CN', {
+                  minimumFractionDigits: 2,
+                })}
               </div>
             </div>
             <div className={styles.overviewItem}>
@@ -512,103 +529,116 @@ const SmartManagerPage: React.FC = () => {
             </Space>
           }
           className={styles.sessionCard}
-          bodyStyle={{ padding: 0, flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}
+          bodyStyle={{
+            padding: 0,
+            flex: 1,
+            minHeight: 0,
+            overflow: 'hidden',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
         >
-          <div className={`${styles.sessionListScrollContainer} ${styles.sessionListContainer}`}>
+          <div
+            className={`${styles.sessionListScrollContainer} ${styles.sessionListContainer}`}
+          >
             <List
               loading={loading}
               dataSource={sessions}
               renderItem={session => {
-              const isSelected = currentSession?.id === session.id;
-              const isHovered = hoveredSessionId === session.id;
-              const showActions = isSelected || isHovered;
+                const isSelected = currentSession?.id === session.id;
+                const isHovered = hoveredSessionId === session.id;
+                const showActions = isSelected || isHovered;
 
-              // 操作菜单
-              const menuItems: MenuProps['items'] = [
-                {
-                  key: 'rename',
-                  label: '重命名',
-                  icon: <EditOutlined />,
-                  onClick: () => {
-                    setRenamingSessionId(session.id);
-                    setNewTitle(session.title);
-                    setRenameModalVisible(true);
+                // 操作菜单
+                const menuItems: MenuProps['items'] = [
+                  {
+                    key: 'rename',
+                    label: '重命名',
+                    icon: <EditOutlined />,
+                    onClick: () => {
+                      setRenamingSessionId(session.id);
+                      setNewTitle(session.title);
+                      setRenameModalVisible(true);
+                    },
                   },
-                },
-                {
-                  key: 'archive',
-                  label: '归档',
-                  icon: <InboxOutlined />,
-                  onClick: () => {
-                    // TODO: 调用后端接口归档会话
-                    message.info('归档功能待实现');
+                  {
+                    key: 'archive',
+                    label: '归档',
+                    icon: <InboxOutlined />,
+                    onClick: () => {
+                      // TODO: 调用后端接口归档会话
+                      message.info('归档功能待实现');
+                    },
                   },
-                },
-                {
-                  key: 'share',
-                  label: '分享',
-                  icon: <ShareAltOutlined />,
-                  onClick: async () => {
-                    try {
-                      const shareUrl = `${window.location.origin}/smart-manager?session=${session.id}`;
-                      await navigator.clipboard.writeText(shareUrl);
-                      message.success('分享链接已复制到剪贴板');
-                    } catch (error) {
-                      console.error('分享会话失败:', error);
-                      message.error('分享会话失败');
-                    }
+                  {
+                    key: 'share',
+                    label: '分享',
+                    icon: <ShareAltOutlined />,
+                    onClick: async () => {
+                      try {
+                        const shareUrl = `${window.location.origin}/smart-manager?session=${session.id}`;
+                        await navigator.clipboard.writeText(shareUrl);
+                        message.success('分享链接已复制到剪贴板');
+                      } catch (error) {
+                        console.error('分享会话失败:', error);
+                        message.error('分享会话失败');
+                      }
+                    },
                   },
-                },
-                {
-                  type: 'divider',
-                },
-                {
-                  key: 'delete',
-                  label: '删除',
-                  icon: <DeleteOutlined />,
-                  danger: true,
-                  onClick: () => {
-                    handleDeleteSession(session.id);
+                  {
+                    type: 'divider',
                   },
-                },
-              ];
+                  {
+                    key: 'delete',
+                    label: '删除',
+                    icon: <DeleteOutlined />,
+                    danger: true,
+                    onClick: () => {
+                      handleDeleteSession(session.id);
+                    },
+                  },
+                ];
 
-              return (
-                <div
-                  key={session.id}
-                  className={`${styles.sessionItem} ${isSelected ? styles.sessionItemSelected : ''}`}
-                  onClick={() => loadSessionDetail(session.id)}
-                  onMouseEnter={() => setHoveredSessionId(session.id)}
-                  onMouseLeave={() => setHoveredSessionId(null)}
-                >
-                  <div className={styles.sessionItemContent}>
-                    <Text
-                      ellipsis
-                      className={isSelected ? styles.sessionItemTextSelected : styles.sessionItemText}
-                    >
-                      {session.title}
-                    </Text>
-                    {showActions && (
-                      <Dropdown
-                        menu={{ items: menuItems }}
-                        trigger={['click']}
-                        placement="bottomRight"
+                return (
+                  <div
+                    key={session.id}
+                    className={`${styles.sessionItem} ${isSelected ? styles.sessionItemSelected : ''}`}
+                    onClick={() => loadSessionDetail(session.id)}
+                    onMouseEnter={() => setHoveredSessionId(session.id)}
+                    onMouseLeave={() => setHoveredSessionId(null)}
+                  >
+                    <div className={styles.sessionItemContent}>
+                      <Text
+                        ellipsis
+                        className={
+                          isSelected
+                            ? styles.sessionItemTextSelected
+                            : styles.sessionItemText
+                        }
                       >
-                        <Button
-                          type="text"
-                          icon={<MoreOutlined />}
-                          size="small"
-                          className={styles.sessionItemActions}
-                          onClick={e => e.stopPropagation()}
-                        />
-                      </Dropdown>
-                    )}
+                        {session.title}
+                      </Text>
+                      {showActions && (
+                        <Dropdown
+                          menu={{ items: menuItems }}
+                          trigger={['click']}
+                          placement="bottomRight"
+                        >
+                          <Button
+                            type="text"
+                            icon={<MoreOutlined />}
+                            size="small"
+                            className={styles.sessionItemActions}
+                            onClick={e => e.stopPropagation()}
+                          />
+                        </Dropdown>
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            }}
-            locale={{ emptyText: <Empty description="暂无会话" /> }}
-          />
+                );
+              }}
+              locale={{ emptyText: <Empty description="暂无会话" /> }}
+            />
           </div>
         </Card>
 
@@ -630,12 +660,21 @@ const SmartManagerPage: React.FC = () => {
             className={`${styles.chatScrollContainer} ${styles.chatContainer}`}
           >
             {currentSession && currentSession.messages.length > 0 ? (
-              <Space direction="vertical" size="large" className={styles.messagesSpace}>
+              <Space
+                direction="vertical"
+                size="large"
+                className={styles.messagesSpace}
+              >
                 {currentSession.messages.map((message, index) => {
                   // 检查是否是最后一条消息且正在发送中且内容为空
-                  const isLastMessage = index === currentSession.messages.length - 1;
-                  const isEmptyAndSending = isLastMessage && sending && message.role === 'assistant' && !message.content.trim();
-                  
+                  const isLastMessage =
+                    index === currentSession.messages.length - 1;
+                  const isEmptyAndSending =
+                    isLastMessage &&
+                    sending &&
+                    message.role === 'assistant' &&
+                    !message.content.trim();
+
                   return (
                     <div
                       key={message.id}
@@ -645,7 +684,13 @@ const SmartManagerPage: React.FC = () => {
                         className={`${styles.messageBubble} ${message.role === 'user' ? styles.messageBubbleUser : styles.messageBubbleAssistant}`}
                       >
                         <Avatar
-                          icon={message.role === 'user' ? <UserOutlined /> : <RobotOutlined />}
+                          icon={
+                            message.role === 'user' ? (
+                              <UserOutlined />
+                            ) : (
+                              <RobotOutlined />
+                            )
+                          }
                           size={40}
                           className={`${styles.messageAvatar} ${message.role === 'user' ? styles.messageAvatarUser : styles.messageAvatarAssistant}`}
                         />
@@ -739,46 +784,66 @@ const SmartManagerPage: React.FC = () => {
             flexDirection: 'column',
           }}
         >
-          <div className={`${styles.insightScrollContainer} ${styles.insightContainer}`}>
-          {insights.length > 0 ? (
-            <Space direction="vertical" size="middle" className={styles.insightSpace}>
-              {insights
-                .sort((a, b) => a.priority - b.priority)
-                .map(insight => (
-                  <Card
-                    key={insight.id}
-                    size="small"
-                    className={styles.insightItemCard}
-                    style={{
-                      backgroundColor: getInsightColor(insight.type),
-                    }}
-                  >
-                    <Space direction="vertical" size="small" className={styles.insightItemSpace}>
-                      <Space>
-                        <span className={styles[`insightIcon${insight.type.charAt(0).toUpperCase() + insight.type.slice(1)}`]}>
-                          {getInsightIcon(insight.type)}
-                        </span>
-                        <Text strong>{insight.title}</Text>
+          <div
+            className={`${styles.insightScrollContainer} ${styles.insightContainer}`}
+          >
+            {insights.length > 0 ? (
+              <Space
+                direction="vertical"
+                size="middle"
+                className={styles.insightSpace}
+              >
+                {insights
+                  .sort((a, b) => a.priority - b.priority)
+                  .map(insight => (
+                    <Card
+                      key={insight.id}
+                      size="small"
+                      className={styles.insightItemCard}
+                      style={{
+                        backgroundColor: getInsightColor(insight.type),
+                      }}
+                    >
+                      <Space
+                        direction="vertical"
+                        size="small"
+                        className={styles.insightItemSpace}
+                      >
+                        <Space>
+                          <span
+                            className={
+                              styles[
+                                `insightIcon${insight.type.charAt(0).toUpperCase() + insight.type.slice(1)}`
+                              ]
+                            }
+                          >
+                            {getInsightIcon(insight.type)}
+                          </span>
+                          <Text strong>{insight.title}</Text>
+                        </Space>
+                        <Paragraph className={styles.insightDescription}>
+                          {insight.description}
+                        </Paragraph>
+                        {insight.action && (
+                          <Button
+                            type="link"
+                            size="small"
+                            className={styles.insightActionButton}
+                          >
+                            {insight.action}
+                          </Button>
+                        )}
                       </Space>
-                      <Paragraph className={styles.insightDescription}>
-                        {insight.description}
-                      </Paragraph>
-                      {insight.action && (
-                        <Button type="link" size="small" className={styles.insightActionButton}>
-                          {insight.action}
-                        </Button>
-                      )}
-                    </Space>
-                  </Card>
-                ))}
-            </Space>
-          ) : (
-            <Empty
-              description="暂无洞察建议"
-              image={Empty.PRESENTED_IMAGE_SIMPLE}
-              className={styles.emptyStateInsight}
-            />
-          )}
+                    </Card>
+                  ))}
+              </Space>
+            ) : (
+              <Empty
+                description="暂无洞察建议"
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                className={styles.emptyStateInsight}
+              />
+            )}
           </div>
         </Card>
       </div>

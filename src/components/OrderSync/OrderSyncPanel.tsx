@@ -1,6 +1,25 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Typography, Space, Select, Tag, message, Empty, Tabs, Switch, TimePicker, Button } from 'antd';
-import { SyncOutlined, ShopOutlined, EnvironmentOutlined, InfoCircleOutlined, ClockCircleOutlined, PlayCircleOutlined } from '@ant-design/icons';
+import {
+  Card,
+  Typography,
+  Space,
+  Select,
+  Tag,
+  message,
+  Empty,
+  Tabs,
+  Switch,
+  TimePicker,
+  Button,
+} from 'antd';
+import {
+  SyncOutlined,
+  ShopOutlined,
+  EnvironmentOutlined,
+  InfoCircleOutlined,
+  ClockCircleOutlined,
+  PlayCircleOutlined,
+} from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { PlatformSyncCard } from './PlatformSyncCard';
 import { useTheme } from '../../contexts/ThemeContext';
@@ -28,7 +47,9 @@ export const OrderSyncPanel: React.FC = () => {
 
   // 定时同步任务状态
   const [schedulerEnabled, setSchedulerEnabled] = useState(false);
-  const [schedulerTime, setSchedulerTime] = useState(dayjs().hour(22).minute(30));
+  const [schedulerTime, setSchedulerTime] = useState(
+    dayjs().hour(22).minute(30)
+  );
   const [schedulerStatus, setSchedulerStatus] = useState<{
     enabled: boolean;
     nextRunAt: string | null;
@@ -43,7 +64,7 @@ export const OrderSyncPanel: React.FC = () => {
     try {
       const response = await storeService.getStores();
       setStores(response);
-      
+
       // 如果有上次选中的门店，但门店列表中不存在了，清除选择
       if (selectedStore && !response.find(s => s._id === selectedStore)) {
         setSelectedStore(undefined);
@@ -89,7 +110,7 @@ export const OrderSyncPanel: React.FC = () => {
   // 根据门店的 platformCodes 获取可用的平台列表
   const getAvailablePlatforms = (store: Store) => {
     if (!store.platformCodes) return [];
-    
+
     return platforms.filter(p => {
       const key = platformKeyMap[p.platform];
       return store.platformCodes[key]; // 检查该平台是否有配置
@@ -101,7 +122,7 @@ export const OrderSyncPanel: React.FC = () => {
     setSelectedStore(storeId);
     // 保存到 localStorage
     localStorage.setItem('selectedStoreId', storeId);
-    
+
     // 切换门店时，重置 Tab 为该门店的第一个可用平台
     const store = stores.find(s => s._id === storeId);
     if (store?.platformCodes) {
@@ -110,7 +131,7 @@ export const OrderSyncPanel: React.FC = () => {
         setActiveTab(availablePlatforms[0].platform);
       }
     }
-    
+
     message.success('门店已切换');
   };
 
@@ -118,7 +139,9 @@ export const OrderSyncPanel: React.FC = () => {
   const currentStore = stores.find(s => s._id === selectedStore);
 
   // 获取当前门店可用的平台
-  const availablePlatforms = currentStore ? getAvailablePlatforms(currentStore) : [];
+  const availablePlatforms = currentStore
+    ? getAvailablePlatforms(currentStore)
+    : [];
 
   // 获取定时任务状态
   const fetchSchedulerStatus = async () => {
@@ -136,7 +159,7 @@ export const OrderSyncPanel: React.FC = () => {
   useEffect(() => {
     fetchStores();
     fetchSchedulerStatus();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // 定时刷新定时任务状态
@@ -149,11 +172,14 @@ export const OrderSyncPanel: React.FC = () => {
   useEffect(() => {
     if (currentStore && availablePlatforms.length > 0) {
       // 如果当前激活的 Tab 不在可用平台中，切换到第一个可用平台
-      if (!activeTab || !availablePlatforms.find(p => p.platform === activeTab)) {
+      if (
+        !activeTab ||
+        !availablePlatforms.find(p => p.platform === activeTab)
+      ) {
         setActiveTab(availablePlatforms[0].platform);
       }
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentStore, availablePlatforms.length, activeTab]);
 
   return (
@@ -177,7 +203,14 @@ export const OrderSyncPanel: React.FC = () => {
           <Space direction="vertical" size="large" style={{ width: '100%' }}>
             {/* 标题和说明 */}
             <div style={{ textAlign: 'center', marginBottom: 24 }}>
-              <Title level={2} style={{ marginTop: 0, marginBottom: 8, color: theme.colors.text }}>
+              <Title
+                level={2}
+                style={{
+                  marginTop: 0,
+                  marginBottom: 8,
+                  color: theme.colors.text,
+                }}
+              >
                 <SyncOutlined /> 订单同步
               </Title>
               <Text type="secondary" style={{ fontSize: 14 }}>
@@ -196,33 +229,50 @@ export const OrderSyncPanel: React.FC = () => {
                   borderRadius: 12,
                   boxShadow: '0 2px 12px rgba(0,0,0,0.08)',
                   border: `1px solid ${theme.colors.border}`,
-                  background: 'linear-gradient(135deg, rgba(82, 196, 26, 0.05) 0%, rgba(24, 144, 255, 0.05) 100%)',
+                  background:
+                    'linear-gradient(135deg, rgba(82, 196, 26, 0.05) 0%, rgba(24, 144, 255, 0.05) 100%)',
                 }}
                 bodyStyle={{ padding: '24px' }}
               >
-                <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <ClockCircleOutlined style={{ fontSize: 18, color: theme.colors.primary }} />
-                    <Text strong style={{ fontSize: 15 }}>定时同步任务</Text>
+                <Space
+                  direction="vertical"
+                  size="middle"
+                  style={{ width: '100%' }}
+                >
+                  <div
+                    style={{ display: 'flex', alignItems: 'center', gap: 12 }}
+                  >
+                    <ClockCircleOutlined
+                      style={{ fontSize: 18, color: theme.colors.primary }}
+                    />
+                    <Text strong style={{ fontSize: 15 }}>
+                      定时同步任务
+                    </Text>
                   </div>
                   <Text type="secondary" style={{ fontSize: 13 }}>
-                    每天在指定时间自动同步当日订单。京东接口易触发 601 风控，可单独关闭以降低事故风险。
+                    每天在指定时间自动同步当日订单。京东接口易触发 601
+                    风控，可单独关闭以降低事故风险。
                   </Text>
                   <Space wrap>
                     <Space>
                       <Text>启用</Text>
                       <Switch
                         checked={schedulerEnabled}
-                        onChange={async (checked) => {
-                          if (!window.electron?.playwright?.schedulerSetConfig) return;
+                        onChange={async checked => {
+                          if (!window.electron?.playwright?.schedulerSetConfig)
+                            return;
                           try {
-                            await window.electron.playwright.schedulerSetConfig({
-                              enabled: checked,
-                              time: schedulerTime.format('HH:mm'),
-                              includeJd: schedulerStatus?.includeJd !== false,
-                            });
+                            await window.electron.playwright.schedulerSetConfig(
+                              {
+                                enabled: checked,
+                                time: schedulerTime.format('HH:mm'),
+                                includeJd: schedulerStatus?.includeJd !== false,
+                              }
+                            );
                             setSchedulerEnabled(checked);
-                            message.success(checked ? '定时任务已启用' : '定时任务已停止');
+                            message.success(
+                              checked ? '定时任务已启用' : '定时任务已停止'
+                            );
                             fetchSchedulerStatus();
                           } catch (e: any) {
                             message.error(e?.message || '操作失败');
@@ -234,15 +284,22 @@ export const OrderSyncPanel: React.FC = () => {
                       <Text>含京东</Text>
                       <Switch
                         checked={schedulerStatus?.includeJd !== false}
-                        onChange={async (checked) => {
-                          if (!window.electron?.playwright?.schedulerSetConfig) return;
+                        onChange={async checked => {
+                          if (!window.electron?.playwright?.schedulerSetConfig)
+                            return;
                           try {
-                            await window.electron.playwright.schedulerSetConfig({
-                              includeJd: checked,
-                              time: schedulerTime.format('HH:mm'),
-                              enabled: schedulerEnabled,
-                            });
-                            message.success(checked ? '定时任务将同步京东订单' : '已关闭京东定时同步（规避 601 风控）');
+                            await window.electron.playwright.schedulerSetConfig(
+                              {
+                                includeJd: checked,
+                                time: schedulerTime.format('HH:mm'),
+                                enabled: schedulerEnabled,
+                              }
+                            );
+                            message.success(
+                              checked
+                                ? '定时任务将同步京东订单'
+                                : '已关闭京东定时同步（规避 601 风控）'
+                            );
                             fetchSchedulerStatus();
                           } catch (e: any) {
                             message.error(e?.message || '操作失败');
@@ -256,10 +313,15 @@ export const OrderSyncPanel: React.FC = () => {
                         value={schedulerTime}
                         format="HH:mm"
                         onChange={(_, timeStr) => {
-                          const [h, m] = (timeStr || '22:30').split(':').map(Number);
+                          const [h, m] = (timeStr || '22:30')
+                            .split(':')
+                            .map(Number);
                           const newTime = dayjs().hour(h).minute(m);
                           setSchedulerTime(newTime);
-                          if (schedulerEnabled && window.electron?.playwright?.schedulerSetConfig) {
+                          if (
+                            schedulerEnabled &&
+                            window.electron?.playwright?.schedulerSetConfig
+                          ) {
                             window.electron.playwright.schedulerSetConfig({
                               time: newTime.format('HH:mm'),
                               includeJd: schedulerStatus?.includeJd !== false,
@@ -274,12 +336,18 @@ export const OrderSyncPanel: React.FC = () => {
                       icon={<PlayCircleOutlined />}
                       loading={schedulerRunning}
                       onClick={async () => {
-                        if (!window.electron?.playwright?.schedulerRunNow) return;
+                        if (!window.electron?.playwright?.schedulerRunNow)
+                          return;
                         setSchedulerRunning(true);
                         try {
-                          const { results } = await window.electron.playwright.schedulerRunNow();
-                          const successCount = Object.values(results || {}).filter((r: any) => r?.success).length;
-                          message.success(`定时同步完成: ${successCount}/3 平台成功`);
+                          const { results } =
+                            await window.electron.playwright.schedulerRunNow();
+                          const successCount = Object.values(
+                            results || {}
+                          ).filter((r: any) => r?.success).length;
+                          message.success(
+                            `定时同步完成: ${successCount}/3 平台成功`
+                          );
                           fetchSchedulerStatus();
                         } catch (e: any) {
                           message.error(e?.message || '执行失败');
@@ -292,12 +360,27 @@ export const OrderSyncPanel: React.FC = () => {
                     </Button>
                   </Space>
                   {schedulerStatus && (
-                    <div style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                    <div
+                      style={{
+                        fontSize: 12,
+                        color: theme.colors.textSecondary,
+                      }}
+                    >
                       {schedulerStatus.nextRunAt && (
-                        <div>下次执行: {dayjs(schedulerStatus.nextRunAt).format('YYYY-MM-DD HH:mm')}</div>
+                        <div>
+                          下次执行:{' '}
+                          {dayjs(schedulerStatus.nextRunAt).format(
+                            'YYYY-MM-DD HH:mm'
+                          )}
+                        </div>
                       )}
                       {schedulerStatus.lastRunAt && (
-                        <div>上次执行: {dayjs(schedulerStatus.lastRunAt).format('YYYY-MM-DD HH:mm')}</div>
+                        <div>
+                          上次执行:{' '}
+                          {dayjs(schedulerStatus.lastRunAt).format(
+                            'YYYY-MM-DD HH:mm'
+                          )}
+                        </div>
                       )}
                     </div>
                   )}
@@ -311,14 +394,23 @@ export const OrderSyncPanel: React.FC = () => {
                 borderRadius: 12,
                 boxShadow: '0 2px 12px rgba(0,0,0,0.08)',
                 border: `1px solid ${theme.colors.border}`,
-                background: 'linear-gradient(135deg, rgba(24, 144, 255, 0.05) 0%, rgba(114, 46, 209, 0.05) 100%)',
+                background:
+                  'linear-gradient(135deg, rgba(24, 144, 255, 0.05) 0%, rgba(114, 46, 209, 0.05) 100%)',
               }}
               bodyStyle={{ padding: '24px' }}
             >
-              <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+              <Space
+                direction="vertical"
+                size="middle"
+                style={{ width: '100%' }}
+              >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <ShopOutlined style={{ fontSize: 18, color: theme.colors.primary }} />
-                  <Text strong style={{ fontSize: 15 }}>选择门店</Text>
+                  <ShopOutlined
+                    style={{ fontSize: 18, color: theme.colors.primary }}
+                  />
+                  <Text strong style={{ fontSize: 15 }}>
+                    选择门店
+                  </Text>
                 </div>
                 <Select
                   value={selectedStore}
@@ -327,23 +419,44 @@ export const OrderSyncPanel: React.FC = () => {
                   style={{ width: '100%' }}
                   size="large"
                   loading={storesLoading}
-                  notFoundContent={storesLoading ? '加载中...' : '暂无门店数据，请先在门店管理中添加门店'}
+                  notFoundContent={
+                    storesLoading
+                      ? '加载中...'
+                      : '暂无门店数据，请先在门店管理中添加门店'
+                  }
                   optionLabelProp="label"
                 >
                   {stores.map(store => (
-                    <Option 
-                      key={store._id} 
+                    <Option
+                      key={store._id}
                       value={store._id!}
                       label={store.storeName}
                     >
-                      <Space direction="vertical" size={2} style={{ width: '100%' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <ShopOutlined style={{ color: theme.colors.primary }} />
+                      <Space
+                        direction="vertical"
+                        size={2}
+                        style={{ width: '100%' }}
+                      >
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 8,
+                          }}
+                        >
+                          <ShopOutlined
+                            style={{ color: theme.colors.primary }}
+                          />
                           <Text strong>{store.storeName}</Text>
                         </div>
                         <div style={{ paddingLeft: 22 }}>
                           <Space size={4}>
-                            <EnvironmentOutlined style={{ fontSize: 12, color: theme.colors.textSecondary }} />
+                            <EnvironmentOutlined
+                              style={{
+                                fontSize: 12,
+                                color: theme.colors.textSecondary,
+                              }}
+                            />
                             <Text type="secondary" style={{ fontSize: 12 }}>
                               {store.address}
                             </Text>
@@ -351,7 +464,10 @@ export const OrderSyncPanel: React.FC = () => {
                         </div>
                         {store.storeCode && (
                           <div style={{ paddingLeft: 22 }}>
-                            <Tag color="blue" style={{ fontSize: 11, margin: 0 }}>
+                            <Tag
+                              color="blue"
+                              style={{ fontSize: 11, margin: 0 }}
+                            >
                               编号: {store.storeCode}
                             </Tag>
                           </div>
@@ -361,49 +477,80 @@ export const OrderSyncPanel: React.FC = () => {
                   ))}
                 </Select>
                 {currentStore && (
-                  <div 
-                    style={{ 
+                  <div
+                    style={{
                       padding: '12px 16px',
                       borderRadius: 8,
                       backgroundColor: 'rgba(24, 144, 255, 0.08)',
                       border: '1px solid rgba(24, 144, 255, 0.2)',
                     }}
                   >
-                    <Space direction="vertical" size={8} style={{ width: '100%' }}>
-                      <Space style={{ width: '100%', justifyContent: 'space-between' }}>
+                    <Space
+                      direction="vertical"
+                      size={8}
+                      style={{ width: '100%' }}
+                    >
+                      <Space
+                        style={{
+                          width: '100%',
+                          justifyContent: 'space-between',
+                        }}
+                      >
                         <Space>
-                          <InfoCircleOutlined style={{ color: theme.colors.primary }} />
+                          <InfoCircleOutlined
+                            style={{ color: theme.colors.primary }}
+                          />
                           <Text type="secondary" style={{ fontSize: 13 }}>
-                            当前门店: <Text strong style={{ color: theme.colors.text }}>
+                            当前门店:{' '}
+                            <Text strong style={{ color: theme.colors.text }}>
                               {currentStore.storeName}
                             </Text>
                           </Text>
                         </Space>
                       </Space>
-                      <Space style={{ fontSize: 12, color: theme.colors.textSecondary }}>
+                      <Space
+                        style={{
+                          fontSize: 12,
+                          color: theme.colors.textSecondary,
+                        }}
+                      >
                         <EnvironmentOutlined />
                         <Text type="secondary" style={{ fontSize: 12 }}>
                           {currentStore.address}
                         </Text>
                       </Space>
-                      {currentStore.platformCodes && Object.keys(currentStore.platformCodes).length > 0 && (
-                        <div>
-                          <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>
-                            可同步平台:
-                          </Text>
-                          <Space size={4} wrap>
-                            {currentStore.platformCodes.meituan && (
-                              <Tag color="red" style={{ fontSize: 11 }}>美团</Tag>
-                            )}
-                            {currentStore.platformCodes.eleme && (
-                              <Tag color="blue" style={{ fontSize: 11 }}>饿了么</Tag>
-                            )}
-                            {currentStore.platformCodes.jd && (
-                              <Tag color="orange" style={{ fontSize: 11 }}>京东</Tag>
-                            )}
-                          </Space>
-                        </div>
-                      )}
+                      {currentStore.platformCodes &&
+                        Object.keys(currentStore.platformCodes).length > 0 && (
+                          <div>
+                            <Text
+                              type="secondary"
+                              style={{
+                                fontSize: 12,
+                                display: 'block',
+                                marginBottom: 4,
+                              }}
+                            >
+                              可同步平台:
+                            </Text>
+                            <Space size={4} wrap>
+                              {currentStore.platformCodes.meituan && (
+                                <Tag color="red" style={{ fontSize: 11 }}>
+                                  美团
+                                </Tag>
+                              )}
+                              {currentStore.platformCodes.eleme && (
+                                <Tag color="blue" style={{ fontSize: 11 }}>
+                                  饿了么
+                                </Tag>
+                              )}
+                              {currentStore.platformCodes.jd && (
+                                <Tag color="orange" style={{ fontSize: 11 }}>
+                                  京东
+                                </Tag>
+                              )}
+                            </Space>
+                          </div>
+                        )}
                     </Space>
                   </div>
                 )}
@@ -428,12 +575,16 @@ export const OrderSyncPanel: React.FC = () => {
                     size="large"
                     style={{ margin: 0 }}
                   >
-                    {availablePlatforms.map((platform) => (
+                    {availablePlatforms.map(platform => (
                       <TabPane
                         tab={
                           <Space>
-                            <span style={{ fontSize: 18 }}>{platform.icon}</span>
-                            <span style={{ fontWeight: 500 }}>{platform.name}</span>
+                            <span style={{ fontSize: 18 }}>
+                              {platform.icon}
+                            </span>
+                            <span style={{ fontWeight: 500 }}>
+                              {platform.name}
+                            </span>
                           </Space>
                         }
                         key={platform.platform}
@@ -446,7 +597,9 @@ export const OrderSyncPanel: React.FC = () => {
                             onSyncSuccess={() => {
                               // 可以在这里添加同步成功后的回调，比如刷新订单列表
                               console.log(`${platform.name} 订单同步成功`);
-                              message.success(`${platform.name} 订单同步成功！`);
+                              message.success(
+                                `${platform.name} 订单同步成功！`
+                              );
                             }}
                           />
                         </div>
@@ -470,7 +623,8 @@ export const OrderSyncPanel: React.FC = () => {
                           当前门店未配置任何平台
                         </Text>
                         <Text type="secondary" style={{ fontSize: 13 }}>
-                          请在门店管理中为「{currentStore.storeName}」配置平台信息
+                          请在门店管理中为「{currentStore.storeName}
+                          」配置平台信息
                         </Text>
                       </Space>
                     }

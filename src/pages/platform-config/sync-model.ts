@@ -32,4 +32,3 @@ export interface GetPlatformConfigsResponse {
   success: boolean;
   data?: PlatformConfigInfo[];
 }
-

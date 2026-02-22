@@ -5,6 +5,7 @@
 ### 1. 美团登录服务 (`meituan-login.service.ts`)
 
 **功能实现：**
+
 - ✅ 扫码登录（`handleQrcodeLogin`）
   - 等待登录成功，检查 Cookie：`token`, `JSESSIONID`, `wpush_server_ticket_id`
   - 检查 URL 是否离开登录页面
@@ -34,6 +35,7 @@
 ### 2. 京东登录服务 (`jd-login.service.ts`)
 
 **功能实现：**
+
 - ✅ 扫码登录（`handleQrcodeLogin`）
   - 等待登录成功，检查 Cookie：`3AB9D23F7A4B3C9B`, `pin`, `thor`, `TrackID`, `jddj_token`, `sessionId`, `store_token`
   - 检查 URL 是否离开登录页面
@@ -55,6 +57,7 @@
 ### 3. 饿了么登录服务完善 (`eleme-login.service.ts`)
 
 **新增功能：**
+
 - ✅ 账号密码登录（`handlePasswordLogin`）
   - 切换到账号密码登录 tab（`#rc-tabs-0-tab-ACCOUNT_LOGIN`）
   - 填写用户名和密码
@@ -76,6 +79,7 @@
   - 点击获取验证码按钮
 
 **已有功能：**
+
 - ✅ 扫码登录（已实现）
 - ✅ 检查登录状态（已实现）
 
@@ -94,21 +98,25 @@ sales-dashboard/electron/services/login/
 ### 1. 登录状态检查
 
 **美团：**
+
 - Cookie：`token`, `JSESSIONID`, `wpush_server_ticket_id`
 - URL：不在 `/login` 页面，且在 `waimaie.meituan.com` 或 `meituan.com` 域名下
 
 **饿了么：**
+
 - Cookie：`USERID`, `SID`, `ELEME_KEY`, `ubt_ssid`, `track_id`, `_tb_token_`, `cookie2`
 - URL：在 `napos-order-pc`, `dashboard`, `napos` 页面，或不在 `/login` 页面
 - Cookie 数量 >= 5 个
 
 **京东：**
+
 - Cookie：`3AB9D23F7A4B3C9B`, `pin`, `thor`, `TrackID`, `jddj_token`, `sessionId`, `store_token`
 - URL：不在 `/login` 和 `sso` 页面，且在 `store.jddj.com` 域名下，且不在 `/base/login`
 
 ### 2. 验证码输入处理
 
 **饿了么特殊处理：**
+
 - 支持6个独立输入框（每个输入框只能输入1位数字）
 - 选择器：`div[class*="sms__code"] input.code-input__item__10oBXdcig_YJy0cRmFBwrl` 或 `div[class*="sms__code"] input[type="tel"][data-id]`
 - 按位填写验证码到对应的输入框
@@ -116,10 +124,12 @@ sales-dashboard/electron/services/login/
 ### 3. 协议复选框处理
 
 **饿了么：**
+
 - 账号密码登录：使用第一个复选框（索引0）
 - 手机号登录：使用第二个复选框（索引1）
 
 **美团：**
+
 - 根据页面实际情况查找并勾选
 
 ## 🎯 使用方式
@@ -177,12 +187,12 @@ const isLoggedIn = await elemeLogin.checkLoginStatus('eleme');
 
 ```typescript
 // 监听状态更新
-elemeLogin.on('status', (data) => {
+elemeLogin.on('status', data => {
   console.log(`[${data.platform}] ${data.message}`);
 });
 
 // 监听错误
-elemeLogin.on('error', (data) => {
+elemeLogin.on('error', data => {
   console.error(`[${data.platform}] 错误: ${data.error}`);
 });
 ```

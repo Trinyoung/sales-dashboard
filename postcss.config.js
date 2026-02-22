@@ -9,5 +9,4 @@ export default {
     '@tailwindcss/postcss': tailwindcssPostcss,
     autoprefixer,
   },
-}
-
+};

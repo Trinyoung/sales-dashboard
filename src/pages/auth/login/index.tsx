@@ -19,11 +19,11 @@ const LoginPage = () => {
     setLoading(true);
     try {
       const response = await authService.login(values);
-      
+
       if (response.success) {
         // 获取 token，优先使用 access_token，如果没有则使用 token
         let token: string | undefined;
-        
+
         if (response.data) {
           // 从 data 中获取 token
           token = response.data.access_token || response.data.token;
@@ -31,7 +31,7 @@ const LoginPage = () => {
           // 从根级别获取 token（兼容不同的响应格式）
           token = response.access_token || response.token;
         }
-        
+
         // 保存 token 到 localStorage
         if (token) {
           localStorage.setItem('token', token);
@@ -39,12 +39,12 @@ const LoginPage = () => {
         } else {
           console.warn('登录响应中未找到 token 或 access_token');
         }
-        
+
         // 保存用户信息
         if (response.data?.user) {
           localStorage.setItem('user', JSON.stringify(response.data.user));
         }
-        
+
         message.success('登录成功！');
         // 跳转到首页
         navigate('/sales');
@@ -81,11 +81,22 @@ const LoginPage = () => {
         }}
         bodyStyle={{ padding: '40px' }}
       >
-        <Space direction="vertical" size="large" style={{ width: '100%', textAlign: 'center' }}>
+        <Space
+          direction="vertical"
+          size="large"
+          style={{ width: '100%', textAlign: 'center' }}
+        >
           {/* Logo 和标题 */}
           <div>
             <Logo size={64} />
-            <Title level={2} style={{ marginTop: 16, marginBottom: 8, color: theme.colors.text }}>
+            <Title
+              level={2}
+              style={{
+                marginTop: 16,
+                marginBottom: 8,
+                color: theme.colors.text,
+              }}
+            >
               欢迎登录
             </Title>
             <Text type="secondary" style={{ fontSize: 14 }}>
@@ -109,7 +120,9 @@ const LoginPage = () => {
               ]}
             >
               <Input
-                prefix={<UserOutlined style={{ color: theme.colors.textSecondary }} />}
+                prefix={
+                  <UserOutlined style={{ color: theme.colors.textSecondary }} />
+                }
                 placeholder="用户名"
                 style={{ borderRadius: 8 }}
               />
@@ -123,7 +136,9 @@ const LoginPage = () => {
               ]}
             >
               <Input.Password
-                prefix={<LockOutlined style={{ color: theme.colors.textSecondary }} />}
+                prefix={
+                  <LockOutlined style={{ color: theme.colors.textSecondary }} />
+                }
                 placeholder="密码"
                 style={{ borderRadius: 8 }}
               />
@@ -174,4 +189,3 @@ const LoginPage = () => {
 };
 
 export default LoginPage;
-

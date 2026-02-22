@@ -15,7 +15,7 @@ export function initExample() {
     appKey: process.env.VITE_MEITUAN_APP_KEY || 'YOUR_APP_KEY',
     appSecret: process.env.VITE_MEITUAN_APP_SECRET || 'YOUR_APP_SECRET',
     baseUrl: 'https://openapi.waimai.meituan.com',
-    timeout: 5000
+    timeout: 5000,
   });
 }
 
@@ -30,7 +30,7 @@ export function OrderListExample() {
     startPolling,
     stopPolling,
     refresh,
-    isPolling
+    isPolling,
   } = useMeituanOrders(
     {
       pageSize: 20,
@@ -40,16 +40,16 @@ export function OrderListExample() {
     {
       interval: 5000, // 每5秒轮询一次
       autoStart: false,
-      onNewOrder: (order) => {
+      onNewOrder: order => {
         console.log('收到新订单：', order.orderNo);
         // 可以在这里显示通知、播放提示音等
       },
-      onOrderUpdate: (order) => {
+      onOrderUpdate: order => {
         console.log('订单状态更新：', order.orderNo, order.status);
       },
-      onError: (error) => {
+      onError: error => {
         console.error('获取订单失败：', error);
-      }
+      },
     }
   );
 
@@ -77,23 +77,27 @@ export function OrderListExample() {
       <List
         loading={loading}
         dataSource={orders}
-        renderItem={(order) => (
+        renderItem={order => (
           <List.Item>
             <div>
               <div>
-                <strong>订单号：</strong>{order.orderNo}
+                <strong>订单号：</strong>
+                {order.orderNo}
                 <Tag color="blue" style={{ marginLeft: 8 }}>
                   {order.status}
                 </Tag>
               </div>
               <div>
-                <strong>店铺：</strong>{order.shopName}
+                <strong>店铺：</strong>
+                {order.shopName}
               </div>
               <div>
-                <strong>金额：</strong>¥{(order.amount.actualPay / 100).toFixed(2)}
+                <strong>金额：</strong>¥
+                {(order.amount.actualPay / 100).toFixed(2)}
               </div>
               <div>
-                <strong>时间：</strong>{new Date(order.createTime).toLocaleString()}
+                <strong>时间：</strong>
+                {new Date(order.createTime).toLocaleString()}
               </div>
             </div>
           </List.Item>
@@ -108,36 +112,33 @@ export function OrderListExample() {
  */
 export async function directServiceExample() {
   const { getMeituanService } = await import('../services/meituan');
-  
+
   try {
     const service = getMeituanService();
-    
+
     // 获取订单列表
     const ordersResponse = await service.getOrders({
       page: 1,
       pageSize: 50,
       startTime: Math.floor(Date.now() / 1000 - 86400).toString(), // 最近24小时
-      endTime: Math.floor(Date.now() / 1000).toString()
+      endTime: Math.floor(Date.now() / 1000).toString(),
     });
-    
+
     console.log('订单列表：', ordersResponse.orders);
     console.log('总数：', ordersResponse.total);
-    
+
     // 获取订单详情
     if (ordersResponse.orders.length > 0) {
-      const orderDetail = await service.getOrderById(ordersResponse.orders[0].orderId);
+      const orderDetail = await service.getOrderById(
+        ordersResponse.orders[0].orderId
+      );
       console.log('订单详情：', orderDetail);
     }
-    
+
     // 获取店铺列表
     const shops = await service.getShops();
     console.log('店铺列表：', shops);
-    
   } catch (error) {
     console.error('操作失败：', error);
   }
 }
-
-
-
-

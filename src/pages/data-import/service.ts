@@ -20,11 +20,14 @@ export default {
     const formData = new FormData();
     formData.append('file', params.file);
     // 将平台代码转换为中文名称
-    formData.append('platform', PLATFORM_MAP[params.platform] || params.platform);
+    formData.append(
+      'platform',
+      PLATFORM_MAP[params.platform] || params.platform
+    );
     // 添加门店ID
     formData.append('storeId', params.storeId);
 
     // 使用通用请求工具发送 FormData
     return http.post<ImportResult>('/api/data-upload/store-metrics', formData);
-  }
+  },
 };

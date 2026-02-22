@@ -18,7 +18,7 @@ export interface ImportResult {
 export interface ImportParams {
   platform: ImportPlatform;
   file: File;
-  storeId: string;  // 改为必填
+  storeId: string; // 改为必填
 }
 
 // 平台导入配置

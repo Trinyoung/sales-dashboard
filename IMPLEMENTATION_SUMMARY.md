@@ -10,14 +10,17 @@
 ## 📊 修改文件清单
 
 ### 1. 核心服务层
+
 - ✅ `electron/services/playwright.service.ts` - 添加 5 个新方法，优化 closeContext
 - ✅ `electron/services/login/base-login.service.ts` - 优化 logout 和 deleteInBackground
 - ✅ `electron/services/types.ts` - 添加接口定义
 
 ### 2. 应用入口
+
 - ✅ `electron/main.ts` - 添加启动清理逻辑
 
 ### 3. 文档
+
 - ✅ `electron/services/CONTEXT_CLOSE_OPTIMIZATION_COMPLETE.md` - 完整实施文档
 
 ---
@@ -25,6 +28,7 @@
 ## 🎯 实现的功能
 
 ### 1. 监听 Context 关闭事件 ✅
+
 ```typescript
 context.on('close', () => {
   // 自动清理 Map 中的引用
@@ -33,10 +37,12 @@ context.on('close', () => {
 ```
 
 **好处**：
+
 - 用户手动关闭浏览器窗口时自动清理
 - 避免"僵尸引用"
 
 ### 2. 优化 closeContext 方法 ✅
+
 ```typescript
 // 等待 close 事件
 const closePromise = new Promise(resolve => {
@@ -50,10 +56,12 @@ await this.waitForChromeProcessExit(platform);
 ```
 
 **改进**：
+
 - 从盲目等待 2 秒 → 等待事件 + 检测进程
 - 更精确，成功率更高
 
 ### 3. 检测 Chrome 进程退出 ✅
+
 ```typescript
 async waitForChromeProcessExit(platform, maxWait) {
   while (not timeout) {
@@ -64,11 +72,13 @@ async waitForChromeProcessExit(platform, maxWait) {
 ```
 
 **特点**：
+
 - 跨平台支持（Windows/macOS/Linux）
 - 区分不同平台的进程
 - 最多等待 10 秒
 
 ### 4. 标记待删除机制 ✅
+
 ```typescript
 async markForDeletion(platform) {
   // 创建标记文件
@@ -77,10 +87,12 @@ async markForDeletion(platform) {
 ```
 
 **好处**：
+
 - 删除失败不报错
 - 下次启动时清理
 
 ### 5. 启动清理机制 ✅
+
 ```typescript
 app.whenReady().then(async () => {
   await playwrightService.cleanupMarkedDirectories();
@@ -88,16 +100,19 @@ app.whenReady().then(async () => {
 ```
 
 **效果**：
+
 - 100% 最终成功
 - 不会累积残留文件
 
 ### 6. 增加等待时间 ✅
+
 ```typescript
 // 从 10 秒增加到 30 秒
 this.deleteInBackground(platform, 30000);
 ```
 
 **原因**：
+
 - Chrome 进程退出：2-5 秒
 - Windows 句柄释放：5-15 秒
 - 缓冲时间：10 秒
@@ -107,12 +122,12 @@ this.deleteInBackground(platform, 30000);
 
 ## 📈 优化效果
 
-| 指标 | 优化前 | 优化后 | 改进 |
-|------|--------|--------|------|
-| **立即删除成功率** | 30% | **85-95%** | ⬆️ 217% |
-| **最终删除成功率** | 30% | **100%** | ⬆️ 233% |
-| **用户等待时间** | 10-30秒 | **<3秒** | ⬇️ 90% |
-| **Context 关闭精确性** | 盲目等待 | **事件驱动** | ⬆️ 99% |
+| 指标                   | 优化前   | 优化后       | 改进    |
+| ---------------------- | -------- | ------------ | ------- |
+| **立即删除成功率**     | 30%      | **85-95%**   | ⬆️ 217% |
+| **最终删除成功率**     | 30%      | **100%**     | ⬆️ 233% |
+| **用户等待时间**       | 10-30秒  | **<3秒**     | ⬇️ 90%  |
+| **Context 关闭精确性** | 盲目等待 | **事件驱动** | ⬆️ 99%  |
 
 ---
 
@@ -178,6 +193,7 @@ Chrome 进程完全退出
 ## 🧪 测试建议
 
 ### 测试 1：正常退出
+
 1. 登录饿了么
 2. 退出登录
 3. 验证立即显示"✅ 已清除"
@@ -186,6 +202,7 @@ Chrome 进程完全退出
 **预期**：85-95% 成功率
 
 ### 测试 2：启动清理
+
 1. 登录饿了么
 2. 退出登录
 3. 立即强制关闭应用
@@ -193,6 +210,7 @@ Chrome 进程完全退出
 5. 查看启动日志
 
 **预期**：
+
 ```
 [Cleanup] 开始检查待删除的目录...
 [eleme] 发现待删除目录
@@ -201,11 +219,13 @@ Chrome 进程完全退出
 ```
 
 ### 测试 3：用户手动关闭浏览器
+
 1. 登录饿了么（非无头模式）
 2. 手动关闭浏览器窗口
 3. 再次检查登录状态
 
 **预期**：
+
 - 日志显示：`[eleme] Context 关闭事件触发`
 - 自动重新创建 Context
 - 不报错
@@ -217,22 +237,26 @@ Chrome 进程完全退出
 ### TypeScript Linter 错误
 
 您可能会看到以下 linter 错误：
+
 ```
 类型"PlaywrightService"上不存在属性"cleanupMarkedDirectories"
 ```
 
 **说明**：
+
 - 这是 TypeScript 语言服务器的缓存问题
 - 代码本身是正确的
 - 方法确实已经添加到 `PlaywrightService` 类中
 
 **解决方法**：
+
 1. 重启 TypeScript 语言服务器
    - VS Code: Cmd/Ctrl + Shift + P → "TypeScript: Restart TS Server"
 2. 或者重启 IDE
 3. 或者运行 `npm run build` 重新编译
 
 **验证**：
+
 ```bash
 # 搜索方法定义（应该能找到）
 grep -n "cleanupMarkedDirectories" electron/services/playwright.service.ts
@@ -274,6 +298,7 @@ npm run build
 ### 如果删除仍然失败
 
 1. **检查 Chrome 进程**
+
 ```bash
 # Windows
 tasklist | findstr chrome.exe
@@ -283,18 +308,21 @@ ps aux | grep chrome
 ```
 
 2. **检查标记文件**
+
 ```bash
 # 查看是否存在标记文件
 ls playwright-data/eleme/.marked-for-deletion
 ```
 
 3. **查看启动日志**
+
 ```bash
 # 应用启动时应该显示清理日志
 [Cleanup] 开始检查待删除的目录...
 ```
 
 4. **手动删除**
+
 ```bash
 # 如果确实需要手动删除
 rm -rf playwright-data/eleme

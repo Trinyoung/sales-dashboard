@@ -1,4 +1,4 @@
-import SearchFilter from './component'
+import SearchFilter from './component';
 
-export default SearchFilter
-export * from './component'
+export default SearchFilter;
+export * from './component';

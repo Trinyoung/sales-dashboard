@@ -30,20 +30,20 @@
 
 ```typescript
 {
-  date: string;                    // 日期 YYYY-MM-DD
-  platform: Platform;              // 平台
-  platformName: string;            // 平台名称
-  revenue: number;                 // 营业额（元）
-  orderCount: number;              // 订单数
-  avgOrderValue: number;           // 客单价（元）
-  validOrders: number;             // 有效订单数
-  cancelledOrders: number;         // 取消订单数
-  customerSubsidy: number;         // 顾客补贴（元）
-  merchantSubsidy: number;          // 商户补贴（元）
-  netRevenue: number;              // 实收金额（元）
-  commission: number;              // 佣金（元）
-  grossProfit: number;             // 毛利（元）
-  grossProfitRate: number;         // 毛利率（%）
+  date: string; // 日期 YYYY-MM-DD
+  platform: Platform; // 平台
+  platformName: string; // 平台名称
+  revenue: number; // 营业额（元）
+  orderCount: number; // 订单数
+  avgOrderValue: number; // 客单价（元）
+  validOrders: number; // 有效订单数
+  cancelledOrders: number; // 取消订单数
+  customerSubsidy: number; // 顾客补贴（元）
+  merchantSubsidy: number; // 商户补贴（元）
+  netRevenue: number; // 实收金额（元）
+  commission: number; // 佣金（元）
+  grossProfit: number; // 毛利（元）
+  grossProfitRate: number; // 毛利率（%）
 }
 ```
 
@@ -78,7 +78,7 @@
       "cancelledOrders": 0,
       "customerSubsidy": 0.0,
       "merchantSubsidy": 275.4,
-      "netRevenue": 232.20,
+      "netRevenue": 232.2,
       "commission": 29.025,
       "grossProfit": 17.39,
       "grossProfitRate": 7.5
@@ -88,7 +88,7 @@
     "totalRevenue": 183.32,
     "totalOrders": 8,
     "totalValidOrders": 8,
-    "totalNetRevenue": 232.20,
+    "totalNetRevenue": 232.2,
     "avgOrderValue": 22.92,
     "grossProfitRate": 7.5
   },
@@ -120,14 +120,14 @@ import useStoreDaily from '@/pages/analytics/store-daily/hook';
 
 function MyComponent() {
   const { loading, data, summary, fetchData } = useStoreDaily();
-  
+
   useEffect(() => {
     fetchData({
       quickRange: 'last7days',
-      platform: 'meituan'
+      platform: 'meituan',
     });
   }, []);
-  
+
   // 使用数据...
 }
 ```
@@ -168,6 +168,7 @@ function MyComponent() {
 后端需要实现 `/api/analytics/store-daily` 接口，根据查询参数返回相应的数据。
 
 建议后端实现：
+
 - 支持按日期范围查询
 - 支持按平台筛选
 - 支持快捷时间范围计算

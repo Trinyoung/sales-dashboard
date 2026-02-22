@@ -12,7 +12,6 @@ export class MeituanLoginService extends BaseLoginService {
   private isSendingCode: boolean = false;
   private verificationCodePages: Map<string, Page> = new Map(); // 保存发送验证码后的页面引用
 
-
   /**
    * 处理账号密码登录
    */
@@ -36,12 +35,12 @@ export class MeituanLoginService extends BaseLoginService {
         platform,
         message: '正在切换到账号登录tab...',
       } as StatusEventData);
-      
+
       try {
         // 优先使用用户提供的特定选择器：第一个ep-tab_item
         const accountTabClicked = await page.evaluate(() => {
           const epTabs = document.querySelectorAll(
-            '.ep-tab_item, div.ep-tab_item',
+            '.ep-tab_item, div.ep-tab_item'
           );
           if (epTabs.length > 0) {
             const firstTab = epTabs[0];
@@ -107,10 +106,10 @@ export class MeituanLoginService extends BaseLoginService {
         platform,
         message: `正在填写账号: ${username}...`,
       } as StatusEventData);
-      
+
       try {
         const accountInput = await page.$(
-          '#login, input#login, input.ep-input[id="login"]',
+          '#login, input#login, input.ep-input[id="login"]'
         );
         if (accountInput && (await accountInput.isVisible())) {
           await accountInput.fill('');
@@ -124,7 +123,7 @@ export class MeituanLoginService extends BaseLoginService {
           // 备用选择器
           await page.fill(
             'input[placeholder*="账号"], input[placeholder*="手机号"]',
-            username,
+            username
           );
           this.emit('status', {
             platform,
@@ -145,10 +144,10 @@ export class MeituanLoginService extends BaseLoginService {
         platform,
         message: '正在填写密码...',
       } as StatusEventData);
-      
+
       try {
         const passwordInput = await page.$(
-          '#password, input#password, input.ep-input[id="password"]',
+          '#password, input#password, input.ep-input[id="password"]'
         );
         if (passwordInput && (await passwordInput.isVisible())) {
           await passwordInput.fill('');
@@ -186,7 +185,11 @@ export class MeituanLoginService extends BaseLoginService {
       for (const selector of loginButtonSelectors) {
         try {
           const button = await page.$(selector);
-          if (button && (await button.isVisible()) && !(await button.isDisabled())) {
+          if (
+            button &&
+            (await button.isVisible()) &&
+            !(await button.isDisabled())
+          ) {
             await button.click();
             loginClicked = true;
             await page.waitForTimeout(2000);
@@ -218,7 +221,8 @@ export class MeituanLoginService extends BaseLoginService {
 
           const notInLoginPage =
             !url.includes('/login') &&
-            (url.includes('waimaie.meituan.com') || url.includes('meituan.com'));
+            (url.includes('waimaie.meituan.com') ||
+              url.includes('meituan.com'));
 
           return hasLoginCookie && notInLoginPage;
         },
@@ -344,20 +348,20 @@ export class MeituanLoginService extends BaseLoginService {
           platform,
           message: '尝试通过JavaScript查找验证码输入框...',
         } as StatusEventData);
-        
+
         try {
-          const inputFound = await targetPage.evaluate((codeValue) => {
+          const inputFound = await targetPage.evaluate(codeValue => {
             // 优先使用用户提供的特定选择器
             const smsInput = document.querySelector(
-              '.ep-sms-input, input.ep-sms-input, input.ep-input.ep-sms-input',
+              '.ep-sms-input, input.ep-sms-input, input.ep-input.ep-sms-input'
             );
             if (smsInput) {
               (smsInput as HTMLInputElement).value = codeValue;
               (smsInput as HTMLInputElement).dispatchEvent(
-                new Event('input', { bubbles: true }),
+                new Event('input', { bubbles: true })
               );
               (smsInput as HTMLInputElement).dispatchEvent(
-                new Event('change', { bubbles: true }),
+                new Event('change', { bubbles: true })
               );
               return true;
             }
@@ -378,10 +382,10 @@ export class MeituanLoginService extends BaseLoginService {
               ) {
                 (inp as HTMLInputElement).value = codeValue;
                 (inp as HTMLInputElement).dispatchEvent(
-                  new Event('input', { bubbles: true }),
+                  new Event('input', { bubbles: true })
                 );
                 (inp as HTMLInputElement).dispatchEvent(
-                  new Event('change', { bubbles: true }),
+                  new Event('change', { bubbles: true })
                 );
                 return true;
               }
@@ -425,7 +429,7 @@ export class MeituanLoginService extends BaseLoginService {
         platform,
         message: '正在查找并勾选协议复选框...',
       } as StatusEventData);
-      
+
       const agreementSelectors = [
         // 优先使用用户提供的特定选择器（加快查找速度）
         '#checkbox',
@@ -444,23 +448,25 @@ export class MeituanLoginService extends BaseLoginService {
       ];
 
       let agreementChecked = false;
-      
+
       // 先尝试等待元素出现，再点击
       for (const selector of agreementSelectors) {
         try {
           // 等待元素出现（最多等待3秒）
-          const checkbox = await targetPage.waitForSelector(selector, {
-            timeout: 3000,
-            state: 'attached',
-          }).catch(() => null);
-          
+          const checkbox = await targetPage
+            .waitForSelector(selector, {
+              timeout: 3000,
+              state: 'attached',
+            })
+            .catch(() => null);
+
           if (checkbox) {
             // 确保元素可见
             const isVisible = await checkbox.isVisible().catch(() => false);
             if (!isVisible) {
               continue;
             }
-            
+
             const isChecked = await checkbox.isChecked().catch(() => false);
             if (!isChecked) {
               await checkbox.click();
@@ -491,12 +497,12 @@ export class MeituanLoginService extends BaseLoginService {
           platform,
           message: '尝试通过JavaScript查找协议复选框...',
         } as StatusEventData);
-        
+
         try {
           const checkboxFound = await targetPage.evaluate(() => {
             // 优先使用用户提供的特定选择器
             const specificCheckbox = document.querySelector(
-              '#checkbox, input#checkbox, input.selectChecked, input[class="selectChecked"], input[value="second_checkbox"]',
+              '#checkbox, input#checkbox, input.selectChecked, input[class="selectChecked"], input[value="second_checkbox"]'
             );
             if (
               specificCheckbox &&
@@ -504,21 +510,21 @@ export class MeituanLoginService extends BaseLoginService {
             ) {
               (specificCheckbox as HTMLInputElement).click();
               (specificCheckbox as HTMLInputElement).dispatchEvent(
-                new Event('change', { bubbles: true }),
+                new Event('change', { bubbles: true })
               );
               return true;
             }
 
             // 如果特定选择器没找到，查找所有复选框
             const checkboxes = document.querySelectorAll(
-              'input[type="checkbox"]',
+              'input[type="checkbox"]'
             );
             for (let i = 0; i < checkboxes.length; i++) {
               const checkbox = checkboxes[i];
               if (!(checkbox as HTMLInputElement).checked) {
                 (checkbox as HTMLInputElement).click();
                 (checkbox as HTMLInputElement).dispatchEvent(
-                  new Event('change', { bubbles: true }),
+                  new Event('change', { bubbles: true })
                 );
                 return true;
               }
@@ -557,7 +563,7 @@ export class MeituanLoginService extends BaseLoginService {
         platform,
         message: '正在查找并点击登录按钮...',
       } as StatusEventData);
-      
+
       const loginButtonSelectors = [
         // 优先使用用户提供的特定选择器（加快查找速度）
         '.ep-login_btn',
@@ -574,16 +580,18 @@ export class MeituanLoginService extends BaseLoginService {
       ];
 
       let loginClicked = false;
-      
+
       // 先尝试等待元素出现，再点击
       for (const selector of loginButtonSelectors) {
         try {
           // 等待元素出现（最多等待3秒）
-          const loginButton = await targetPage.waitForSelector(selector, {
-            timeout: 3000,
-            state: 'attached',
-          }).catch(() => null);
-          
+          const loginButton = await targetPage
+            .waitForSelector(selector, {
+              timeout: 3000,
+              state: 'attached',
+            })
+            .catch(() => null);
+
           if (loginButton) {
             const isVisible = await loginButton.isVisible().catch(() => false);
             const isDisabled = await loginButton.isDisabled().catch(() => true);
@@ -610,12 +618,12 @@ export class MeituanLoginService extends BaseLoginService {
           platform,
           message: '尝试通过JavaScript查找登录按钮...',
         } as StatusEventData);
-        
+
         try {
           const buttonFound = await targetPage.evaluate(() => {
             // 优先使用用户提供的特定选择器
             const loginBtn = document.querySelector(
-              '.ep-login_btn, button.ep-login_btn, button.ep-login_btn.ep_button',
+              '.ep-login_btn, button.ep-login_btn, button.ep-login_btn.ep_button'
             );
             if (loginBtn && !(loginBtn as HTMLButtonElement).disabled) {
               (loginBtn as HTMLElement).click();
@@ -683,7 +691,7 @@ export class MeituanLoginService extends BaseLoginService {
           {
             timeout: 30000,
             polling: 1000,
-          },
+          }
         );
 
         this.emit('status', {
@@ -769,14 +777,14 @@ export class MeituanLoginService extends BaseLoginService {
         {
           timeout: 120000, // 120秒超时
           polling: 1000, // 每秒检查一次
-        },
+        }
       );
 
       this.emit('status', {
         platform,
         message: '✅ 检测到登录成功！',
       } as StatusEventData);
-      
+
       await page.waitForTimeout(2000);
 
       // 最终验证登录状态
@@ -830,7 +838,10 @@ export class MeituanLoginService extends BaseLoginService {
    * 检查登录状态
    * 优先从 localStorage 快速检查，无需启动 Playwright 浏览器
    */
-  async checkLoginStatus(platform: Platform, shopId?: string): Promise<boolean> {
+  async checkLoginStatus(
+    platform: Platform,
+    shopId?: string
+  ): Promise<boolean> {
     try {
       // ✅ 优化 1: 先检查缓存（5分钟内的结果直接返回）
       const cachedResult = this.getCachedLoginStatus(platform, shopId);
@@ -862,7 +873,10 @@ export class MeituanLoginService extends BaseLoginService {
   /**
    * 发送验证码
    */
-  async sendVerificationCode(platform: Platform, mobile: string): Promise<boolean> {
+  async sendVerificationCode(
+    platform: Platform,
+    mobile: string
+  ): Promise<boolean> {
     // 防止并发调用
     if (this.isSendingCode) {
       this.emit('status', {
@@ -898,9 +912,11 @@ export class MeituanLoginService extends BaseLoginService {
 
       // 确保浏览器窗口可见（如果使用持久化上下文，窗口应该已经显示）
       // 等待页面完全加载
-      await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {
-        // 忽略超时，继续执行
-      });
+      await page
+        .waitForLoadState('networkidle', { timeout: 10000 })
+        .catch(() => {
+          // 忽略超时，继续执行
+        });
 
       await page.waitForTimeout(2000);
 
@@ -983,12 +999,16 @@ export class MeituanLoginService extends BaseLoginService {
           const button = await page.$(selector);
           if (button && (await button.isVisible())) {
             // timer-button 是 div，没有 disabled 属性，直接点击
-            const isDisabled = await button.evaluate((el) => {
-              return el.hasAttribute('disabled') || 
-                     el.classList.contains('disabled') ||
-                     (el as HTMLElement).style.pointerEvents === 'none';
-            }).catch(() => false);
-            
+            const isDisabled = await button
+              .evaluate(el => {
+                return (
+                  el.hasAttribute('disabled') ||
+                  el.classList.contains('disabled') ||
+                  (el as HTMLElement).style.pointerEvents === 'none'
+                );
+              })
+              .catch(() => false);
+
             if (!isDisabled) {
               await button.click();
               codeSent = true;

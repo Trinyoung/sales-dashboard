@@ -18,7 +18,7 @@
 // 根据门店的 platformCodes 获取可用的平台列表
 const getAvailablePlatforms = (store: Store) => {
   if (!store.platformCodes) return [];
-  
+
   return platforms.filter(p => {
     const key = platformKeyMap[p.platform];
     return store.platformCodes[key]; // 检查该平台是否有配置
@@ -27,6 +27,7 @@ const getAvailablePlatforms = (store: Store) => {
 ```
 
 **示例**：
+
 - 如果门店配置了 `{ meituan: "xxx", eleme: "yyy", jd: "zzz" }`
 - 则显示：美团、饿了么、京东 三个 Tab
 
@@ -38,7 +39,7 @@ const getAvailablePlatforms = (store: Store) => {
 const handleStoreChange = (storeId: string) => {
   setSelectedStore(storeId);
   localStorage.setItem('selectedStoreId', storeId);
-  
+
   // 切换门店时，重置 Tab 为该门店的第一个可用平台
   const store = stores.find(s => s._id === storeId);
   if (store?.platformCodes) {
@@ -47,7 +48,7 @@ const handleStoreChange = (storeId: string) => {
       setActiveTab(availablePlatforms[0].platform);
     }
   }
-  
+
   message.success('门店已切换');
 };
 ```
@@ -62,7 +63,9 @@ const handleStoreChange = (storeId: string) => {
 <Empty
   description={
     <Space direction="vertical" size="small">
-      <Text type="secondary" strong>请先选择门店</Text>
+      <Text type="secondary" strong>
+        请先选择门店
+      </Text>
       <Text type="secondary">
         在上方选择要登录的门店，然后选择对应平台进行登录
       </Text>
@@ -77,7 +80,9 @@ const handleStoreChange = (storeId: string) => {
 <Empty
   description={
     <Space direction="vertical" size="small">
-      <Text type="secondary" strong>当前门店未配置任何平台</Text>
+      <Text type="secondary" strong>
+        当前门店未配置任何平台
+      </Text>
       <Text type="secondary">
         请在门店管理中为「{currentStore.storeName}」配置平台信息
       </Text>
@@ -239,6 +244,7 @@ useEffect(() => {
 #### 场景 1：门店未配置任何平台
 
 **显示**：
+
 ```
 ┌─────────────────────────────────┐
 │     [图标] 当前门店未配置任何平台  │
@@ -247,6 +253,7 @@ useEffect(() => {
 ```
 
 **操作**：
+
 1. 前往门店管理页面
 2. 编辑该门店
 3. 填写平台代码（美团/饿了么/京东）
@@ -255,6 +262,7 @@ useEffect(() => {
 #### 场景 2：未选择门店
 
 **显示**：
+
 ```
 ┌─────────────────────────────────┐
 │        [图标] 请先选择门店         │
@@ -271,6 +279,7 @@ useEffect(() => {
 **显示**：原有的 Electron 启动指引卡片
 
 **操作**：
+
 ```bash
 cd sales-dashboard
 npm run dev
@@ -287,10 +296,10 @@ interface Store {
   address: string;
   storeCode?: string;
   platformCodes: {
-    meituan?: string;   // 美团店铺 ID
-    eleme?: string;     // 饿了么店铺 ID（注意：是 eleme 不是 elem）
-    jd?: string;        // 京东店铺 ID
-    offline?: string;   // 线下门店编号
+    meituan?: string; // 美团店铺 ID
+    eleme?: string; // 饿了么店铺 ID（注意：是 eleme 不是 elem）
+    jd?: string; // 京东店铺 ID
+    offline?: string; // 线下门店编号
   };
 }
 ```
@@ -317,6 +326,7 @@ const platforms = [
 ### 测试用例 1：完整配置
 
 **门店配置**：
+
 ```json
 {
   "storeName": "渝拌川重庆凉拌菜（湖滨花园店）",
@@ -329,6 +339,7 @@ const platforms = [
 ```
 
 **预期结果**：
+
 - ✅ 显示 3 个 Tab：美团、饿了么、京东
 - ✅ 默认激活第一个 Tab（美团）
 - ✅ 可以切换 Tab
@@ -337,6 +348,7 @@ const platforms = [
 ### 测试用例 2：部分配置
 
 **门店配置**：
+
 ```json
 {
   "storeName": "测试门店",
@@ -348,12 +360,14 @@ const platforms = [
 ```
 
 **预期结果**：
+
 - ✅ 只显示 2 个 Tab：美团、饿了么
 - ❌ 不显示京东 Tab
 
 ### 测试用例 3：无配置
 
 **门店配置**：
+
 ```json
 {
   "storeName": "新门店",
@@ -362,17 +376,20 @@ const platforms = [
 ```
 
 **预期结果**：
+
 - ✅ 显示空状态提示
 - ✅ 提示去门店管理配置平台
 
 ### 测试用例 4：切换门店
 
 **操作**：
+
 1. 选择门店 A（配置：美团、饿了么）
 2. 切换到饿了么 Tab
 3. 选择门店 B（配置：美团、京东）
 
 **预期结果**：
+
 - ✅ 自动切换到门店 B 的第一个平台（美团）
 - ✅ 饿了么 Tab 不再显示（因为门店 B 未配置）
 
@@ -383,7 +400,7 @@ const platforms = [
 - 使用 `useMemo` 缓存 `availablePlatforms`：
   ```typescript
   const availablePlatforms = useMemo(
-    () => currentStore ? getAvailablePlatforms(currentStore) : [],
+    () => (currentStore ? getAvailablePlatforms(currentStore) : []),
     [currentStore]
   );
   ```
@@ -409,6 +426,7 @@ const platforms = [
 5. ✅ 良好的用户体验和视觉设计
 
 用户现在可以：
+
 - 选择门店后，看到该门店配置的所有平台
 - 通过 Tab 切换不同平台进行登录
 - 享受更清晰、更直观的登录流程

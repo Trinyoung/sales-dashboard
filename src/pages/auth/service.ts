@@ -1,7 +1,12 @@
 // 认证 API 服务
 
 import { post } from '../../utils/request';
-import { LoginParams, RegisterParams, LoginResponse, RegisterResponse } from './models';
+import {
+  LoginParams,
+  RegisterParams,
+  LoginResponse,
+  RegisterResponse,
+} from './models';
 
 export default {
   /**
@@ -25,7 +30,9 @@ export default {
    * POST /api/auth/logout
    */
   logout: () => {
-    return post<{ success: boolean }, Record<string, never>>('/auth/logout', {});
+    return post<{ success: boolean }, Record<string, never>>(
+      '/auth/logout',
+      {}
+    );
   },
 };
-

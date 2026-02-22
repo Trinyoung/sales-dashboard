@@ -8,7 +8,9 @@ export default {
    * 提交门店经营数据
    */
   submitStoreMetricsData: (params: StoreMetricsDataSubmitParams) => {
-    return post<{ success: boolean; message: string }>('/store-metrics/data', params);
-  }
+    return post<{ success: boolean; message: string }>(
+      '/store-metrics/data',
+      params
+    );
+  },
 };
-

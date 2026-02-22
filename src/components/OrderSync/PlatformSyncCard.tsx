@@ -1,6 +1,23 @@
-import React, { useState, useEffect } from 'react';
-import { Card, Button, DatePicker, message, Space, Typography, Tag, Spin, Alert, Input } from 'antd';
-import { SyncOutlined, CheckCircleOutlined, CloseCircleOutlined, ReloadOutlined, CopyOutlined } from '@ant-design/icons';
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  Card,
+  Button,
+  DatePicker,
+  message,
+  Space,
+  Typography,
+  Tag,
+  Spin,
+  Alert,
+  Input,
+} from 'antd';
+import {
+  SyncOutlined,
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  ReloadOutlined,
+  CopyOutlined,
+} from '@ant-design/icons';
 import dayjs, { Dayjs } from 'dayjs';
 import { useTheme } from '../../contexts/ThemeContext';
 
@@ -27,11 +44,20 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
   const [checkingLogin, setCheckingLogin] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncProgress, setSyncProgress] = useState<string>('');
-  const [syncStatus, setSyncStatus] = useState<'idle' | 'syncing' | 'success' | 'error'>('idle');
-  const [syncResult, setSyncResult] = useState<any>(null);
+  const [syncStatus, setSyncStatus] = useState<
+    'idle' | 'syncing' | 'success' | 'error'
+  >('idle');
+  const [syncResult, setSyncResult] = useState<{
+    orderCount?: number;
+    uploadedCount?: number;
+    failedCount?: number;
+  } | null>(null);
   const [dateMode, setDateMode] = useState<'single' | 'range'>('range');
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(dayjs());
-  const [dateRange, setDateRange] = useState<[Dayjs | null, Dayjs | null]>([dayjs(), dayjs()]);
+  const [dateRange, setDateRange] = useState<[Dayjs | null, Dayjs | null]>([
+    dayjs(),
+    dayjs(),
+  ]);
   const [jdStationNo, setJdStationNoState] = useState<string>('');
   const [jdStationNoInput, setJdStationNoInput] = useState<string>('');
   const [curlCommands, setCurlCommands] = useState<{
@@ -40,26 +66,47 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
   }>({});
   const { theme } = useTheme();
 
+  const checkLoginStatus = useCallback(async () => {
+    if (!window.electron?.playwright) {
+      console.warn('Electron API 不可用，请确保在 Electron 环境中运行');
+      return;
+    }
+
+    setCheckingLogin(true);
+    try {
+      const result = await window.electron.playwright.checkSyncLogin(platform);
+      setIsLoggedIn(result.isLoggedIn);
+    } catch (error) {
+      console.error('检查登录状态失败:', error);
+    } finally {
+      setCheckingLogin(false);
+    }
+  }, [platform]);
+
   useEffect(() => {
     // 检查登录状态
     checkLoginStatus();
 
     // 监听同步状态更新
-    const statusHandler = (data: any) => {
+    const statusHandler = (data: {
+      platform: string;
+      message: string;
+      data?: { type?: string; curlType?: string; command?: string };
+    }) => {
       if (data.platform === platform) {
         setSyncProgress(data.message);
-        
+
         // 处理 curl 命令
         if (data.data?.type === 'curl' && data.data?.command) {
           setCurlCommands(prev => ({
             ...prev,
-            [data.data.curlType]: data.data.command
+            [data.data.curlType]: data.data.command,
           }));
         }
       }
     };
 
-    const errorHandler = (data: any) => {
+    const errorHandler = (data: { platform: string; error: string }) => {
       if (data.platform === platform) {
         setSyncStatus('error');
         setSyncProgress(`错误: ${data.error}`);
@@ -80,24 +127,7 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
         window.electron.playwright.removeSyncErrorListener(errorHandler);
       }
     };
-  }, [platform, platformName]);
-
-  const checkLoginStatus = async () => {
-    if (!window.electron?.playwright) {
-      console.warn('Electron API 不可用，请确保在 Electron 环境中运行');
-      return;
-    }
-
-    setCheckingLogin(true);
-    try {
-      const result = await window.electron.playwright.checkSyncLogin(platform);
-      setIsLoggedIn(result.isLoggedIn);
-    } catch (error: any) {
-      console.error('检查登录状态失败:', error);
-    } finally {
-      setCheckingLogin(false);
-    }
-  };
+  }, [platform, platformName, checkLoginStatus]);
 
   const handleSync = async () => {
     if (!window.electron?.playwright) {
@@ -117,8 +147,16 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
     setCurlCommands({});
 
     try {
-      let result;
-      
+      let result: {
+        success: boolean;
+        message?: string;
+        data?: {
+          orderCount?: number;
+          uploadedCount?: number;
+          failedCount?: number;
+        };
+      };
+
       if (dateMode === 'single') {
         if (!selectedDate) {
           message.warning('请选择日期');
@@ -126,7 +164,7 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
           setSyncStatus('idle');
           return;
         }
-        
+
         result = await window.electron.playwright.syncOrders({
           platform,
           date: selectedDate.format('YYYY-MM-DD'),
@@ -138,7 +176,7 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
           setSyncStatus('idle');
           return;
         }
-        
+
         result = await window.electron.playwright.syncDateRange({
           platform,
           date: dateRange[0].format('YYYY-MM-DD'),
@@ -155,11 +193,15 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
         setSyncStatus('error');
         message.error(result.message || '同步失败');
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error('同步错误:', error);
       setSyncStatus('error');
-      setSyncProgress(`同步错误: ${error.message}`);
-      message.error(`同步错误: ${error.message}`);
+      setSyncProgress(
+        `同步错误: ${error instanceof Error ? error.message : '未知错误'}`
+      );
+      message.error(
+        `同步错误: ${error instanceof Error ? error.message : '未知错误'}`
+      );
     } finally {
       setSyncing(false);
     }
@@ -175,7 +217,13 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
     >
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
         {/* 标题和状态 */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
           <Space>
             <Title level={5} style={{ margin: 0 }}>
               {platformName} 订单同步
@@ -193,29 +241,38 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
             )}
           </Space>
           <Space>
-            {platform === 'jd' && isLoggedIn && window.electron?.playwright?.getJdOrderCurl && (
-              <Button
-                size="small"
-                icon={<CopyOutlined />}
-                onClick={async () => {
-                  try {
-                    const res = await window.electron!.playwright!.getJdOrderCurl!({
-                      date: selectedDate?.format('YYYY-MM-DD') || dayjs().format('YYYY-MM-DD'),
-                    });
-                    if (res.success && res.curl) {
-                      await navigator.clipboard.writeText(res.curl);
-                      message.success(`已复制 curl 到剪贴板（${res.cookieCount} 个 Cookie），可粘贴到 Postman 的 Import → Raw text 中测试`);
-                    } else {
-                      message.error(res.error || '获取失败');
+            {platform === 'jd' &&
+              isLoggedIn &&
+              window.electron?.playwright?.getJdOrderCurl && (
+                <Button
+                  size="small"
+                  icon={<CopyOutlined />}
+                  onClick={async () => {
+                    try {
+                      const res = await window.electron!.playwright!
+                        .getJdOrderCurl!({
+                        date:
+                          selectedDate?.format('YYYY-MM-DD') ||
+                          dayjs().format('YYYY-MM-DD'),
+                      });
+                      if (res.success && res.curl) {
+                        await navigator.clipboard.writeText(res.curl);
+                        message.success(
+                          `已复制 curl 到剪贴板（${res.cookieCount} 个 Cookie），可粘贴到 Postman 的 Import → Raw text 中测试`
+                        );
+                      } else {
+                        message.error(res.error || '获取失败');
+                      }
+                    } catch (e) {
+                      message.error(
+                        e instanceof Error ? e.message : '复制失败'
+                      );
                     }
-                  } catch (e: any) {
-                    message.error(e?.message || '复制失败');
-                  }
-                }}
-              >
-                复制 curl
-              </Button>
-            )}
+                  }}
+                >
+                  复制 curl
+                </Button>
+              )}
             <Button
               size="small"
               icon={<ReloadOutlined />}
@@ -240,17 +297,22 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
         {/* 京东：门店 ID 配置（启用直接 API 同步，无需打开浏览器） */}
         {platform === 'jd' && (
           <div>
-            <Text type="secondary" style={{ fontSize: 12, display: 'block', marginBottom: 4 }}>
+            <Text
+              type="secondary"
+              style={{ fontSize: 12, display: 'block', marginBottom: 4 }}
+            >
               门店 ID（配置后可直接调用接口同步，无需打开浏览器）
             </Text>
             <Space.Compact style={{ width: '100%' }}>
               <Input
                 placeholder="如 15863649"
                 value={jdStationNoInput}
-                onChange={(e) => setJdStationNoInput(e.target.value)}
+                onChange={e => setJdStationNoInput(e.target.value)}
                 onPressEnter={async () => {
                   if (window.electron?.playwright?.setJdStationNo) {
-                    await window.electron.playwright.setJdStationNo(jdStationNoInput);
+                    await window.electron.playwright.setJdStationNo(
+                      jdStationNoInput
+                    );
                     setJdStationNoState(jdStationNoInput);
                     message.success('门店 ID 已保存');
                   }
@@ -260,7 +322,9 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
                 type="primary"
                 onClick={async () => {
                   if (window.electron?.playwright?.setJdStationNo) {
-                    await window.electron.playwright.setJdStationNo(jdStationNoInput);
+                    await window.electron.playwright.setJdStationNo(
+                      jdStationNoInput
+                    );
                     setJdStationNoState(jdStationNoInput);
                     message.success('门店 ID 已保存');
                   }
@@ -270,7 +334,10 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
               </Button>
             </Space.Compact>
             {jdStationNo && (
-              <Text type="secondary" style={{ fontSize: 12, marginTop: 4, display: 'block' }}>
+              <Text
+                type="secondary"
+                style={{ fontSize: 12, marginTop: 4, display: 'block' }}
+              >
                 已配置：{jdStationNo}，同步时将优先使用直接接口
               </Text>
             )}
@@ -300,19 +367,21 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
             {dateMode === 'single' ? (
               <DatePicker
                 value={selectedDate}
-                onChange={(date) => setSelectedDate(date)}
+                onChange={date => setSelectedDate(date)}
                 format="YYYY-MM-DD"
                 style={{ width: '100%' }}
-                disabledDate={(current) => current && current > dayjs().endOf('day')}
+                disabledDate={current =>
+                  current && current > dayjs().endOf('day')
+                }
               />
             ) : (
               <RangePicker
                 value={dateRange as [Dayjs, Dayjs]}
-                onChange={(dates) => {
+                onChange={dates => {
                   if (dates) {
                     const start = dates[0];
                     const end = dates[1];
-                    
+
                     // 根据平台设置最大天数限制
                     let maxDays = 30; // 饿了么默认30天
                     if (platform === 'meituan') {
@@ -320,10 +389,12 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
                     } else if (platform === 'jd') {
                       maxDays = 10;
                     }
-                    
+
                     const diffDays = end.diff(start, 'day');
                     if (diffDays > maxDays) {
-                      message.warning(`${platformName} 最多只能选择 ${maxDays} 天`);
+                      message.warning(
+                        `${platformName} 最多只能选择 ${maxDays} 天`
+                      );
                       // 自动调整为最大天数
                       const adjustedEnd = start.add(maxDays, 'day');
                       setDateRange([start, adjustedEnd]);
@@ -336,12 +407,12 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
                 }}
                 format="YYYY-MM-DD"
                 style={{ width: '100%' }}
-                disabledDate={(current, type) => {
+                disabledDate={current => {
                   // 不能选择未来日期
                   if (current && current > dayjs().endOf('day')) {
                     return true;
                   }
-                  
+
                   // 根据平台设置日期范围限制
                   let maxDays = 30; // 饿了么默认30天
                   if (platform === 'meituan') {
@@ -349,13 +420,15 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
                   } else if (platform === 'jd') {
                     maxDays = 10;
                   }
-                  
+
                   // 计算最早可选日期
-                  const earliestDate = dayjs().subtract(maxDays - 1, 'day').startOf('day');
+                  const earliestDate = dayjs()
+                    .subtract(maxDays - 1, 'day')
+                    .startOf('day');
                   if (current && current < earliestDate) {
                     return true;
                   }
-                  
+
                   return false;
                 }}
               />
@@ -383,8 +456,11 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
         {syncResult && syncStatus === 'success' && (
           <div>
             <Text type="success">
-              ✅ 同步成功：共 {syncResult.orderCount} 条订单，上传 {syncResult.uploadedCount} 条
-              {syncResult.failedCount ? `，失败 ${syncResult.failedCount} 条` : ''}
+              ✅ 同步成功：共 {syncResult.orderCount} 条订单，上传{' '}
+              {syncResult.uploadedCount} 条
+              {syncResult.failedCount
+                ? `，失败 ${syncResult.failedCount} 条`
+                : ''}
             </Text>
           </div>
         )}
@@ -392,8 +468,10 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
         {/* CURL 命令显示 */}
         {(curlCommands.count || curlCommands.list) && (
           <div style={{ marginTop: 16 }}>
-            <Text strong style={{ display: 'block', marginBottom: 8 }}>CURL 命令（可复制到 Postman 测试）</Text>
-            
+            <Text strong style={{ display: 'block', marginBottom: 8 }}>
+              CURL 命令（可复制到 Postman 测试）
+            </Text>
+
             {curlCommands.count && (
               <Card
                 size="small"
@@ -404,7 +482,9 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
                 }}
               >
                 <div style={{ marginBottom: 8 }}>
-                  <Text type="secondary" style={{ fontSize: 12 }}>订单计数接口</Text>
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    订单计数接口
+                  </Text>
                 </div>
                 <div
                   style={{
@@ -436,7 +516,7 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
                 </Button>
               </Card>
             )}
-            
+
             {curlCommands.list && (
               <Card
                 size="small"
@@ -447,7 +527,9 @@ export const PlatformSyncCard: React.FC<PlatformSyncCardProps> = ({
                 }}
               >
                 <div style={{ marginBottom: 8 }}>
-                  <Text type="secondary" style={{ fontSize: 12 }}>订单列表接口</Text>
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    订单列表接口
+                  </Text>
                 </div>
                 <div
                   style={{

@@ -24,7 +24,9 @@ export default {
 
     // 适配返回格式
     const mapItem = (item: any) => ({
-      id: String(item.id || item.conversation_id || item.session_id || item._id || ''),
+      id: String(
+        item.id || item.conversation_id || item.session_id || item._id || ''
+      ),
       title: item.title || '未命名对话',
       messages: item.messages || [],
       createdAt: item.created_at || item.createdAt || new Date().toISOString(),
@@ -47,18 +49,26 @@ export default {
    * 获取会话详情
    * 接口：GET /api/v1/conversations/{conversationId}
    */
-  getChatSessionDetail: async (conversationId: string): Promise<ChatSession> => {
+  getChatSessionDetail: async (
+    conversationId: string
+  ): Promise<ChatSession> => {
     const data = await http.get<any>(`/api/v1/conversations/${conversationId}`);
 
     // 适配返回格式到 ChatSession
     return {
-      id: String(data.id || data.conversation_id || data.session_id || data._id || ''),
+      id: String(
+        data.id || data.conversation_id || data.session_id || data._id || ''
+      ),
       title: data.title || '未命名对话',
       messages: (data.messages || []).map((msg: any) => ({
         id: String(msg.id || msg.message_id || Date.now().toString()),
         role: msg.role || (msg.sender === 'user' ? 'user' : 'assistant'),
         content: msg.content || msg.message || msg.text || '',
-        timestamp: msg.timestamp || msg.created_at || msg.createdAt || new Date().toISOString(),
+        timestamp:
+          msg.timestamp ||
+          msg.created_at ||
+          msg.createdAt ||
+          new Date().toISOString(),
       })),
       createdAt: data.created_at || data.createdAt || new Date().toISOString(),
       updatedAt: data.updated_at || data.updatedAt || new Date().toISOString(),
@@ -70,14 +80,18 @@ export default {
    * 接口：POST /api/v1/conversations
    * 参数：{ title: string, store_id: string }
    */
-  createChatSession: async (title?: string, storeId?: string): Promise<ChatSession> => {
+  createChatSession: async (
+    title?: string,
+    storeId?: string
+  ): Promise<ChatSession> => {
     const data = await http.post<any>('/api/v1/conversations', {
       title: title || '新对话',
       ...(storeId && { store_id: storeId }),
     });
 
     // 适配返回格式到 ChatSession
-    const conversationId = data.id || data.conversation_id || data.session_id || data._id;
+    const conversationId =
+      data.id || data.conversation_id || data.session_id || data._id;
     return {
       id: conversationId ? String(conversationId) : '',
       title: data.title || '新对话',
@@ -91,7 +105,9 @@ export default {
    * 删除会话
    * 接口：DELETE /api/v1/conversations/{conversationId}
    */
-  deleteChatSession: async (sessionId: string): Promise<{ success: boolean }> => {
+  deleteChatSession: async (
+    sessionId: string
+  ): Promise<{ success: boolean }> => {
     const data = await http.delete<any>(`/api/v1/conversations/${sessionId}`);
     return { success: true, ...data };
   },
@@ -100,18 +116,18 @@ export default {
    * 发送消息（SSE 流式接口）
    * 接口：POST /api/v1/chat/query/stream
    * 参数：{ query: string, store_id: string, days?: number, conversation_id?: string }
-   * 
+   *
    * SSE 响应格式：
    * event: start
    * data: {"type":"start","message":"开始生成回答..."}
-   * 
+   *
    * event: message
    * data: {"type":"chunk","content":"根据"}
-   * 
+   *
    * event: done
    * data: {"type":"done","full_answer":"...","conversation_id":1}
    */
-      sendMessageStream: async (
+  sendMessageStream: async (
     request: ChatRequest,
     onChunk: (chunk: string) => void,
     onComplete: (fullAnswer: string) => void,
@@ -120,7 +136,7 @@ export default {
     // 从 context 中获取 store_id 和 days
     const storeId = request.context?.storeId || request.context?.store_id;
     const days = request.context?.days;
-    
+
     // conversation_id 保持为字符串类型
     const conversationId = request.sessionId;
 
@@ -141,7 +157,8 @@ export default {
 
     // days 参数（可选）
     if (days !== undefined && days !== null) {
-      const daysNum = typeof days === 'number' ? days : parseInt(String(days), 10);
+      const daysNum =
+        typeof days === 'number' ? days : parseInt(String(days), 10);
       if (!isNaN(daysNum)) {
         body.days = daysNum;
       }
@@ -158,17 +175,17 @@ export default {
     try {
       // 从 localStorage 获取 token
       const token = localStorage.getItem('token');
-      
+
       // 构建请求头
       const headers: HeadersInit = {
         'Content-Type': 'application/json',
       };
-      
+
       // 如果有 token，添加到 Authorization 头
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
       }
-      
+
       // 使用 fetch 发送 SSE 请求
       const response = await fetch('/api/v1/chat/query/stream', {
         method: 'POST',
@@ -197,14 +214,14 @@ export default {
 
       while (true) {
         const { done, value } = await reader.read();
-        
+
         if (done) {
           break;
         }
 
         // 解码数据块
         buffer += decoder.decode(value, { stream: true });
-        
+
         // 处理完整的 SSE 消息
         const lines = buffer.split('\n');
         buffer = lines.pop() || ''; // 保留最后一个不完整的行
@@ -213,7 +230,7 @@ export default {
           if (line.startsWith('data: ')) {
             try {
               const data = JSON.parse(line.slice(6)); // 移除 'data: ' 前缀
-              
+
               if (data.type === 'chunk') {
                 // 流式内容块
                 onChunk(data.content || '');

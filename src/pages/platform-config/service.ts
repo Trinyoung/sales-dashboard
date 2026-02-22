@@ -54,29 +54,43 @@ export default {
   sendVerificationCode: (data: SendCodeParams) => {
     // 使用 /api 前缀，通过 Vite 代理到 http://localhost:3000
     // vite.config.ts 中配置了 /api 代理，会自动移除 /api 前缀
-    return post<SendCodeResponse, SendCodeParams>('/playwright/send-code', data);
+    return post<SendCodeResponse, SendCodeParams>(
+      '/playwright/send-code',
+      data
+    );
   },
 
   // 平台登录
   platformLogin: (data: PlatformLoginParams) => {
     // 使用 /api 前缀，通过 Vite 代理到 http://localhost:3000
     // vite.config.ts 中配置了 /api 代理，会自动移除 /api 前缀
-    return post<PlatformLoginResponse, PlatformLoginParams>('/playwright/login', data);
+    return post<PlatformLoginResponse, PlatformLoginParams>(
+      '/playwright/login',
+      data
+    );
   },
 
   // 配置美团平台
   configMeituan: (data: PlatformConfig) => {
-    return post<PlatformConfigResponse, PlatformConfig>('/meituan-sync/config', data);
+    return post<PlatformConfigResponse, PlatformConfig>(
+      '/meituan-sync/config',
+      data
+    );
   },
 
   // 配置饿了么平台
   configEleme: (data: PlatformConfig) => {
-    return post<PlatformConfigResponse, PlatformConfig>('/eleme-sync/config', data);
+    return post<PlatformConfigResponse, PlatformConfig>(
+      '/eleme-sync/config',
+      data
+    );
   },
 
   // 配置京东平台
   configJD: (data: PlatformConfig) => {
-    return post<PlatformConfigResponse, PlatformConfig>('/jd-sync/config', data);
+    return post<PlatformConfigResponse, PlatformConfig>(
+      '/jd-sync/config',
+      data
+    );
   },
 };
-

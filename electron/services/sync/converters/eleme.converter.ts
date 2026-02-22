@@ -1,6 +1,12 @@
 import type { PartialUnifiedOrder, OrderItem } from './unified-order.types.js';
+import type { ElemeOrder, ElemeOrderData } from './eleme.types.js';
 
-function slimOrderData(platform: string, orderId: string, storeId: string, orderTime: Date) {
+function slimOrderData(
+  platform: string,
+  orderId: string,
+  storeId: string,
+  orderTime: Date
+) {
   return { orderId, storeId, orderTime: orderTime.toISOString(), platform };
 }
 
@@ -18,7 +24,10 @@ export class ElemeOrderConverter {
     return match ? match[1].trim() : desc;
   }
 
-  private static parseDeliveryTime(timeStr: string | undefined, orderTime: Date): Date | undefined {
+  private static parseDeliveryTime(
+    timeStr: string | undefined,
+    orderTime: Date
+  ): Date | undefined {
     if (!timeStr) return undefined;
     try {
       const match = timeStr.match(/(\d{2}):(\d{2})/);
@@ -32,32 +41,49 @@ export class ElemeOrderConverter {
     }
   }
 
-  private static extractItems(order: any): OrderItem[] {
+  private static extractItems(order: ElemeOrderData): OrderItem[] {
     const items: OrderItem[] = [];
     const groups = order.foodInfo?.groups || [];
     for (const group of groups) {
       if (group.type === 'EXTRA') continue;
       for (const item of group.items || []) {
         if (item.name && item.quantity != null && item.price != null) {
-          items.push({ name: item.name, quantity: item.quantity, price: item.price });
+          items.push({
+            name: item.name,
+            quantity: item.quantity,
+            price: item.price,
+          });
         }
       }
     }
     return items;
   }
 
-  static convert(order: any, syncConfigId?: string): PartialUnifiedOrder {
+  static convert(
+    order: ElemeOrder,
+    syncConfigId?: string
+  ): PartialUnifiedOrder {
     const orderData = order.orderData || order;
 
-    const orderId = String(orderData.id || order.orderId || orderData.orderId || '').trim();
-    const storeId = String(orderData.shopId || order.shopId || order.storeId || orderData.storeId || '').trim();
+    const orderId = String(
+      orderData.id || order.orderId || orderData.orderId || ''
+    ).trim();
+    const storeId = String(
+      orderData.shopId ||
+        order.shopId ||
+        order.storeId ||
+        orderData.storeId ||
+        ''
+    ).trim();
     if (!orderId) throw new Error('饿了么订单缺少 orderId');
     if (!storeId) throw new Error('饿了么订单缺少 storeId');
 
     const storeName = orderData.header?.shopName || order.storeName;
     const orderAmount = orderData.settlementInfo?.orderTotalPrice
       ? parseFloat(String(orderData.settlementInfo.orderTotalPrice))
-      : order.amount ? parseFloat(String(order.amount)) : undefined;
+      : order.amount
+        ? parseFloat(String(order.amount))
+        : undefined;
 
     let orderTime: Date;
     if (orderData.activeTime) orderTime = new Date(orderData.activeTime);
@@ -69,29 +95,41 @@ export class ElemeOrderConverter {
     else if (orderData.deliveryInfo?.distTraceView?.traceView?.time) {
       deliveryTime = this.parseDeliveryTime(
         orderData.deliveryInfo.distTraceView.traceView.time,
-        orderTime,
+        orderTime
       );
     }
 
-    const phoneTail = this.parsePhoneTail(
-      orderData.userInfo?.consigneeSecretPhones?.[0] || orderData.userInfo?.ticketCustomerPhones?.[0],
-    ) || undefined;
+    const phoneTail =
+      this.parsePhoneTail(
+        orderData.userInfo?.consigneeSecretPhones?.[0] ||
+          orderData.userInfo?.ticketCustomerPhones?.[0]
+      ) || undefined;
     const customerPaid = orderData.settlementInfo?.customerPaidInfo?.total
       ? parseFloat(String(orderData.settlementInfo.customerPaidInfo.total))
-      : order.actualAmount ? parseFloat(String(order.actualAmount)) : 0;
+      : order.actualAmount
+        ? parseFloat(String(order.actualAmount))
+        : 0;
     const expectedIncome = orderData.settlementInfo?.expectedIncomeInfo?.total
       ? parseFloat(String(orderData.settlementInfo.expectedIncomeInfo.total))
-      : order.expectedIncome ? parseFloat(String(order.expectedIncome)) : 0;
+      : order.expectedIncome
+        ? parseFloat(String(order.expectedIncome))
+        : 0;
 
     let discountAmount: number | undefined;
     if (orderData.settlementInfo?.merchantActivityInfo?.total) {
-      const total = parseFloat(String(orderData.settlementInfo.merchantActivityInfo.total));
-      discountAmount = orderData.settlementInfo.merchantActivityInfo.totalSign === 'NEGATIVE' ? -Math.abs(total) : total;
+      const total = parseFloat(
+        String(orderData.settlementInfo.merchantActivityInfo.total)
+      );
+      discountAmount =
+        orderData.settlementInfo.merchantActivityInfo.totalSign === 'NEGATIVE'
+          ? -Math.abs(total)
+          : total;
     }
 
-    const status = orderData.header?.orderLatestStatus || orderData.status || order.status;
+    const status =
+      orderData.header?.orderLatestStatus || orderData.status || order.status;
     const deliveryPersonName = this.parseDeliveryPersonName(
-      orderData.deliveryInfo?.distTraceView?.traceView?.traceDesc,
+      orderData.deliveryInfo?.distTraceView?.traceView?.traceDesc
     );
     const items = this.extractItems(orderData);
     const distance = orderData.userInfo?.distance;
@@ -121,7 +159,10 @@ export class ElemeOrderConverter {
     };
   }
 
-  static convertBatch(orders: any[], syncConfigId?: string): PartialUnifiedOrder[] {
-    return orders.map((o) => this.convert(o, syncConfigId));
+  static convertBatch(
+    orders: ElemeOrder[],
+    syncConfigId?: string
+  ): PartialUnifiedOrder[] {
+    return orders.map(o => this.convert(o, syncConfigId));
   }
 }

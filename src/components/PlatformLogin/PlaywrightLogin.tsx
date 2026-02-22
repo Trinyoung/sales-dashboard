@@ -1,6 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { Button, Card, message, Space, Typography, Tag, Spin, Form, Input, Select, Divider } from 'antd';
-import { UserOutlined, MobileOutlined, CheckCircleOutlined, CloseCircleOutlined, ReloadOutlined, LockOutlined, LogoutOutlined } from '@ant-design/icons';
+import {
+  Button,
+  Card,
+  message,
+  Space,
+  Typography,
+  Tag,
+  Spin,
+  Form,
+  Input,
+  Select,
+  Divider,
+} from 'antd';
+import {
+  UserOutlined,
+  MobileOutlined,
+  CheckCircleOutlined,
+  CloseCircleOutlined,
+  ReloadOutlined,
+  LockOutlined,
+  LogoutOutlined,
+} from '@ant-design/icons';
 import { useTheme } from '../../contexts/ThemeContext';
 
 const { Title, Text } = Typography;
@@ -77,7 +97,10 @@ export const PlaywrightLogin: React.FC<PlaywrightLoginProps> = ({
 
     setCheckingStatus(true);
     try {
-      const result = await window.electron.playwright.checkLogin(platform, shopId);
+      const result = await window.electron.playwright.checkLogin(
+        platform,
+        shopId
+      );
       setIsLoggedIn(result.isLoggedIn);
       if (result.isLoggedIn) {
         setStatus('已登录');
@@ -122,7 +145,10 @@ export const PlaywrightLogin: React.FC<PlaywrightLoginProps> = ({
       }
 
       // 发送验证码
-      const result = await window.electron.playwright.sendCode(platform, mobile);
+      const result = await window.electron.playwright.sendCode(
+        platform,
+        mobile
+      );
 
       if (result.success) {
         setStatus('验证码发送成功，请查收短信');
@@ -225,7 +251,13 @@ export const PlaywrightLogin: React.FC<PlaywrightLoginProps> = ({
       }}
     >
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
           <Space>
             <Title level={5} style={{ margin: 0 }}>
               {platformName} 登录（客户端）
@@ -286,110 +318,110 @@ export const PlaywrightLogin: React.FC<PlaywrightLoginProps> = ({
           onFinish={handleLogin}
           autoComplete="off"
         >
-            <Form.Item
-              name="loginType"
-              initialValue="password"
-              style={{ marginBottom: 16 }}
-            >
-              <Select
-                size="large"
-                onChange={(value) => {
-                  setLoginType(value);
-                  form.resetFields(['username', 'password', 'mobile', 'code']);
-                }}
-              >
-                <Option value="password">
-                  <Space>
-                    <UserOutlined />
-                    <span>账号密码登录</span>
-                  </Space>
-                </Option>
-                <Option value="sms">
-                  <Space>
-                    <MobileOutlined />
-                    <span>短信验证码登录</span>
-                  </Space>
-                </Option>
-              </Select>
-            </Form.Item>
-
-            {loginType === 'password' ? (
-              <>
-                <Form.Item
-                  name="username"
-                  rules={[{ required: true, message: '请输入账号' }]}
-                >
-                  <Input
-                    prefix={<UserOutlined />}
-                    placeholder="请输入账号"
-                    size="large"
-                  />
-                </Form.Item>
-                <Form.Item
-                  name="password"
-                  rules={[{ required: true, message: '请输入密码' }]}
-                >
-                  <Input.Password
-                    prefix={<LockOutlined />}
-                    placeholder="请输入密码"
-                    size="large"
-                  />
-                </Form.Item>
-              </>
-            ) : (
-              <>
-                <Form.Item
-                  name="mobile"
-                  rules={[
-                    { required: true, message: '请输入手机号' },
-                    { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号' },
-                  ]}
-                >
-                  <Input
-                    prefix={<MobileOutlined />}
-                    placeholder="请输入手机号"
-                    size="large"
-                  />
-                </Form.Item>
-                <Form.Item
-                  name="code"
-                  rules={[{ required: true, message: '请输入验证码' }]}
-                >
-                  <Space.Compact style={{ width: '100%' }}>
-                    <Input
-                      placeholder="请输入验证码"
-                      size="large"
-                      style={{ flex: 1 }}
-                    />
-                    <Button
-                      size="large"
-                      onClick={handleSendCode}
-                      loading={sendingCode}
-                      disabled={sendingCode}
-                    >
-                      获取验证码
-                    </Button>
-                  </Space.Compact>
-                </Form.Item>
-              </>
-            )}
-
-            <Form.Item style={{ marginBottom: 0 }}>
-          <Button
-            type="primary"
-                htmlType="submit"
-            loading={isLoggingIn}
-            block
-                size="large"
-            style={{
-              background: platformColor,
-              borderColor: platformColor,
-            }}
+          <Form.Item
+            name="loginType"
+            initialValue="password"
+            style={{ marginBottom: 16 }}
           >
-                {isLoggingIn ? '登录中...' : `登录 ${platformName}`}
-          </Button>
-            </Form.Item>
-          </Form>
+            <Select
+              size="large"
+              onChange={value => {
+                setLoginType(value);
+                form.resetFields(['username', 'password', 'mobile', 'code']);
+              }}
+            >
+              <Option value="password">
+                <Space>
+                  <UserOutlined />
+                  <span>账号密码登录</span>
+                </Space>
+              </Option>
+              <Option value="sms">
+                <Space>
+                  <MobileOutlined />
+                  <span>短信验证码登录</span>
+                </Space>
+              </Option>
+            </Select>
+          </Form.Item>
+
+          {loginType === 'password' ? (
+            <>
+              <Form.Item
+                name="username"
+                rules={[{ required: true, message: '请输入账号' }]}
+              >
+                <Input
+                  prefix={<UserOutlined />}
+                  placeholder="请输入账号"
+                  size="large"
+                />
+              </Form.Item>
+              <Form.Item
+                name="password"
+                rules={[{ required: true, message: '请输入密码' }]}
+              >
+                <Input.Password
+                  prefix={<LockOutlined />}
+                  placeholder="请输入密码"
+                  size="large"
+                />
+              </Form.Item>
+            </>
+          ) : (
+            <>
+              <Form.Item
+                name="mobile"
+                rules={[
+                  { required: true, message: '请输入手机号' },
+                  { pattern: /^1[3-9]\d{9}$/, message: '请输入正确的手机号' },
+                ]}
+              >
+                <Input
+                  prefix={<MobileOutlined />}
+                  placeholder="请输入手机号"
+                  size="large"
+                />
+              </Form.Item>
+              <Form.Item
+                name="code"
+                rules={[{ required: true, message: '请输入验证码' }]}
+              >
+                <Space.Compact style={{ width: '100%' }}>
+                  <Input
+                    placeholder="请输入验证码"
+                    size="large"
+                    style={{ flex: 1 }}
+                  />
+                  <Button
+                    size="large"
+                    onClick={handleSendCode}
+                    loading={sendingCode}
+                    disabled={sendingCode}
+                  >
+                    获取验证码
+                  </Button>
+                </Space.Compact>
+              </Form.Item>
+            </>
+          )}
+
+          <Form.Item style={{ marginBottom: 0 }}>
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={isLoggingIn}
+              block
+              size="large"
+              style={{
+                background: platformColor,
+                borderColor: platformColor,
+              }}
+            >
+              {isLoggingIn ? '登录中...' : `登录 ${platformName}`}
+            </Button>
+          </Form.Item>
+        </Form>
       </Space>
     </Card>
   );

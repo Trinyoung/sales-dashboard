@@ -1,29 +1,33 @@
 // 商品分析页面
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import { 
-  Card, 
-  Table, 
-  Row, 
-  Col, 
-  Select, 
-  DatePicker, 
-  Input, 
-  Button, 
+import {
+  Card,
+  Table,
+  Row,
+  Col,
+  Select,
+  DatePicker,
+  Input,
+  Button,
   message,
   Space,
   Tag,
-  Statistic
+  Statistic,
 } from 'antd';
-import { 
-  ReloadOutlined, 
+import {
+  ReloadOutlined,
   ShoppingCartOutlined,
-  SearchOutlined
+  SearchOutlined,
 } from '@ant-design/icons';
 import dayjs, { Dayjs } from 'dayjs';
 import type { ColumnsType } from 'antd/es/table';
 import productAnalysisService from './service';
-import { ProductStatistics, ProductStatisticsSummary, ProductAnalysisQuery } from './models';
+import {
+  ProductStatistics,
+  ProductStatisticsSummary,
+  ProductAnalysisQuery,
+} from './models';
 import storeService from '../../store/service';
 import { Store } from '../../store/models';
 import channelService from '../../settings/service';
@@ -42,7 +46,7 @@ const ProductAnalysisPage: React.FC = () => {
   const [selectedStoreId, setSelectedStoreId] = useState<string>('');
   const [dateRange, setDateRange] = useState<[Dayjs | null, Dayjs | null]>([
     dayjs().subtract(30, 'day'),
-    dayjs()
+    dayjs(),
   ]);
   const [searchKeyword, setSearchKeyword] = useState<string>('');
   const [selectedChannelId, setSelectedChannelId] = useState<string>('');
@@ -72,7 +76,9 @@ const ProductAnalysisPage: React.FC = () => {
   useEffect(() => {
     const fetchChannels = async () => {
       try {
-        const channelData = await channelService.getChannels({ type: ChannelType.Import });
+        const channelData = await channelService.getChannels({
+          type: ChannelType.Import,
+        });
         setChannels(channelData);
       } catch (error) {
         console.error('获取进货渠道列表失败:', error);
@@ -91,10 +97,10 @@ const ProductAnalysisPage: React.FC = () => {
 
     try {
       setLoading(true);
-      
+
       const startDate = dateRange[0]?.format('YYYY-MM-DD');
       const endDate = dateRange[1]?.format('YYYY-MM-DD');
-      
+
       if (!startDate || !endDate) {
         message.warning('请选择日期范围');
         return;
@@ -113,9 +119,10 @@ const ProductAnalysisPage: React.FC = () => {
       let filteredData = response.data || [];
       if (searchKeyword && searchKeyword.trim()) {
         const keyword = searchKeyword.toLowerCase();
-        filteredData = filteredData.filter(item => 
-          item.productName.toLowerCase().includes(keyword) ||
-          item.productCode.toLowerCase().includes(keyword)
+        filteredData = filteredData.filter(
+          item =>
+            item.productName.toLowerCase().includes(keyword) ||
+            item.productCode.toLowerCase().includes(keyword)
         );
       }
 
@@ -154,9 +161,18 @@ const ProductAnalysisPage: React.FC = () => {
     return {
       totalProducts: data.length,
       totalQuantity: data.reduce((sum, item) => sum + item.totalQuantity, 0),
-      totalAmount: data.reduce((sum, item) => sum + item.totalWholesaleAmount, 0),
-      totalFreightAmount: data.reduce((sum, item) => sum + item.totalFreightAmount, 0),
-      totalStoreAmount: data.reduce((sum, item) => sum + item.totalStoreAmount, 0),
+      totalAmount: data.reduce(
+        (sum, item) => sum + item.totalWholesaleAmount,
+        0
+      ),
+      totalFreightAmount: data.reduce(
+        (sum, item) => sum + item.totalFreightAmount,
+        0
+      ),
+      totalStoreAmount: data.reduce(
+        (sum, item) => sum + item.totalStoreAmount,
+        0
+      ),
       overallAvgPrice: 0,
     };
   }, [summary, data]);
@@ -217,7 +233,8 @@ const ProductAnalysisPage: React.FC = () => {
       key: 'totalWholesaleAmount',
       width: 130,
       align: 'right',
-      render: (value: number) => `¥${value?.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      render: (value: number) =>
+        `¥${value?.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       sorter: (a, b) => a.totalWholesaleAmount - b.totalWholesaleAmount,
     },
     {
@@ -226,7 +243,10 @@ const ProductAnalysisPage: React.FC = () => {
       key: 'totalStoreAmount',
       width: 130,
       align: 'right',
-      render: (value: number) => value > 0 ? `¥${value?.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '-',
+      render: (value: number) =>
+        value > 0
+          ? `¥${value?.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+          : '-',
       sorter: (a, b) => a.totalStoreAmount - b.totalStoreAmount,
     },
     {
@@ -235,7 +255,10 @@ const ProductAnalysisPage: React.FC = () => {
       key: 'totalFreightAmount',
       width: 110,
       align: 'right',
-      render: (value: number) => value > 0 ? `¥${value?.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '-',
+      render: (value: number) =>
+        value > 0
+          ? `¥${value?.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+          : '-',
       sorter: (a, b) => a.totalFreightAmount - b.totalFreightAmount,
     },
     {
@@ -244,7 +267,8 @@ const ProductAnalysisPage: React.FC = () => {
       key: 'avgWholesalePrice',
       width: 120,
       align: 'right',
-      render: (value: number) => `¥${value?.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      render: (value: number) =>
+        `¥${value?.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       sorter: (a, b) => a.avgWholesalePrice - b.avgWholesalePrice,
     },
     {
@@ -253,7 +277,8 @@ const ProductAnalysisPage: React.FC = () => {
       key: 'maxWholesalePrice',
       width: 120,
       align: 'right',
-      render: (value: number) => `¥${value?.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      render: (value: number) =>
+        `¥${value?.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       sorter: (a, b) => a.maxWholesalePrice - b.maxWholesalePrice,
     },
     {
@@ -262,7 +287,8 @@ const ProductAnalysisPage: React.FC = () => {
       key: 'minWholesalePrice',
       width: 120,
       align: 'right',
-      render: (value: number) => `¥${value?.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      render: (value: number) =>
+        `¥${value?.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       sorter: (a, b) => a.minWholesalePrice - b.minWholesalePrice,
     },
     {
@@ -271,7 +297,8 @@ const ProductAnalysisPage: React.FC = () => {
       key: 'avgPrice',
       width: 120,
       align: 'right',
-      render: (value: number) => `¥${value?.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      render: (value: number) =>
+        `¥${value?.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       sorter: (a, b) => a.avgPrice - b.avgPrice,
     },
     {
@@ -280,13 +307,14 @@ const ProductAnalysisPage: React.FC = () => {
       key: 'lastPurchaseDate',
       width: 120,
       render: (date: string) => dayjs(date).format('YYYY-MM-DD'),
-      sorter: (a, b) => dayjs(a.lastPurchaseDate).unix() - dayjs(b.lastPurchaseDate).unix(),
+      sorter: (a, b) =>
+        dayjs(a.lastPurchaseDate).unix() - dayjs(b.lastPurchaseDate).unix(),
     },
   ];
 
   return (
     <div style={{ padding: '24px', background: '#f0f2f5', minHeight: '100vh' }}>
-      <Card 
+      <Card
         title={
           <Space>
             <ShoppingCartOutlined />
@@ -294,8 +322,8 @@ const ProductAnalysisPage: React.FC = () => {
           </Space>
         }
         extra={
-          <Button 
-            icon={<ReloadOutlined />} 
+          <Button
+            icon={<ReloadOutlined />}
             onClick={fetchData}
             loading={loading}
           >
@@ -314,8 +342,8 @@ const ProductAnalysisPage: React.FC = () => {
               allowClear
             >
               {stores.map(store => (
-                <Option 
-                  key={store.storeCode || store._id} 
+                <Option
+                  key={store.storeCode || store._id}
                   value={store.storeCode || store._id}
                 >
                   {store.name}
@@ -326,7 +354,9 @@ const ProductAnalysisPage: React.FC = () => {
           <Col span={8}>
             <RangePicker
               value={dateRange}
-              onChange={(dates) => setDateRange(dates as [Dayjs | null, Dayjs | null])}
+              onChange={dates =>
+                setDateRange(dates as [Dayjs | null, Dayjs | null])
+              }
               style={{ width: '100%' }}
               format="YYYY-MM-DD"
             />
@@ -350,7 +380,7 @@ const ProductAnalysisPage: React.FC = () => {
             <Search
               placeholder="搜索商品名称"
               value={searchKeyword}
-              onChange={(e) => setSearchKeyword(e.target.value)}
+              onChange={e => setSearchKeyword(e.target.value)}
               onSearch={fetchData}
               enterButton={<SearchOutlined />}
               allowClear
@@ -423,12 +453,12 @@ const ProductAnalysisPage: React.FC = () => {
           columns={columns}
           dataSource={data}
           loading={loading}
-          rowKey={(record) => `${record.productCode}-${record.productName}`}
+          rowKey={record => `${record.productCode}-${record.productName}`}
           scroll={{ x: 1800 }}
           pagination={{
             pageSize: 20,
             showSizeChanger: true,
-            showTotal: (total) => `共 ${total} 条记录`,
+            showTotal: total => `共 ${total} 条记录`,
           }}
         />
       </Card>

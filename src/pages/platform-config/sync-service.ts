@@ -2,7 +2,11 @@
 
 import { post, get } from '../../utils/request';
 import { PlatformType } from './model';
-import { SyncOrderParams, SyncOrderResponse, GetPlatformConfigsResponse } from './sync-model';
+import {
+  SyncOrderParams,
+  SyncOrderResponse,
+  GetPlatformConfigsResponse,
+} from './sync-model';
 
 export default {
   /**
@@ -59,4 +63,3 @@ export default {
     }
   },
 };
-

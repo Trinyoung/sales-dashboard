@@ -7,12 +7,14 @@
 ## 🎯 核心功能
 
 ### 1. 订单数据获取
+
 - ✅ 拦截订单API响应（多个可能的API路径）
 - ✅ 智能日期选择（今日订单使用快捷页面，其他日期使用日期选择器）
 - ✅ 处理分页（最多20页）
 - ✅ 订单去重
 
 ### 2. 订单数据格式化
+
 - ✅ 解析订单ID（从 `basicVo` 中提取）
 - ✅ 解析时间（从 `overviewVo.orderDescList` 中解析，格式："01-15 19:41下单"）
 - ✅ 解析金额（去除¥符号，转换为数字）
@@ -20,6 +22,7 @@
 - ✅ 保留完整原始数据
 
 ### 3. 数据上传
+
 - ✅ 批量上传到后端（每批500条）
 - ✅ 自动重试机制（最多3次）
 - ✅ 进度事件通知
@@ -117,11 +120,11 @@ const apiClient = new ApiClientService({
 const jdSync = new JdSyncService(playwrightService, apiClient);
 
 // 监听事件
-jdSync.on('status', (data) => {
+jdSync.on('status', data => {
   console.log(`[${data.platform}] ${data.message}`);
 });
 
-jdSync.on('error', (data) => {
+jdSync.on('error', data => {
   console.error(`[${data.platform}] 错误: ${data.error}`);
 });
 
@@ -175,11 +178,13 @@ console.log(result2);
 ### 2. 日期选择策略
 
 **优先级顺序：**
+
 1. 快捷按钮（今日/昨日）- 最可靠
 2. 日期输入框 - 通用方式
 3. JavaScript直接设置 - 备用方式
 
 **日期输入框处理：**
+
 - 输入完成后按 `Enter` 关闭日历
 - 点击页面其他地方关闭日历
 - 按 `ESC` 确保日历关闭
@@ -187,6 +192,7 @@ console.log(result2);
 ### 3. 时间格式处理
 
 京东时间格式特殊：
+
 - 格式：`"01-15 19:41下单"`（从 `overviewVo.orderDescList` 中提取）
 - 处理：解析月-日 时:分，结合年份转换为UTC时间
 
@@ -201,6 +207,7 @@ return new Date(beijingTimestamp - 8 * 60 * 60 * 1000);
 ### 4. 金额格式处理
 
 京东金额格式：
+
 - 格式：`"¥14.78"`（带¥符号）
 - 处理：去除¥符号和逗号，转换为数字
 
@@ -284,7 +291,7 @@ const parseAmount = (amountStr: string | number | undefined): number => {
 监听 `status` 事件，可以看到拦截到的API URL：
 
 ```typescript
-jdSync.on('status', (data) => {
+jdSync.on('status', data => {
   if (data.message.includes('拦截到订单API')) {
     console.log('API URL:', data.message);
   }
@@ -296,7 +303,7 @@ jdSync.on('status', (data) => {
 如果第一次请求没有获取到订单，会输出响应结构：
 
 ```typescript
-jdSync.on('status', (data) => {
+jdSync.on('status', data => {
   if (data.message.includes('响应结构')) {
     console.log('响应结构:', data.message);
   }

@@ -12,11 +12,15 @@ export class ElemeLoginService extends BaseLoginService {
   // 保存发送验证码后的页面，key: platform-mobile
   private verificationCodePages: Map<string, Page> = new Map();
 
-
   /**
    * 处理账号密码登录
    */
-  async handlePasswordLogin(page: Page, platform: Platform, username: string, password: string): Promise<boolean> {
+  async handlePasswordLogin(
+    page: Page,
+    platform: Platform,
+    username: string,
+    password: string
+  ): Promise<boolean> {
     this.emit('status', {
       platform,
       message: '正在使用账号密码登录...',
@@ -58,7 +62,7 @@ export class ElemeLoginService extends BaseLoginService {
       if (!tabClicked) {
         const tabFound = await page.evaluate(() => {
           const accountTab = document.querySelector(
-            '#rc-tabs-0-tab-ACCOUNT_LOGIN, div[role="tab"][id="rc-tabs-0-tab-ACCOUNT_LOGIN"], div.cook-tabs-tab-btn:has-text("账号密码")',
+            '#rc-tabs-0-tab-ACCOUNT_LOGIN, div[role="tab"][id="rc-tabs-0-tab-ACCOUNT_LOGIN"], div.cook-tabs-tab-btn:has-text("账号密码")'
           );
           if (accountTab) {
             (accountTab as HTMLElement).click();
@@ -82,10 +86,10 @@ export class ElemeLoginService extends BaseLoginService {
         platform,
         message: `正在填写账号: ${username}...`,
       } as StatusEventData);
-      
+
       try {
         const accountInput = await page.$(
-          '#username_login_username, input#username_login_username, input.cook-input[id="username_login_username"]',
+          '#username_login_username, input#username_login_username, input.cook-input[id="username_login_username"]'
         );
         if (accountInput && (await accountInput.isVisible())) {
           await accountInput.fill('');
@@ -99,7 +103,7 @@ export class ElemeLoginService extends BaseLoginService {
           // 备用选择器
           await page.fill(
             'input[placeholder*="账号"], input[placeholder*="用户名"]',
-            username,
+            username
           );
           this.emit('status', {
             platform,
@@ -120,10 +124,10 @@ export class ElemeLoginService extends BaseLoginService {
         platform,
         message: '正在填写密码...',
       } as StatusEventData);
-      
+
       try {
         const passwordInput = await page.$(
-          '#username_login_password, input#username_login_password, input.cook-input[id="username_login_password"]',
+          '#username_login_password, input#username_login_password, input.cook-input[id="username_login_password"]'
         );
         if (passwordInput && (await passwordInput.isVisible())) {
           await passwordInput.fill('');
@@ -155,11 +159,11 @@ export class ElemeLoginService extends BaseLoginService {
         platform,
         message: '正在勾选协议复选框...',
       } as StatusEventData);
-      
+
       try {
         // 先按顺序尝试勾选"账号密码登录"的协议复选框（第一个）
         const allCheckboxes = await page.$$(
-          'input.cook-checkbox-input, input[type="checkbox"].cook-checkbox-input',
+          'input.cook-checkbox-input, input[type="checkbox"].cook-checkbox-input'
         );
         if (allCheckboxes.length >= 1) {
           const targetCheckbox = allCheckboxes[0]; // 第一个：账号密码登录
@@ -170,12 +174,12 @@ export class ElemeLoginService extends BaseLoginService {
             await page.waitForTimeout(200);
           }
         }
-        
+
         // 优先使用JavaScript精确查找带有data-spm-anchor-id的复选框
         const checkboxInfo = await page.evaluate(() => {
           // 优先查找带有data-spm-anchor-id属性的复选框（正确的协议复选框）
           const checkboxesWithAnchor = document.querySelectorAll(
-            'input.cook-checkbox-input[data-spm-anchor-id], input[type="checkbox"].cook-checkbox-input[data-spm-anchor-id]',
+            'input.cook-checkbox-input[data-spm-anchor-id], input[type="checkbox"].cook-checkbox-input[data-spm-anchor-id]'
           );
 
           if (checkboxesWithAnchor.length > 0) {
@@ -195,7 +199,7 @@ export class ElemeLoginService extends BaseLoginService {
 
           // 如果没有找到带data-spm-anchor-id的，查找所有cook-checkbox-input
           const allCookCheckboxes = document.querySelectorAll(
-            'input.cook-checkbox-input, input[type="checkbox"].cook-checkbox-input',
+            'input.cook-checkbox-input, input[type="checkbox"].cook-checkbox-input'
           );
 
           // 优先选择value为空字符串的（协议复选框的特征）
@@ -248,7 +252,11 @@ export class ElemeLoginService extends BaseLoginService {
       for (const selector of loginButtonSelectors) {
         try {
           const button = await page.$(selector);
-          if (button && (await button.isVisible()) && !(await button.isDisabled())) {
+          if (
+            button &&
+            (await button.isVisible()) &&
+            !(await button.isDisabled())
+          ) {
             await button.click();
             loginClicked = true;
             await page.waitForTimeout(2000);
@@ -288,7 +296,7 @@ export class ElemeLoginService extends BaseLoginService {
             url.includes('napos') ||
             !url.includes('/login');
 
-          const cookieCount = cookies.split(';').filter((c) => c.trim()).length;
+          const cookieCount = cookies.split(';').filter(c => c.trim()).length;
           const hasManyCookies = cookieCount >= 5;
 
           return hasLoginCookie || (notInLoginPage && hasManyCookies);
@@ -315,7 +323,12 @@ export class ElemeLoginService extends BaseLoginService {
   /**
    * 处理短信验证码登录
    */
-  async handleSmsLogin(page: Page, platform: Platform, mobile: string, code: string): Promise<boolean> {
+  async handleSmsLogin(
+    page: Page,
+    platform: Platform,
+    mobile: string,
+    code: string
+  ): Promise<boolean> {
     this.emit('status', {
       platform,
       message: '正在使用短信验证码登录...',
@@ -373,17 +386,17 @@ export class ElemeLoginService extends BaseLoginService {
       // 饿了么点击"获取验证码"后会出现6个独立的输入框，每个只能输入1位数字
       let codeFilled = false;
 
-          // 优先适配6个独立输入框的场景
-          try {
-            if (code && code.length > 0) {
-              // 尝试通过data-id和特征class查找所有验证码格子
-              const digitInputs =
-                (await targetPage.$$(
-                  'div[class*="sms__code"] input.code-input__item__10oBXdcig_YJy0cRmFBwrl',
-                )) ||
-                (await targetPage.$$(
-                  'div[class*="sms__code"] input[type="tel"][data-id]',
-                ));
+      // 优先适配6个独立输入框的场景
+      try {
+        if (code && code.length > 0) {
+          // 尝试通过data-id和特征class查找所有验证码格子
+          const digitInputs =
+            (await targetPage.$$(
+              'div[class*="sms__code"] input.code-input__item__10oBXdcig_YJy0cRmFBwrl'
+            )) ||
+            (await targetPage.$$(
+              'div[class*="sms__code"] input[type="tel"][data-id]'
+            ));
 
           if (digitInputs.length > 0) {
             const digits = code.trim().split('');
@@ -453,7 +466,7 @@ export class ElemeLoginService extends BaseLoginService {
       let agreementChecked = false;
       try {
         const allCheckboxes = await targetPage.$$(
-          'input.cook-checkbox-input, input[type="checkbox"].cook-checkbox-input',
+          'input.cook-checkbox-input, input[type="checkbox"].cook-checkbox-input'
         );
         if (allCheckboxes.length >= 2) {
           const targetCheckbox = allCheckboxes[1]; // 第二个：手机号登录
@@ -481,56 +494,60 @@ export class ElemeLoginService extends BaseLoginService {
       let loginSuccess = false;
 
       // 方法1：监听登录相关的网络请求
-      const loginRequestPromise = targetPage.waitForResponse(
-        (response) => {
-          const url = response.url();
-          // 监听登录相关的接口
-          return (
-            url.includes('/login') ||
-            url.includes('/auth') ||
-            url.includes('/user/info') ||
-            url.includes('/account') ||
-            response.status() === 200
-          );
-        },
-        { timeout: 30000 }
-      ).catch(() => null);
+      const loginRequestPromise = targetPage
+        .waitForResponse(
+          response => {
+            const url = response.url();
+            // 监听登录相关的接口
+            return (
+              url.includes('/login') ||
+              url.includes('/auth') ||
+              url.includes('/user/info') ||
+              url.includes('/account') ||
+              response.status() === 200
+            );
+          },
+          { timeout: 30000 }
+        )
+        .catch(() => null);
 
       // 方法2：等待页面跳转或 Cookie 变化
-      const loginCheckPromise = targetPage.waitForFunction(
-        () => {
-          const url = window.location.href;
-          const cookies = document.cookie;
+      const loginCheckPromise = targetPage
+        .waitForFunction(
+          () => {
+            const url = window.location.href;
+            const cookies = document.cookie;
 
-          const hasLoginCookie =
-            cookies.includes('USERID') ||
-            cookies.includes('SID') ||
-            cookies.includes('ELEME_KEY') ||
-            cookies.includes('ubt_ssid') ||
-            cookies.includes('track_id') ||
-            cookies.includes('_tb_token_') ||
-            cookies.includes('cookie2');
+            const hasLoginCookie =
+              cookies.includes('USERID') ||
+              cookies.includes('SID') ||
+              cookies.includes('ELEME_KEY') ||
+              cookies.includes('ubt_ssid') ||
+              cookies.includes('track_id') ||
+              cookies.includes('_tb_token_') ||
+              cookies.includes('cookie2');
 
-          const notInLoginPage =
-            url.includes('napos-order-pc') ||
-            url.includes('dashboard') ||
-            url.includes('napos') ||
-            !url.includes('/login');
+            const notInLoginPage =
+              url.includes('napos-order-pc') ||
+              url.includes('dashboard') ||
+              url.includes('napos') ||
+              !url.includes('/login');
 
-          const cookieCount = cookies.split(';').filter((c) => c.trim()).length;
-          const hasManyCookies = cookieCount >= 5;
+            const cookieCount = cookies.split(';').filter(c => c.trim()).length;
+            const hasManyCookies = cookieCount >= 5;
 
-          return hasLoginCookie || (notInLoginPage && hasManyCookies);
-        },
-        { timeout: 30000 }
-      ).catch(() => null);
+            return hasLoginCookie || (notInLoginPage && hasManyCookies);
+          },
+          { timeout: 30000 }
+        )
+        .catch(() => null);
 
       // 等待任一条件满足（登录接口调用或页面跳转）
       try {
         await Promise.race([loginRequestPromise, loginCheckPromise]);
         // 等待页面稳定
         await targetPage.waitForTimeout(2000);
-        
+
         // 最终确认登录状态
         loginSuccess = await targetPage.evaluate(() => {
           const url = window.location.href;
@@ -551,7 +568,7 @@ export class ElemeLoginService extends BaseLoginService {
             url.includes('napos') ||
             !url.includes('/login');
 
-          const cookieCount = cookies.split(';').filter((c) => c.trim()).length;
+          const cookieCount = cookies.split(';').filter(c => c.trim()).length;
           const hasManyCookies = cookieCount >= 5;
 
           return hasLoginCookie || (notInLoginPage && hasManyCookies);
@@ -579,7 +596,7 @@ export class ElemeLoginService extends BaseLoginService {
           platform,
           error: '登录超时或失败，请检查验证码是否正确',
         } as ErrorEventData);
-    return false;
+        return false;
       }
 
       this.emit('status', {
@@ -606,7 +623,10 @@ export class ElemeLoginService extends BaseLoginService {
    * 检查登录状态
    * 优先从 localStorage 快速检查，无需启动 Playwright 浏览器
    */
-  async checkLoginStatus(platform: Platform, _shopId?: string): Promise<boolean> {
+  async checkLoginStatus(
+    platform: Platform,
+    _shopId?: string
+  ): Promise<boolean> {
     try {
       // ✅ 优化 1: 先检查缓存（5分钟内的结果直接返回）
       const cachedResult = this.getCachedLoginStatus(platform, _shopId);
@@ -638,7 +658,10 @@ export class ElemeLoginService extends BaseLoginService {
   /**
    * 发送验证码
    */
-  async sendVerificationCode(platform: Platform, mobile: string): Promise<boolean> {
+  async sendVerificationCode(
+    platform: Platform,
+    mobile: string
+  ): Promise<boolean> {
     try {
       const config = this.playwrightService.getPlatformConfig(platform);
       if (!config) {
@@ -662,9 +685,11 @@ export class ElemeLoginService extends BaseLoginService {
 
       // 确保浏览器窗口可见（如果使用持久化上下文，窗口应该已经显示）
       // 等待页面完全加载
-      await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {
-        // 忽略超时，继续执行
-      });
+      await page
+        .waitForLoadState('networkidle', { timeout: 10000 })
+        .catch(() => {
+          // 忽略超时，继续执行
+        });
 
       // 清除本地存储
       await page.evaluate(() => {
@@ -705,7 +730,7 @@ export class ElemeLoginService extends BaseLoginService {
       if (!tabClicked) {
         const tabFound = await page.evaluate(() => {
           const phoneTab = document.querySelector(
-            '#rc-tabs-0-tab-PHONE_LOGIN, div[role="tab"][id="rc-tabs-0-tab-PHONE_LOGIN"], div.cook-tabs-tab-btn:has-text("手机号")',
+            '#rc-tabs-0-tab-PHONE_LOGIN, div[role="tab"][id="rc-tabs-0-tab-PHONE_LOGIN"], div.cook-tabs-tab-btn:has-text("手机号")'
           );
           if (phoneTab) {
             (phoneTab as HTMLElement).click();
@@ -760,7 +785,7 @@ export class ElemeLoginService extends BaseLoginService {
       let agreementChecked = false;
       try {
         const allCheckboxes = await page.$$(
-          'input.cook-checkbox-input, input[type="checkbox"].cook-checkbox-input',
+          'input.cook-checkbox-input, input[type="checkbox"].cook-checkbox-input'
         );
         if (allCheckboxes.length >= 2) {
           const targetCheckbox = allCheckboxes[1]; // 第二个：手机号登录
@@ -817,10 +842,10 @@ export class ElemeLoginService extends BaseLoginService {
         return false;
       }
 
-    this.emit('status', {
-      platform,
+      this.emit('status', {
+        platform,
         message: '验证码发送成功，请查收短信',
-    } as StatusEventData);
+      } as StatusEventData);
 
       // 保存页面引用，供 handleSmsLogin 复用
       const pageKey = `${platform}-${mobile}`;
@@ -844,7 +869,7 @@ export class ElemeLoginService extends BaseLoginService {
         error: fullError,
       } as ErrorEventData);
       // 注意：如果 page 变量存在，不关闭页面，让用户查看问题
-    return false;
+      return false;
     }
   }
 }

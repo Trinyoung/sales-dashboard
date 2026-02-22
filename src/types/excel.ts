@@ -21,9 +21,3 @@ export interface ExcelImportOptions {
   onError?: (error: string) => void;
   onProgress?: (progress: number) => void;
 }
-
-
-
-
-
-

@@ -6,9 +6,9 @@ const possiblePorts = [5173, 5174, 5175, 5176, 5177];
 const maxRetries = 30; // 最多等待 30 秒
 const retryDelay = 1000; // 每秒检查一次
 
-const checkPort = (port) => {
-  return new Promise((resolve) => {
-    const req = http.get(`http://localhost:${port}`, (res) => {
+const checkPort = port => {
+  return new Promise(resolve => {
+    const req = http.get(`http://localhost:${port}`, res => {
       resolve(true);
     });
     req.on('error', () => {
@@ -39,7 +39,7 @@ const findAvailablePort = async () => {
 };
 
 console.log('等待 Vite 开发服务器启动...');
-findAvailablePort().then((port) => {
+findAvailablePort().then(port => {
   if (port) {
     console.log(`启动 Electron，连接到 http://localhost:${port}`);
     // 使用 spawn 而不是 exec，以便实时输出日志
@@ -49,12 +49,12 @@ findAvailablePort().then((port) => {
       shell: true,
     });
 
-    electronProcess.on('error', (error) => {
+    electronProcess.on('error', error => {
       console.error(`Electron 启动错误: ${error}`);
       console.error(`错误详情: ${error.message}`);
     });
 
-    electronProcess.on('exit', (code) => {
+    electronProcess.on('exit', code => {
       if (code !== 0) {
         console.error(`Electron 进程退出，退出码: ${code}`);
       }
@@ -74,17 +74,14 @@ findAvailablePort().then((port) => {
       shell: true,
     });
 
-    electronProcess.on('error', (error) => {
+    electronProcess.on('error', error => {
       console.error(`Electron 启动错误: ${error}`);
       console.error(`错误详情: ${error.message}`);
     });
 
-    electronProcess.on('exit', (code) => {
+    electronProcess.on('exit', code => {
       console.log(`Electron 进程已退出，退出码: ${code}`);
       // 不退出主进程，因为我们要等待 Vite 服务器启动
     });
   }
 });
-
-
-

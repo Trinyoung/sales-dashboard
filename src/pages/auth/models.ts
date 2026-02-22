@@ -49,4 +49,3 @@ export interface UserInfo {
   avatar?: string;
   createdAt?: string;
 }
-

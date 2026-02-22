@@ -2,7 +2,11 @@ import React, { useState } from 'react';
 import { Upload, Button, Modal, Progress, message, Typography } from 'antd';
 import { InboxOutlined, FileExcelOutlined } from '@ant-design/icons';
 import type { UploadProps, UploadFile } from 'antd';
-import { ExcelImportData, ExcelImportResult, ExcelImportOptions } from '../../types/excel';
+import {
+  ExcelImportData,
+  ExcelImportResult,
+  ExcelImportOptions,
+} from '../../types/excel';
 
 const { Dragger } = Upload;
 const { Text } = Typography;
@@ -17,8 +21,8 @@ interface ExcelImporterProps extends ExcelImportOptions {
 const parseExcelFile = async (file: File): Promise<ExcelImportData[]> => {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    
-    reader.onload = (e) => {
+
+    reader.onload = e => {
       try {
         // 这里应该使用 xlsx 库来解析 Excel 文件
         // 现在先返回模拟数据
@@ -29,7 +33,7 @@ const parseExcelFile = async (file: File): Promise<ExcelImportData[]> => {
             isOnline: true,
             paymentMethod: '支付宝',
             amount: 1000,
-            date: '2024-01-01'
+            date: '2024-01-01',
           },
           {
             channelName: '京东',
@@ -37,10 +41,10 @@ const parseExcelFile = async (file: File): Promise<ExcelImportData[]> => {
             isOnline: true,
             paymentMethod: '微信支付',
             amount: 2000,
-            date: '2024-01-01'
-          }
+            date: '2024-01-01',
+          },
         ];
-        
+
         // 模拟解析延迟
         setTimeout(() => {
           resolve(mockData);
@@ -49,11 +53,11 @@ const parseExcelFile = async (file: File): Promise<ExcelImportData[]> => {
         reject(new Error('Excel 文件解析失败'));
       }
     };
-    
+
     reader.onerror = () => {
       reject(new Error('文件读取失败'));
     };
-    
+
     reader.readAsArrayBuffer(file);
   });
 };
@@ -64,7 +68,7 @@ const ExcelImporter: React.FC<ExcelImporterProps> = ({
   title = '导入 Excel 数据',
   onSuccess,
   onError,
-  onProgress
+  onProgress,
 }) => {
   const [fileList, setFileList] = useState<UploadFile[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -98,18 +102,17 @@ const ExcelImporter: React.FC<ExcelImporterProps> = ({
       }, 200);
 
       const data = await parseExcelFile(file);
-      
+
       clearInterval(progressInterval);
       setProgress(100);
-      
+
       message.success(`成功导入 ${data.length} 条数据`);
       onSuccess?.(data);
-      
+
       // 重置状态
       setFileList([]);
       setProgress(0);
       onCancel();
-      
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : '导入失败';
       message.error(errorMessage);
@@ -124,12 +127,14 @@ const ExcelImporter: React.FC<ExcelImporterProps> = ({
     multiple: false,
     accept: '.xlsx,.xls',
     fileList,
-    beforeUpload: (file) => {
-      const isExcel = file.type === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
-                     file.type === 'application/vnd.ms-excel' ||
-                     file.name.endsWith('.xlsx') ||
-                     file.name.endsWith('.xls');
-      
+    beforeUpload: file => {
+      const isExcel =
+        file.type ===
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
+        file.type === 'application/vnd.ms-excel' ||
+        file.name.endsWith('.xlsx') ||
+        file.name.endsWith('.xls');
+
       if (!isExcel) {
         message.error('只能上传 Excel 文件!');
         return false;
@@ -146,7 +151,7 @@ const ExcelImporter: React.FC<ExcelImporterProps> = ({
     },
     onRemove: () => {
       setFileList([]);
-    }
+    },
   };
 
   const handleCancel = () => {
@@ -174,13 +179,14 @@ const ExcelImporter: React.FC<ExcelImporterProps> = ({
           disabled={fileList.length === 0}
         >
           {uploading ? '导入中...' : '开始导入'}
-        </Button>
+        </Button>,
       ]}
       width={600}
     >
       <div style={{ marginBottom: 16 }}>
         <Text type="secondary">
-          请选择要导入的 Excel 文件，支持 .xlsx 和 .xls 格式，文件大小不超过 10MB
+          请选择要导入的 Excel 文件，支持 .xlsx 和 .xls 格式，文件大小不超过
+          10MB
         </Text>
       </div>
 
@@ -189,9 +195,7 @@ const ExcelImporter: React.FC<ExcelImporterProps> = ({
           <FileExcelOutlined />
         </p>
         <p className="ant-upload-text">点击或拖拽文件到此区域上传</p>
-        <p className="ant-upload-hint">
-          支持单个文件上传，仅支持 Excel 格式
-        </p>
+        <p className="ant-upload-hint">支持单个文件上传，仅支持 Excel 格式</p>
       </Dragger>
 
       {uploading && (
@@ -211,9 +215,3 @@ const ExcelImporter: React.FC<ExcelImporterProps> = ({
 };
 
 export default ExcelImporter;
-
-
-
-
-
-

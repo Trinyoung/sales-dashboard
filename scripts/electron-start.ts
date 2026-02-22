@@ -41,9 +41,9 @@ function debounce<T extends (...args: any[]) => any>(
 
 // 编译 TypeScript
 async function compileTypeScript(): Promise<boolean> {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     console.log('正在编译 Electron TypeScript 文件...');
-    
+
     const { execSync } = require('child_process');
     const fs = require('fs');
     try {
@@ -53,20 +53,20 @@ async function compileTypeScript(): Promise<boolean> {
         console.log('清理旧的编译输出...');
         fs.rmSync(distDir, { recursive: true, force: true });
       }
-      
+
       execSync('npx tsc -p tsconfig.electron.json', {
         cwd: path.join(__dirname, '..'),
         stdio: 'inherit',
         encoding: 'utf-8',
       });
       console.log('✓ TypeScript 编译完成');
-      
+
       // 确保 electron-dist 目录存在
       if (!existsSync(electronDistDir)) {
         fs.mkdirSync(electronDistDir, { recursive: true });
         console.log('✓ 创建 electron-dist 目录');
       }
-      
+
       // 复制 preload.cjs 到 electron-dist 目录
       const preloadSrc = path.join(electronSrcDir, 'preload.cjs');
       const preloadDest = path.join(electronDistDir, 'preload.cjs');
@@ -76,7 +76,7 @@ async function compileTypeScript(): Promise<boolean> {
       } else {
         console.warn('⚠ preload.cjs 源文件不存在:', preloadSrc);
       }
-      
+
       resolve(true);
     } catch (error: any) {
       console.error('✗ TypeScript 编译失败');
@@ -98,7 +98,7 @@ async function compileTypeScript(): Promise<boolean> {
 // 启动 Electron
 async function startElectron() {
   const fs = require('fs');
-  
+
   // 编译并启动 Electron 的函数
   async function compileAndStart() {
     // 检查是否有编译任务正在执行
@@ -106,11 +106,11 @@ async function startElectron() {
       console.log('\n=== 编译任务已在执行中，跳过本次触发 ===');
       return false;
     }
-    
+
     try {
       isCompiling = true;
       console.log('\n=== 开始编译和启动 Electron ===');
-      
+
       // 检查编译后的文件是否存在
       if (!existsSync(mainJsPath)) {
         console.log('编译后的文件不存在，开始编译...');
@@ -123,7 +123,7 @@ async function startElectron() {
         // 检查源文件是否比编译后的文件新（需要重新编译）
         // 检查所有 TypeScript 源文件，不仅仅是 main.ts
         let needsRecompile = false;
-        
+
         // 检查 main.ts
         if (existsSync(mainTsPath)) {
           const srcStat = fs.statSync(mainTsPath);
@@ -133,10 +133,18 @@ async function startElectron() {
             needsRecompile = true;
           }
         }
-        
+
         // 检查 ipc/playwright.handlers.ts
-        const handlersTsPath = path.join(electronSrcDir, 'ipc', 'playwright.handlers.ts');
-        const handlersJsPath = path.join(electronDistDir, 'ipc', 'playwright.handlers.js');
+        const handlersTsPath = path.join(
+          electronSrcDir,
+          'ipc',
+          'playwright.handlers.ts'
+        );
+        const handlersJsPath = path.join(
+          electronDistDir,
+          'ipc',
+          'playwright.handlers.js'
+        );
         if (existsSync(handlersTsPath) && existsSync(handlersJsPath)) {
           const srcStat = fs.statSync(handlersTsPath);
           const distStat = fs.statSync(handlersJsPath);
@@ -145,10 +153,12 @@ async function startElectron() {
             needsRecompile = true;
           }
         } else if (existsSync(handlersTsPath) && !existsSync(handlersJsPath)) {
-          console.log('检测到 ipc/playwright.handlers.ts 存在但编译文件不存在，需要重新编译');
+          console.log(
+            '检测到 ipc/playwright.handlers.ts 存在但编译文件不存在，需要重新编译'
+          );
           needsRecompile = true;
         }
-        
+
         // 检查 services 目录下的所有 TypeScript 文件
         const servicesSrcDir = path.join(electronSrcDir, 'services');
         const servicesDistDir = path.join(electronDistDir, 'services');
@@ -157,10 +167,16 @@ async function startElectron() {
             const files = fs.readdirSync(srcDir, { withFileTypes: true });
             for (const file of files) {
               if (file.isDirectory()) {
-                checkServicesDir(path.join(srcDir, file.name), path.join(distDir, file.name));
+                checkServicesDir(
+                  path.join(srcDir, file.name),
+                  path.join(distDir, file.name)
+                );
               } else if (file.name.endsWith('.ts')) {
                 const srcFile = path.join(srcDir, file.name);
-                const distFile = path.join(distDir, file.name.replace('.ts', '.js'));
+                const distFile = path.join(
+                  distDir,
+                  file.name.replace('.ts', '.js')
+                );
                 if (existsSync(srcFile)) {
                   if (!existsSync(distFile)) {
                     console.log(`检测到新文件 ${srcFile}，需要重新编译`);
@@ -180,7 +196,7 @@ async function startElectron() {
           };
           checkServicesDir(servicesSrcDir, servicesDistDir);
         }
-        
+
         // 检查 preload.cjs 是否更新
         const preloadSrc = path.join(electronSrcDir, 'preload.cjs');
         const preloadDest = path.join(electronDistDir, 'preload.cjs');
@@ -194,7 +210,7 @@ async function startElectron() {
             console.log('✓ preload.cjs 已更新');
           }
         }
-        
+
         if (needsRecompile) {
           console.log('重新编译 TypeScript...');
           const compiled = await compileTypeScript();
@@ -208,7 +224,7 @@ async function startElectron() {
       // 检查 preload.cjs 是否存在，如果不存在则复制
       const preloadSrc = path.join(electronSrcDir, 'preload.cjs');
       const preloadDest = path.join(electronDistDir, 'preload.cjs');
-      
+
       // 确保 preload.cjs 始终是最新的（开发模式下）
       if (existsSync(preloadSrc)) {
         const fs = require('fs');
@@ -216,8 +232,11 @@ async function startElectron() {
           fs.mkdirSync(electronDistDir, { recursive: true });
         }
         // 如果目标不存在或源文件更新，则复制
-        if (!existsSync(preloadDest) || 
-            (existsSync(preloadDest) && fs.statSync(preloadSrc).mtime > fs.statSync(preloadDest).mtime)) {
+        if (
+          !existsSync(preloadDest) ||
+          (existsSync(preloadDest) &&
+            fs.statSync(preloadSrc).mtime > fs.statSync(preloadDest).mtime)
+        ) {
           fs.copyFileSync(preloadSrc, preloadDest);
           console.log('✓ preload.cjs 已复制/更新到 electron-dist');
         }
@@ -285,21 +304,28 @@ async function startElectron() {
   // 监听每个目录
   watchDirs.forEach(dir => {
     if (existsSync(dir)) {
-      fs.watch(dir, {
-        recursive: true,
-        encoding: 'utf8'
-      }, (eventType, filename) => {
-        // 只处理 TypeScript 文件和 preload.cjs
-        if (filename && (filename.endsWith('.ts') || filename === 'preload.cjs')) {
-          console.log(`\n=== 文件变化检测 ===`);
-          console.log(`事件类型: ${eventType}`);
-          console.log(`文件: ${filename}`);
-          console.log(`目录: ${dir}`);
-          
-          // 使用防抖函数，避免文件保存时的多次触发
-          debouncedCompileAndStart();
+      fs.watch(
+        dir,
+        {
+          recursive: true,
+          encoding: 'utf8',
+        },
+        (eventType, filename) => {
+          // 只处理 TypeScript 文件和 preload.cjs
+          if (
+            filename &&
+            (filename.endsWith('.ts') || filename === 'preload.cjs')
+          ) {
+            console.log(`\n=== 文件变化检测 ===`);
+            console.log(`事件类型: ${eventType}`);
+            console.log(`文件: ${filename}`);
+            console.log(`目录: ${dir}`);
+
+            // 使用防抖函数，避免文件保存时的多次触发
+            debouncedCompileAndStart();
+          }
         }
-      });
+      );
       console.log(`已开始监听: ${dir}`);
     }
   });

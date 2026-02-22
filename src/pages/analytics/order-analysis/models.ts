@@ -175,14 +175,22 @@ export interface PlatformStats {
 }
 
 // 统计响应（根据 statsType 返回不同类型的数据）
-export type OrderStatsResponse = 
+export type OrderStatsResponse =
   | DayOfWeekStats[]
   | HourStats[]
   | PlatformStats[]
   | { avgDeliveryTime: number };
 
 // 周几名称映射
-export const DAY_NAMES = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+export const DAY_NAMES = [
+  '周日',
+  '周一',
+  '周二',
+  '周三',
+  '周四',
+  '周五',
+  '周六',
+];
 
 // 时段名称生成
 export const getHourRange = (hour: number): string => {
@@ -262,7 +270,7 @@ export interface RawOrder {
   userName?: string;
   user_name?: string;
   [key: string]: unknown; // 允许其他未知字段
-}// 原始统计数据项
+} // 原始统计数据项
 export interface RawStatsItem {
   dayOfWeek?: number;
   day_of_week?: number;

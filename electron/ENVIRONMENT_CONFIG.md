@@ -5,11 +5,13 @@
 系统会根据运行环境自动控制浏览器窗口的显示：
 
 ### 开发/测试环境
+
 - **浏览器窗口：显示**（`headless: false`）
 - **适用场景**：开发调试、测试验证
 - **判断条件**：`NODE_ENV !== 'production'`
 
 ### 生产环境
+
 - **浏览器窗口：隐藏**（`headless: true`）
 - **适用场景**：正式部署、后台运行
 - **判断条件**：`NODE_ENV === 'production'`
@@ -19,6 +21,7 @@
 ### 自动判断（推荐）
 
 系统会根据 `NODE_ENV` 自动判断：
+
 - `NODE_ENV=development` 或 `NODE_ENV=test` → 显示浏览器窗口
 - `NODE_ENV=production` → 隐藏浏览器窗口
 

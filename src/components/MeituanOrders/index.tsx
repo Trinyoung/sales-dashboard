@@ -1,9 +1,27 @@
 // 美团外卖订单实时监控组件
 import React, { useState } from 'react';
-import { Table, Button, Card, Space, Tag, message, Statistic, Row, Col } from 'antd';
-import { PlayCircleOutlined, PauseCircleOutlined, ReloadOutlined } from '@ant-design/icons';
+import {
+  Table,
+  Button,
+  Card,
+  Space,
+  Tag,
+  message,
+  Statistic,
+  Row,
+  Col,
+} from 'antd';
+import {
+  PlayCircleOutlined,
+  PauseCircleOutlined,
+  ReloadOutlined,
+} from '@ant-design/icons';
 import { useMeituanOrders } from '../../hooks/useMeituanOrders';
-import { MeituanOrder, MeituanOrderStatus, MeituanPaymentStatus } from '../../types/meituan';
+import {
+  MeituanOrder,
+  MeituanOrderStatus,
+  MeituanPaymentStatus,
+} from '../../types/meituan';
 import type { ColumnsType } from 'antd/es/table';
 
 // 订单状态映射
@@ -15,15 +33,18 @@ const statusMap: Record<MeituanOrderStatus, { text: string; color: string }> = {
   [MeituanOrderStatus.DELIVERING]: { text: '配送中', color: 'processing' },
   [MeituanOrderStatus.COMPLETED]: { text: '已完成', color: 'success' },
   [MeituanOrderStatus.CANCELLED]: { text: '已取消', color: 'error' },
-  [MeituanOrderStatus.REFUNDED]: { text: '已退款', color: 'error' }
+  [MeituanOrderStatus.REFUNDED]: { text: '已退款', color: 'error' },
 };
 
 // 支付状态映射
-const paymentStatusMap: Record<MeituanPaymentStatus, { text: string; color: string }> = {
+const paymentStatusMap: Record<
+  MeituanPaymentStatus,
+  { text: string; color: string }
+> = {
   [MeituanPaymentStatus.UNPAID]: { text: '未支付', color: 'warning' },
   [MeituanPaymentStatus.PAID]: { text: '已支付', color: 'success' },
   [MeituanPaymentStatus.REFUNDING]: { text: '退款中', color: 'processing' },
-  [MeituanPaymentStatus.REFUNDED]: { text: '已退款', color: 'error' }
+  [MeituanPaymentStatus.REFUNDED]: { text: '已退款', color: 'error' },
 };
 
 // 格式化金额（分转元）
@@ -46,25 +67,25 @@ const MeituanOrders: React.FC = () => {
     startPolling,
     stopPolling,
     refresh,
-    isPolling
+    isPolling,
   } = useMeituanOrders(
     {
-      pageSize: 50
+      pageSize: 50,
     },
     {
       interval: 5000, // 每5秒轮询一次
       autoStart: false,
-      onNewOrder: (order) => {
+      onNewOrder: order => {
         setNewOrderCount(prev => prev + 1);
         message.success(`新订单：${order.orderNo}`);
       },
-      onOrderUpdate: (order) => {
+      onOrderUpdate: order => {
         const statusInfo = statusMap[order.status];
         message.info(`订单 ${order.orderNo} 状态更新为：${statusInfo.text}`);
       },
-      onError: (error) => {
+      onError: error => {
         message.error(`获取订单失败：${error.message}`);
-      }
+      },
     }
   );
 
@@ -77,10 +98,11 @@ const MeituanOrders: React.FC = () => {
       const today = new Date().toDateString();
       return orderDate === today;
     }).length,
-    pendingOrders: orders.filter(order => 
-      order.status < MeituanOrderStatus.COMPLETED && 
-      order.status !== MeituanOrderStatus.CANCELLED
-    ).length
+    pendingOrders: orders.filter(
+      order =>
+        order.status < MeituanOrderStatus.COMPLETED &&
+        order.status !== MeituanOrderStatus.CANCELLED
+    ).length,
   };
 
   // 表格列定义
@@ -90,13 +112,13 @@ const MeituanOrders: React.FC = () => {
       dataIndex: 'orderNo',
       key: 'orderNo',
       width: 150,
-      fixed: 'left'
+      fixed: 'left',
     },
     {
       title: '店铺名称',
       dataIndex: 'shopName',
       key: 'shopName',
-      width: 120
+      width: 120,
     },
     {
       title: '订单状态',
@@ -106,7 +128,7 @@ const MeituanOrders: React.FC = () => {
       render: (status: MeituanOrderStatus) => {
         const statusInfo = statusMap[status];
         return <Tag color={statusInfo.color}>{statusInfo.text}</Tag>;
-      }
+      },
     },
     {
       title: '支付状态',
@@ -116,7 +138,7 @@ const MeituanOrders: React.FC = () => {
       render: (paymentStatus: MeituanPaymentStatus) => {
         const paymentInfo = paymentStatusMap[paymentStatus];
         return <Tag color={paymentInfo.color}>{paymentInfo.text}</Tag>;
-      }
+      },
     },
     {
       title: '商品信息',
@@ -130,7 +152,7 @@ const MeituanOrders: React.FC = () => {
             </div>
           ))}
         </div>
-      )
+      ),
     },
     {
       title: '收货地址',
@@ -138,31 +160,35 @@ const MeituanOrders: React.FC = () => {
       width: 200,
       render: (_, record) => (
         <div>
-          <div>{record.address.name} {record.address.phone}</div>
-          <div style={{ fontSize: 12, color: '#999' }}>{record.address.address}</div>
+          <div>
+            {record.address.name} {record.address.phone}
+          </div>
+          <div style={{ fontSize: 12, color: '#999' }}>
+            {record.address.address}
+          </div>
         </div>
-      )
+      ),
     },
     {
       title: '订单金额',
       dataIndex: 'amount',
       key: 'amount',
       width: 120,
-      render: (amount) => (
+      render: amount => (
         <div>
           <div>实付：{formatAmount(amount.actualPay)}</div>
           <div style={{ fontSize: 12, color: '#999' }}>
             总价：{formatAmount(amount.totalPrice)}
           </div>
         </div>
-      )
+      ),
     },
     {
       title: '创建时间',
       dataIndex: 'createTime',
       key: 'createTime',
       width: 160,
-      render: (time: string) => formatTime(time)
+      render: (time: string) => formatTime(time),
     },
     {
       title: '操作',
@@ -171,8 +197,8 @@ const MeituanOrders: React.FC = () => {
       fixed: 'right',
       render: (_, record) => (
         <Space>
-          <Button 
-            type="link" 
+          <Button
+            type="link"
             size="small"
             onClick={() => {
               // 查看订单详情
@@ -182,8 +208,8 @@ const MeituanOrders: React.FC = () => {
             详情
           </Button>
         </Space>
-      )
-    }
+      ),
+    },
   ];
 
   return (
@@ -194,8 +220,8 @@ const MeituanOrders: React.FC = () => {
             <Statistic title="总订单数" value={stats.total} />
           </Col>
           <Col span={6}>
-            <Statistic 
-              title="总金额" 
+            <Statistic
+              title="总金额"
               value={formatAmount(stats.totalAmount)}
               prefix="¥"
             />
@@ -226,16 +252,10 @@ const MeituanOrders: React.FC = () => {
               开始监控
             </Button>
           )}
-          <Button
-            icon={<ReloadOutlined />}
-            onClick={refresh}
-            loading={loading}
-          >
+          <Button icon={<ReloadOutlined />} onClick={refresh} loading={loading}>
             刷新
           </Button>
-          {newOrderCount > 0 && (
-            <Tag color="red">新订单：{newOrderCount}</Tag>
-          )}
+          {newOrderCount > 0 && <Tag color="red">新订单：{newOrderCount}</Tag>}
         </Space>
 
         {error && (
@@ -253,7 +273,7 @@ const MeituanOrders: React.FC = () => {
           pagination={{
             pageSize: 20,
             showSizeChanger: true,
-            showTotal: (total) => `共 ${total} 条订单`
+            showTotal: total => `共 ${total} 条订单`,
           }}
         />
       </Card>
@@ -262,7 +282,3 @@ const MeituanOrders: React.FC = () => {
 };
 
 export default MeituanOrders;
-
-
-
-

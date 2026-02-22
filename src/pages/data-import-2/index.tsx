@@ -27,7 +27,15 @@ import {
 import type { UploadFile, UploadProps } from 'antd';
 import dayjs from 'dayjs';
 import service from './service';
-import { ImportParams, ImportResult, ImportStatus, ImportType, Platform, IMPORT_TYPE_NAMES, PLATFORM_NAMES } from './models';
+import {
+  ImportParams,
+  ImportResult,
+  ImportStatus,
+  ImportType,
+  Platform,
+  IMPORT_TYPE_NAMES,
+  PLATFORM_NAMES,
+} from './models';
 import storeService from '../store/service';
 import { Store } from '../store/models';
 
@@ -40,7 +48,9 @@ const DataImport2Page: React.FC = () => {
   const [storeId, setStoreId] = useState<string>('');
   const [stores, setStores] = useState<Store[]>([]);
   const [loadingStores, setLoadingStores] = useState(false);
-  const [importStatus, setImportStatus] = useState<ImportStatus>({ status: 'idle' });
+  const [importStatus, setImportStatus] = useState<ImportStatus>({
+    status: 'idle',
+  });
   const [importHistory, setImportHistory] = useState<any[]>([]);
   const [importType, setImportType] = useState<ImportType | ''>('');
   const [platform, setPlatform] = useState<Platform | ''>('');
@@ -116,7 +126,11 @@ const DataImport2Page: React.FC = () => {
     }
 
     setUploading(true);
-    setImportStatus({ status: 'uploading', progress: 0, message: '正在上传文件...' });
+    setImportStatus({
+      status: 'uploading',
+      progress: 0,
+      message: '正在上传文件...',
+    });
 
     try {
       const params: ImportParams = {
@@ -127,7 +141,11 @@ const DataImport2Page: React.FC = () => {
         description: description || undefined,
       };
 
-      setImportStatus({ status: 'processing', progress: 50, message: '正在处理数据...' });
+      setImportStatus({
+        status: 'processing',
+        progress: 50,
+        message: '正在处理数据...',
+      });
 
       const result = await service.importData(params);
 
@@ -181,7 +199,7 @@ const DataImport2Page: React.FC = () => {
     multiple: false,
     accept: '.xlsx,.xls,.csv,.json',
     fileList,
-    beforeUpload: (file) => {
+    beforeUpload: file => {
       const isValidFormat = ['.xlsx', '.xls', '.csv', '.json'].some(format =>
         file.name.toLowerCase().endsWith(format.toLowerCase())
       );
@@ -228,13 +246,14 @@ const DataImport2Page: React.FC = () => {
       title: '导入类型',
       dataIndex: 'importType',
       key: 'importType',
-      render: (type: ImportType) => type ? IMPORT_TYPE_NAMES[type] : '-',
+      render: (type: ImportType) => (type ? IMPORT_TYPE_NAMES[type] : '-'),
     },
     {
       title: '平台',
       dataIndex: 'platform',
       key: 'platform',
-      render: (platform: Platform) => platform ? PLATFORM_NAMES[platform] : '-',
+      render: (platform: Platform) =>
+        platform ? PLATFORM_NAMES[platform] : '-',
     },
     {
       title: '导入数量',
@@ -252,7 +271,10 @@ const DataImport2Page: React.FC = () => {
           failed: { color: 'error', text: '失败' },
           processing: { color: 'processing', text: '处理中' },
         };
-        const statusInfo = statusMap[status] || { color: 'default', text: status };
+        const statusInfo = statusMap[status] || {
+          color: 'default',
+          text: status,
+        };
         return <Tag color={statusInfo.color}>{statusInfo.text}</Tag>;
       },
     },
@@ -306,7 +328,9 @@ const DataImport2Page: React.FC = () => {
                   loading={loadingStores}
                   showSearch
                   filterOption={(input, option) =>
-                    (option?.label ?? '').toLowerCase().includes(input.toLowerCase())
+                    (option?.label ?? '')
+                      .toLowerCase()
+                      .includes(input.toLowerCase())
                   }
                   options={stores.map(store => ({
                     value: store.storeCode || store._id || '',
@@ -322,7 +346,7 @@ const DataImport2Page: React.FC = () => {
                 </Text>
                 <Select
                   value={importType}
-                  onChange={(value) => setImportType(value as ImportType)}
+                  onChange={value => setImportType(value as ImportType)}
                   placeholder="请选择导入类型"
                   style={{ width: '100%' }}
                   options={[
@@ -340,7 +364,7 @@ const DataImport2Page: React.FC = () => {
                 </Text>
                 <Select
                   value={platform}
-                  onChange={(value) => setPlatform(value as Platform)}
+                  onChange={value => setPlatform(value as Platform)}
                   placeholder="请选择平台"
                   style={{ width: '100%' }}
                   options={[
@@ -393,7 +417,8 @@ const DataImport2Page: React.FC = () => {
                       失败
                     </Tag>
                   )}
-                  {(importStatus.status === 'uploading' || importStatus.status === 'processing') && (
+                  {(importStatus.status === 'uploading' ||
+                    importStatus.status === 'processing') && (
                     <Tag color="processing">处理中</Tag>
                   )}
                 </div>
@@ -404,8 +429,8 @@ const DataImport2Page: React.FC = () => {
                       importStatus.status === 'error'
                         ? 'exception'
                         : importStatus.status === 'success'
-                        ? 'success'
-                        : 'active'
+                          ? 'success'
+                          : 'active'
                     }
                   />
                 )}
@@ -422,7 +447,9 @@ const DataImport2Page: React.FC = () => {
             icon={<UploadOutlined />}
             onClick={handleUpload}
             loading={uploading}
-            disabled={fileList.length === 0 || !storeId || !importType || !platform}
+            disabled={
+              fileList.length === 0 || !storeId || !importType || !platform
+            }
             size="large"
             block
           >
@@ -448,7 +475,7 @@ const DataImport2Page: React.FC = () => {
             pagination={{
               pageSize: 10,
               showSizeChanger: true,
-              showTotal: (total) => `共 ${total} 条记录`,
+              showTotal: total => `共 ${total} 条记录`,
             }}
           />
         </Card>

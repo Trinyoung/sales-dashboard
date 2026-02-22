@@ -18,16 +18,38 @@ async function checkElemeCookies() {
   // 获取用户数据目录
   let userDataDir;
   try {
-    userDataDir = path.join(app.getPath('userData'), 'playwright-data', 'eleme');
+    userDataDir = path.join(
+      app.getPath('userData'),
+      'playwright-data',
+      'eleme'
+    );
   } catch (e) {
     // 如果不在 Electron 环境，使用默认路径
     const appName = '销售数据分析系统';
     if (process.platform === 'win32') {
-      userDataDir = path.join(process.env.APPDATA || '', appName, 'playwright-data', 'eleme');
+      userDataDir = path.join(
+        process.env.APPDATA || '',
+        appName,
+        'playwright-data',
+        'eleme'
+      );
     } else if (process.platform === 'darwin') {
-      userDataDir = path.join(process.env.HOME || '', 'Library', 'Application Support', appName, 'playwright-data', 'eleme');
+      userDataDir = path.join(
+        process.env.HOME || '',
+        'Library',
+        'Application Support',
+        appName,
+        'playwright-data',
+        'eleme'
+      );
     } else {
-      userDataDir = path.join(process.env.HOME || '', '.config', appName, 'playwright-data', 'eleme');
+      userDataDir = path.join(
+        process.env.HOME || '',
+        '.config',
+        appName,
+        'playwright-data',
+        'eleme'
+      );
     }
   }
 
@@ -64,7 +86,7 @@ async function checkElemeCookies() {
     });
 
     const cookies = await context.cookies();
-    
+
     console.log(`总共 ${cookies.length} 个 Cookie\n`);
     console.log('========== 所有 Cookie ==========');
     cookies.forEach((cookie, index) => {
@@ -72,20 +94,27 @@ async function checkElemeCookies() {
       console.log(`名称: ${cookie.name}`);
       console.log(`域名: ${cookie.domain}`);
       console.log(`路径: ${cookie.path}`);
-      console.log(`值: ${cookie.value.length > 50 ? cookie.value.substring(0, 50) + '...' : cookie.value}`);
+      console.log(
+        `值: ${cookie.value.length > 50 ? cookie.value.substring(0, 50) + '...' : cookie.value}`
+      );
       console.log(`HttpOnly: ${cookie.httpOnly}`);
       console.log(`Secure: ${cookie.secure}`);
-      console.log(`过期: ${cookie.expires > 0 ? new Date(cookie.expires * 1000).toLocaleString('zh-CN') : '会话'}`);
+      console.log(
+        `过期: ${cookie.expires > 0 ? new Date(cookie.expires * 1000).toLocaleString('zh-CN') : '会话'}`
+      );
     });
 
     // 筛选饿了么相关的 Cookie
     const elemeCookies = cookies.filter(
-      (c) => c.domain.includes('ele.me') || c.domain.includes('shop.ele.me') || c.domain.includes('eleme')
+      c =>
+        c.domain.includes('ele.me') ||
+        c.domain.includes('shop.ele.me') ||
+        c.domain.includes('eleme')
     );
 
     console.log('\n\n========== 饿了么相关 Cookie ==========');
     console.log(`共 ${elemeCookies.length} 个饿了么相关 Cookie\n`);
-    
+
     if (elemeCookies.length === 0) {
       console.log('❌ 未找到饿了么相关的 Cookie');
       console.log('可能原因：');
@@ -98,12 +127,23 @@ async function checkElemeCookies() {
         console.log(`   域名: ${cookie.domain}`);
         console.log(`   HttpOnly: ${cookie.httpOnly}`);
         console.log(`   值长度: ${cookie.value.length} 字符`);
-        console.log(`   过期: ${cookie.expires > 0 ? new Date(cookie.expires * 1000).toLocaleString('zh-CN') : '会话'}`);
+        console.log(
+          `   过期: ${cookie.expires > 0 ? new Date(cookie.expires * 1000).toLocaleString('zh-CN') : '会话'}`
+        );
       });
 
       // 检查关键 Cookie
       console.log('\n\n========== 关键 Cookie 检查 ==========');
-      const keyCookies = ['USERID', 'SID', 'ELEME_KEY', 'ksid', 'ubt_ssid', 'track_id', '_tb_token_', 'cookie2'];
+      const keyCookies = [
+        'USERID',
+        'SID',
+        'ELEME_KEY',
+        'ksid',
+        'ubt_ssid',
+        'track_id',
+        '_tb_token_',
+        'cookie2',
+      ];
       keyCookies.forEach(key => {
         const found = elemeCookies.find(c => c.name === key);
         if (found) {
@@ -115,7 +155,6 @@ async function checkElemeCookies() {
     }
 
     await context.close();
-    
   } catch (e) {
     console.error('\n❌ 读取 Cookie 失败:', e.message);
     console.error(e.stack);
@@ -128,7 +167,7 @@ checkElemeCookies()
     console.log('\n\n========== 检查完成 ==========');
     process.exit(0);
   })
-  .catch((e) => {
+  .catch(e => {
     console.error('发生错误:', e);
     process.exit(1);
   });

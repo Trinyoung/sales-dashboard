@@ -13,6 +13,7 @@ cd D:\my_projects\platform_trinyoung\sales-dashboard
 ```
 
 脚本会：
+
 - 列出所有相关的 Chrome/Chromium/Electron 进程
 - 尝试使用 `openfiles` 命令查找被占用的文件（需要管理员权限）
 - 尝试访问文件，找出被锁定的文件
@@ -80,12 +81,14 @@ A: Playwright 使用 Chromium 浏览器，即使关闭了上下文，浏览器�
 4. **尝试删除目录**
 
 如果仍然无法删除：
+
 - 重启计算机
 - 或使用 Unlocker 工具强制删除
 
 ### Q: 如何防止文件被占用？
 
 代码已经添加了以下改进：
+
 - 关闭上下文时强制终止浏览器进程
 - 删除目录前等待进程完全关闭
 - 自动诊断文件占用情况

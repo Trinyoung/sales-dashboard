@@ -8,7 +8,7 @@ import { ThemeName } from '../../config/themes';
 const ThemeSwitcher: React.FC = () => {
   const { theme, themeName, setTheme, availableThemes } = useTheme();
 
-  const menuItems: MenuProps['items'] = availableThemes.map((t) => ({
+  const menuItems: MenuProps['items'] = availableThemes.map(t => ({
     key: t.name,
     label: (
       <Space>
@@ -18,11 +18,16 @@ const ThemeSwitcher: React.FC = () => {
             height: 16,
             borderRadius: 4,
             backgroundColor: t.colors.primary,
-            border: themeName === t.name ? `2px solid ${t.colors.primary}` : '1px solid #d9d9d9',
+            border:
+              themeName === t.name
+                ? `2px solid ${t.colors.primary}`
+                : '1px solid #d9d9d9',
           }}
         />
         <span>{t.displayName}</span>
-        {themeName === t.name && <span style={{ color: t.colors.primary }}>✓</span>}
+        {themeName === t.name && (
+          <span style={{ color: t.colors.primary }}>✓</span>
+        )}
       </Space>
     ),
     onClick: () => setTheme(t.name as ThemeName),
@@ -41,19 +46,22 @@ const ThemeSwitcher: React.FC = () => {
           gap: 8,
           transition: 'background-color 0.2s',
         }}
-        onMouseEnter={(e) => {
+        onMouseEnter={e => {
           e.currentTarget.style.backgroundColor = theme.colors.hover;
         }}
-        onMouseLeave={(e) => {
+        onMouseLeave={e => {
           e.currentTarget.style.backgroundColor = 'transparent';
         }}
       >
-        <BgColorsOutlined style={{ fontSize: 18, color: theme.colors.primary }} />
-        <span style={{ color: theme.colors.text, fontSize: 14 }}>{theme.displayName}</span>
+        <BgColorsOutlined
+          style={{ fontSize: 18, color: theme.colors.primary }}
+        />
+        <span style={{ color: theme.colors.text, fontSize: 14 }}>
+          {theme.displayName}
+        </span>
       </div>
     </Dropdown>
   );
 };
 
 export default ThemeSwitcher;
-

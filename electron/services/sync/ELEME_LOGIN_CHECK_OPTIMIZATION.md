@@ -21,6 +21,7 @@ Call log: - navigating to "https://melody.shop.ele.me/", waiting until "domconte
 ```
 
 直接访问根路径 `https://melody.shop.ele.me/` 时：
+
 - ❌ 页面需要重定向到包含 shopId 的 URL
 - ❌ 如果没有 shopId，页面会一直加载或超时
 - ❌ 即使有 Cookie，也无法正常加载首页
@@ -30,6 +31,7 @@ Call log: - navigating to "https://melody.shop.ele.me/", waiting until "domconte
 旧配置使用的是：`https://napos-order-pc.faas.ele.me/`
 
 这是饿了么的**旧版订单管理后台**，特点：
+
 - ✅ 不需要 shopId 参数
 - ✅ 页面轻量，加载快
 - ❌ 但与登录域名不一致（`napos-order-pc.faas.ele.me` vs `melody.shop.ele.me`）
@@ -39,12 +41,12 @@ Call log: - navigating to "https://melody.shop.ele.me/", waiting until "domconte
 
 ### 方案对比
 
-| 方案 | 访问 URL | 优点 | 缺点 |
-|------|---------|------|------|
-| **方案1（采用）** | `melody.shop.ele.me/login` | 轻量、不需要 shopId、已登录会自动跳转 | 需要等待跳转 |
-| 方案2 | 只检查 Cookie，不访问页面 | 最快 | 无法判断 Cookie 是否真正有效 |
-| 方案3 | `melody.shop.ele.me/app/shop/{shopId}/...` | 准确 | 需要先获取 shopId |
-| 方案4（旧） | `napos-order-pc.faas.ele.me/` | 轻量 | Cookie 域名不一致 |
+| 方案              | 访问 URL                                   | 优点                                  | 缺点                         |
+| ----------------- | ------------------------------------------ | ------------------------------------- | ---------------------------- |
+| **方案1（采用）** | `melody.shop.ele.me/login`                 | 轻量、不需要 shopId、已登录会自动跳转 | 需要等待跳转                 |
+| 方案2             | 只检查 Cookie，不访问页面                  | 最快                                  | 无法判断 Cookie 是否真正有效 |
+| 方案3             | `melody.shop.ele.me/app/shop/{shopId}/...` | 准确                                  | 需要先获取 shopId            |
+| 方案4（旧）       | `napos-order-pc.faas.ele.me/`              | 轻量                                  | Cookie 域名不一致            |
 
 ### 最终方案：访问登录页面
 
@@ -104,7 +106,8 @@ eleme: {
 // eleme-login.service.ts - checkLoginStatus()
 
 // 1. 访问登录页面
-await page.goto(config.loginUrl, {  // https://melody.shop.ele.me/login
+await page.goto(config.loginUrl, {
+  // https://melody.shop.ele.me/login
   waitUntil: 'domcontentloaded',
   timeout: 15000,
 });
@@ -138,15 +141,16 @@ if (hasLoginCookie && !isLoginPage) {
 
 ```typescript
 // 第一次等待：给页面加载和初始化时间
-await page.waitForTimeout(3000);  // 从 2000ms 增加到 3000ms
+await page.waitForTimeout(3000); // 从 2000ms 增加到 3000ms
 
 // 第二次等待（如果需要）：给跳转更多时间
 if (hasLoginCookie && isLoginPage) {
-  await page.waitForTimeout(2000);  // 额外等待 2 秒
+  await page.waitForTimeout(2000); // 额外等待 2 秒
 }
 ```
 
 **原因：**
+
 - 饿了么的自动跳转可能需要 2-5 秒
 - 页面需要先加载 JavaScript
 - JavaScript 再检查登录状态
@@ -157,22 +161,28 @@ if (hasLoginCookie && isLoginPage) {
 ```typescript
 console.log(`[${platform}] 访问登录页面检查登录状态: ${config.loginUrl}`);
 console.log(`[${platform}] 当前页面 URL: ${currentUrl}`);
-console.log(`[${platform}] ✓ 登录状态：已登录（有关键 Cookie 且访问登录页自动跳转）`);
-console.log(`[${platform}] ⚠️ Cookie 未过期但仍在登录页，等待 2 秒后重新检查...`);
+console.log(
+  `[${platform}] ✓ 登录状态：已登录（有关键 Cookie 且访问登录页自动跳转）`
+);
+console.log(
+  `[${platform}] ⚠️ Cookie 未过期但仍在登录页，等待 2 秒后重新检查...`
+);
 ```
 
 #### 3. 过期 Cookie 检测
 
 ```typescript
-const expiredCookies = foundCookies.filter((c) => {
-  if (!c.expires) return false;  // Session Cookie 不会过期
-  return c.expires * 1000 < Date.now();  // Unix 时间戳转毫秒
+const expiredCookies = foundCookies.filter(c => {
+  if (!c.expires) return false; // Session Cookie 不会过期
+  return c.expires * 1000 < Date.now(); // Unix 时间戳转毫秒
 });
 
 if (expiredCookies.length > 0) {
   console.log(`[${platform}] ✗ 发现过期 Cookie:`);
-  expiredCookies.forEach((c) => {
-    console.log(`  - ${c.name} (过期时间: ${new Date(c.expires! * 1000).toLocaleString()})`);
+  expiredCookies.forEach(c => {
+    console.log(
+      `  - ${c.name} (过期时间: ${new Date(c.expires! * 1000).toLocaleString()})`
+    );
   });
 }
 ```
@@ -184,10 +194,12 @@ if (expiredCookies.length > 0) {
 #### 场景 1：已登录状态
 
 **操作：**
+
 1. 用户已在 `melody.shop.ele.me/login` 登录
 2. 点击"检查登录状态"按钮
 
 **预期结果：**
+
 ```
 [eleme] 访问登录页面检查登录状态: https://melody.shop.ele.me/login
 [eleme] 当前页面 URL: https://melody.shop.ele.me/app/shop/527005321/dashboard
@@ -202,10 +214,12 @@ if (expiredCookies.length > 0) {
 #### 场景 2：未登录状态
 
 **操作：**
+
 1. 用户未登录或已退出登录
 2. 点击"检查登录状态"按钮
 
 **预期结果：**
+
 ```
 [eleme] 访问登录页面检查登录状态: https://melody.shop.ele.me/login
 [eleme] 当前页面 URL: https://melody.shop.ele.me/login
@@ -218,10 +232,12 @@ if (expiredCookies.length > 0) {
 #### 场景 3：Cookie 过期
 
 **操作：**
+
 1. 用户之前登录过，但 Cookie 已过期
 2. 点击"检查登录状态"按钮
 
 **预期结果：**
+
 ```
 [eleme] 访问登录页面检查登录状态: https://melody.shop.ele.me/login
 [eleme] 当前页面 URL: https://melody.shop.ele.me/login
@@ -237,10 +253,12 @@ if (expiredCookies.length > 0) {
 #### 场景 4：跳转延迟（边界情况）
 
 **操作：**
+
 1. 用户已登录，但网络较慢导致跳转延迟
 2. 点击"检查登录状态"按钮
 
 **预期结果：**
+
 ```
 [eleme] 访问登录页面检查登录状态: https://melody.shop.ele.me/login
 [eleme] 当前页面 URL: https://melody.shop.ele.me/login
@@ -325,6 +343,7 @@ try {
 ### 验证方法
 
 重启应用后测试以下场景：
+
 1. 未登录 → 检查登录状态 → 应显示"未登录"
 2. 登录成功 → 检查登录状态 → 应显示"已登录"
 3. 登录成功 → 同步订单 → 应成功获取订单

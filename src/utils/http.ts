@@ -11,7 +11,9 @@ export interface RequestConfig extends RequestInit {
 }
 
 // 拦截器类型
-type RequestInterceptor = (config: RequestConfig) => RequestConfig | Promise<RequestConfig>;
+type RequestInterceptor = (
+  config: RequestConfig
+) => RequestConfig | Promise<RequestConfig>;
 type ResponseInterceptor = <T>(response: Response) => T | Promise<T>;
 type ErrorInterceptor = (error: Error) => void | Promise<void>;
 
@@ -53,7 +55,9 @@ class HttpClient {
   /**
    * 处理请求拦截器
    */
-  private async applyRequestInterceptors(config: RequestConfig): Promise<RequestConfig> {
+  private async applyRequestInterceptors(
+    config: RequestConfig
+  ): Promise<RequestConfig> {
     let finalConfig = { ...config };
     for (const interceptor of this.requestInterceptors) {
       finalConfig = await interceptor(finalConfig);
@@ -84,7 +88,11 @@ class HttpClient {
   /**
    * 构建完整 URL
    */
-  private buildURL(url: string, baseURL?: string, params?: Record<string, string | number | undefined>): string {
+  private buildURL(
+    url: string,
+    baseURL?: string,
+    params?: Record<string, string | number | undefined>
+  ): string {
     const base = baseURL || this.defaultBaseURL;
     let fullURL = url.startsWith('http') ? url : `${base}${url}`;
 
@@ -108,7 +116,10 @@ class HttpClient {
   /**
    * 统一错误处理
    */
-  private async handleError(error: unknown, skipErrorHandler?: boolean): Promise<never> {
+  private async handleError(
+    error: unknown,
+    skipErrorHandler?: boolean
+  ): Promise<never> {
     let errorMessage = '请求失败';
 
     if (error instanceof Error) {
@@ -137,7 +148,8 @@ class HttpClient {
       const finalConfig = await this.applyRequestInterceptors(config);
 
       // 构建完整 URL
-      const { params, baseURL, skipErrorHandler, ...fetchOptions } = finalConfig;
+      const { params, baseURL, skipErrorHandler, ...fetchOptions } =
+        finalConfig;
       const fullURL = this.buildURL(url, baseURL, params);
 
       // 处理请求体
@@ -179,10 +191,16 @@ class HttpClient {
             errorData = { message: await response.text() };
           }
         } catch {
-          errorData = { message: `HTTP ${response.status}: ${response.statusText}` };
+          errorData = {
+            message: `HTTP ${response.status}: ${response.statusText}`,
+          };
         }
 
-        const errorMessage = errorData.message || errorData.detail || errorData.error || `HTTP ${response.status}: ${response.statusText}`;
+        const errorMessage =
+          errorData.message ||
+          errorData.detail ||
+          errorData.error ||
+          `HTTP ${response.status}: ${response.statusText}`;
         throw new Error(errorMessage);
       }
 
@@ -198,7 +216,6 @@ class HttpClient {
 
       // 应用响应拦截器
       return await this.applyResponseInterceptors<T>(data);
-
     } catch (error) {
       return this.handleError(error, config.skipErrorHandler);
     }
@@ -256,15 +273,20 @@ class HttpClient {
 const http = new HttpClient();
 
 // 配置默认请求拦截器：添加请求日志
-http.addRequestInterceptor((config) => {
+http.addRequestInterceptor(config => {
   if (process.env.NODE_ENV === 'development') {
-    console.log('[HTTP Request]', config.method || 'GET', config.baseURL || http['defaultBaseURL'], config);
+    console.log(
+      '[HTTP Request]',
+      config.method || 'GET',
+      config.baseURL || http['defaultBaseURL'],
+      config
+    );
   }
   return config;
 });
 
 // 配置默认响应拦截器：添加响应日志
-http.addResponseInterceptor((response) => {
+http.addResponseInterceptor(response => {
   if (process.env.NODE_ENV === 'development') {
     console.log('[HTTP Response]', response);
   }
@@ -272,7 +294,7 @@ http.addResponseInterceptor((response) => {
 });
 
 // 配置默认错误拦截器：记录错误日志
-http.addErrorInterceptor((error) => {
+http.addErrorInterceptor(error => {
   console.error('[HTTP Error]', error.message);
 });
 

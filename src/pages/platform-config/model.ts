@@ -15,4 +15,3 @@ export interface PlatformConfigResponse {
   success: boolean;
   message?: string;
 }
-

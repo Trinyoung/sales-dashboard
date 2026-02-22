@@ -25,27 +25,34 @@ const queryJddjOrderByFetch = async () => {
     const response = await fetch(requestUrl, {
       method: 'GET',
       headers: {
-        'authority': 'order.jddj.com',
-        'accept': 'application/json, text/javascript, */*; q=0.01',
+        authority: 'order.jddj.com',
+        accept: 'application/json, text/javascript, */*; q=0.01',
         'accept-language': 'zh-CN',
-        'referer': 'https://order.jddj.com/static/web/html/pick_assistant.html',
-        'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        referer: 'https://order.jddj.com/static/web/html/pick_assistant.html',
+        'user-agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
         'x-requested-with': 'XMLHttpRequest',
         'Accept-Encoding': 'gzip, deflate, br',
-        'cookie': cookie // 传入修复编码后的Cookie
+        cookie: cookie, // 传入修复编码后的Cookie
       },
       credentials: 'include',
-      compress: true
+      compress: true,
     });
 
     // 检查响应状态码
     if (!response.ok) {
-      throw new Error(`请求失败，状态码：${response.status}，状态信息：${response.statusText}`);
+      throw new Error(
+        `请求失败，状态码：${response.status}，状态信息：${response.statusText}`
+      );
     }
 
     // 解析JSON响应数据
     const data = await response.json();
-    console.log('京东到家订单查询成功：', data.result.newOrderinfoMains.resultList.length, '条订单');
+    console.log(
+      '京东到家订单查询成功：',
+      data.result.newOrderinfoMains.resultList.length,
+      '条订单'
+    );
     return data;
   } catch (error) {
     // 详细捕获错误，方便排查

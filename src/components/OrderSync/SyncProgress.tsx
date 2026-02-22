@@ -27,7 +27,7 @@ export const SyncProgress: React.FC<SyncProgressProps> = ({
     if (percentMatch) {
       return parseInt(percentMatch[1], 10);
     }
-    
+
     // 尝试从消息中提取分数（如 "10/100"）
     const fractionMatch = msg.match(/(\d+)\/(\d+)/);
     if (fractionMatch) {
@@ -35,7 +35,7 @@ export const SyncProgress: React.FC<SyncProgressProps> = ({
       const total = parseInt(fractionMatch[2], 10);
       return Math.round((current / total) * 100);
     }
-    
+
     return progress;
   };
 

@@ -10,7 +10,7 @@ export default {
    */
   getProductStatistics: (query: ProductAnalysisQuery) => {
     const params: Record<string, string> = {};
-    
+
     if (query.storeId) {
       params.storeId = query.storeId;
     }
@@ -27,7 +27,10 @@ export default {
       params.channelId = query.channelId;
     }
 
-    return get<ProductStatisticsResponse>('/store/delivery-items/product-statistics', { params });
+    return get<ProductStatisticsResponse>(
+      '/store/delivery-items/product-statistics',
+      { params }
+    );
   },
 
   /**
@@ -40,9 +43,13 @@ export default {
   /**
    * 获取进货数据（保留用于兼容）
    */
-  getPurchaseData: (query: { storeId: string; startDate: string; endDate: string }) => {
+  getPurchaseData: (query: {
+    storeId: string;
+    startDate: string;
+    endDate: string;
+  }) => {
     const params: Record<string, string> = {};
-    
+
     if (query.storeId) {
       params.storeId = query.storeId;
     }
@@ -54,5 +61,5 @@ export default {
     }
 
     return get<any[]>('/store/store-delivery-items', { params });
-  }
+  },
 };

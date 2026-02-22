@@ -16,14 +16,14 @@
 
 常见原因与对应处理：
 
-| 可能原因 | 处理方式 |
-|----------|----------|
-| **Cursor 占用了 Ctrl+K** | Cursor 默认用 Ctrl+K 做「内联编辑」。可改用：`Ctrl + Shift + P` → 输入 **「Pencil」** → 选择如 **「Pencil: Open AI Prompt」** 或类似命令打开 Pencil 的提示框。 |
-| **Pencil 未激活** | 首次使用需用邮箱**激活**（收邮件里的激活码）。未激活时 AI 面板可能不出现。 |
-| **Claude Code 未登录** | 在项目目录打开终端，执行 `claude`，按提示在浏览器里登录。登录后再在 Cursor 里按 Ctrl+K 或用 Pencil 命令。 |
-| **未在 .pen 文件/画布焦点下** | 先**打开 `pencil-welcome.pen`**，确保当前标签页是该文件且画布已加载，再按 Ctrl+K 或执行 Pencil 命令。 |
-| **需要 Cursor Pro** | 部分 AI 能力可能要求 Cursor Pro，若看到 “You need Cursor Pro” 需检查订阅。 |
-| **扩展未启用** | 在 Extensions 里确认 **Pencil** 已启用（Enable），必要时禁用再启用或重装。 |
+| 可能原因                      | 处理方式                                                                                                                                                       |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Cursor 占用了 Ctrl+K**      | Cursor 默认用 Ctrl+K 做「内联编辑」。可改用：`Ctrl + Shift + P` → 输入 **「Pencil」** → 选择如 **「Pencil: Open AI Prompt」** 或类似命令打开 Pencil 的提示框。 |
+| **Pencil 未激活**             | 首次使用需用邮箱**激活**（收邮件里的激活码）。未激活时 AI 面板可能不出现。                                                                                     |
+| **Claude Code 未登录**        | 在项目目录打开终端，执行 `claude`，按提示在浏览器里登录。登录后再在 Cursor 里按 Ctrl+K 或用 Pencil 命令。                                                      |
+| **未在 .pen 文件/画布焦点下** | 先**打开 `pencil-welcome.pen`**，确保当前标签页是该文件且画布已加载，再按 Ctrl+K 或执行 Pencil 命令。                                                          |
+| **需要 Cursor Pro**           | 部分 AI 能力可能要求 Cursor Pro，若看到 “You need Cursor Pro” 需检查订阅。                                                                                     |
+| **扩展未启用**                | 在 Extensions 里确认 **Pencil** 已启用（Enable），必要时禁用再启用或重装。                                                                                     |
 
 ### 3. 推荐操作顺序（保证 MCP + 提示框可用）
 
@@ -39,12 +39,12 @@
 
 **先确认这两点：**
 
-1. **`.pen` 是否以「Pencil 画布」打开？**  
-   - 若你看到的是**一大段 JSON 文本**，说明是用普通编辑器打开的，**没有进入 Pencil 画布**，Ctrl+K 不会弹出 Pencil 的对话框。  
-   - **正确做法**：在资源管理器里**右键 `pencil-welcome.pen`** → 选 **「Open With…」/「使用其他方式打开」** → 选 **「Pencil」**（或列表里和 Pencil 相关的编辑器）。  
+1. **`.pen` 是否以「Pencil 画布」打开？**
+   - 若你看到的是**一大段 JSON 文本**，说明是用普通编辑器打开的，**没有进入 Pencil 画布**，Ctrl+K 不会弹出 Pencil 的对话框。
+   - **正确做法**：在资源管理器里**右键 `pencil-welcome.pen`** → 选 **「Open With…」/「使用其他方式打开」** → 选 **「Pencil」**（或列表里和 Pencil 相关的编辑器）。
    - 或：先关掉该标签页，再**双击** `pencil-welcome.pen` 打开；若仍显示 JSON，在编辑器右上角或标签页上找 **「Reopen Editor With」**，选 **Pencil**。
 
-2. **焦点是否在 Pencil 画布内？**  
+2. **焦点是否在 Pencil 画布内？**
    - 打开后要**用鼠标在画布里点一下**（选中画布），再按 **Ctrl+K** 或从命令面板执行 Pencil 的「Open AI Prompt」。
 
 **若仍无对话框，用「Cursor 自带 AI」代替 Pencil 对话框：**
@@ -219,8 +219,8 @@ AI 会读取你的代码，在 `.pen` 里创建/更新对应的画面，方便�
 
 ### 安装失败常见原因
 
-1. **包名写错**：正确包名是 **`@anthropic-ai/claude-code`**（没有 `-cli`）。  
-   - ❌ `@anthropic-ai/claude-code-cli` → 404 Not Found  
+1. **包名写错**：正确包名是 **`@anthropic-ai/claude-code`**（没有 `-cli`）。
+   - ❌ `@anthropic-ai/claude-code-cli` → 404 Not Found
    - ✅ `@anthropic-ai/claude-code`
 
 2. **使用了国内镜像（如 npmmirror）**：镜像可能没有同步 `@anthropic-ai` 下的包，导致 404。
@@ -272,10 +272,10 @@ claude --version
 
 ## 七、小结
 
-| 问题 | 答案 |
-|------|------|
-| **pencil-welcome.pen 怎么用？** | 在 Cursor 里打开该文件，用 Pencil 画布浏览/编辑，用 `Ctrl + K` 让 AI 改设计或生成代码 |
-| **如何生成可用的 UI？** | 在 Pencil 里做好或选好要用的设计 → `Ctrl + K` → 明确说「生成 React + TypeScript + Tailwind 组件，保存到 `src/...`」 |
-| **如何和它沟通？** | 通过 **`Ctrl + K`** 的 AI 提示框用自然语言下指令；说清：做什么（设计/代码）、技术栈、保存路径 |
+| 问题                            | 答案                                                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **pencil-welcome.pen 怎么用？** | 在 Cursor 里打开该文件，用 Pencil 画布浏览/编辑，用 `Ctrl + K` 让 AI 改设计或生成代码                               |
+| **如何生成可用的 UI？**         | 在 Pencil 里做好或选好要用的设计 → `Ctrl + K` → 明确说「生成 React + TypeScript + Tailwind 组件，保存到 `src/...`」 |
+| **如何和它沟通？**              | 通过 **`Ctrl + K`** 的 AI 提示框用自然语言下指令；说清：做什么（设计/代码）、技术栈、保存路径                       |
 
 把「和 Pencil 沟通」理解为「和 AI 用自然语言描述设计 + 导出要求」，就能稳定地从 `pencil-welcome.pen` 得到可在 `sales-dashboard` 里使用的 UI 代码。

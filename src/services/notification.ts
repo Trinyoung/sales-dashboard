@@ -37,9 +37,15 @@ class NotificationService {
         params.append('poll_interval', options.pollInterval.toString());
       }
       if (options.lastNotificationId !== undefined) {
-        params.append('last_notification_id', options.lastNotificationId.toString());
+        params.append(
+          'last_notification_id',
+          options.lastNotificationId.toString()
+        );
       } else if (this.lastNotificationId !== null) {
-        params.append('last_notification_id', this.lastNotificationId.toString());
+        params.append(
+          'last_notification_id',
+          this.lastNotificationId.toString()
+        );
       }
       if (options.timeout !== undefined) {
         params.append('timeout', options.timeout.toString());
@@ -50,23 +56,26 @@ class NotificationService {
       this.eventSource = new EventSource(sseUrl);
 
       // 监听 connected 事件
-      this.eventSource.addEventListener('connected', (event) => {
+      this.eventSource.addEventListener('connected', event => {
         try {
           const data = JSON.parse(event.data);
           console.log('[NotificationService] 连接成功:', data);
           this.connected = true;
           this.reconnectAttempts = 0;
         } catch (error) {
-          console.error('[NotificationService] 解析 connected 事件失败:', error);
+          console.error(
+            '[NotificationService] 解析 connected 事件失败:',
+            error
+          );
         }
       });
 
       // 监听 notification 事件（新通知）
-      this.eventSource.addEventListener('notification', (event) => {
+      this.eventSource.addEventListener('notification', event => {
         try {
           const data = JSON.parse(event.data);
           console.log('[NotificationService] 收到新通知:', data);
-          
+
           // 转换为内部通知格式
           const notification: Notification = {
             id: data.id,
@@ -85,8 +94,11 @@ class NotificationService {
           };
 
           // 更新最后接收到的通知ID
-          if (typeof notification.id === 'number' && 
-              (this.lastNotificationId === null || notification.id > Number(this.lastNotificationId))) {
+          if (
+            typeof notification.id === 'number' &&
+            (this.lastNotificationId === null ||
+              notification.id > Number(this.lastNotificationId))
+          ) {
             this.lastNotificationId = notification.id;
           }
 
@@ -94,23 +106,29 @@ class NotificationService {
           this.notifyListeners(notification);
           this.updateCount();
         } catch (error) {
-          console.error('[NotificationService] 解析 notification 事件失败:', error);
+          console.error(
+            '[NotificationService] 解析 notification 事件失败:',
+            error
+          );
         }
       });
 
       // 监听 heartbeat 事件（心跳）
-      this.eventSource.addEventListener('heartbeat', (event) => {
+      this.eventSource.addEventListener('heartbeat', event => {
         try {
           const data = JSON.parse(event.data);
           console.log('[NotificationService] 心跳:', data.timestamp);
           // 心跳用于检测连接是否正常，可以在这里更新连接状态
         } catch (error) {
-          console.error('[NotificationService] 解析 heartbeat 事件失败:', error);
+          console.error(
+            '[NotificationService] 解析 heartbeat 事件失败:',
+            error
+          );
         }
       });
 
       // 监听 error 事件（SSE 错误事件）
-      this.eventSource.addEventListener('error', (event) => {
+      this.eventSource.addEventListener('error', event => {
         try {
           const data = JSON.parse(event.data);
           console.error('[NotificationService] SSE 错误事件:', data);
@@ -122,14 +140,16 @@ class NotificationService {
       });
 
       // 监听 timeout 事件
-      this.eventSource.addEventListener('timeout', (event) => {
+      this.eventSource.addEventListener('timeout', event => {
         try {
           const data = JSON.parse(event.data);
           console.log('[NotificationService] 连接超时:', data);
           this.disconnect();
           // 可以在这里实现重新连接逻辑
           setTimeout(() => {
-            this.connect({ lastNotificationId: this.lastNotificationId || undefined });
+            this.connect({
+              lastNotificationId: this.lastNotificationId || undefined,
+            });
           }, 5000);
         } catch (error) {
           console.error('[NotificationService] 解析 timeout 事件失败:', error);
@@ -137,7 +157,7 @@ class NotificationService {
       });
 
       // 监听原生错误事件（EventSource 的错误）
-      this.eventSource.onerror = (error) => {
+      this.eventSource.onerror = error => {
         console.error('[NotificationService] EventSource 错误:', error);
         if (this.eventSource?.readyState === EventSource.CLOSED) {
           this.connected = false;
@@ -170,7 +190,9 @@ class NotificationService {
 
     this.reconnectAttempts++;
     setTimeout(() => {
-      console.log(`尝试重连 SSE (${this.reconnectAttempts}/${this.maxReconnectAttempts})`);
+      console.log(
+        `尝试重连 SSE (${this.reconnectAttempts}/${this.maxReconnectAttempts})`
+      );
       this.connect();
     }, this.reconnectDelay);
   }
@@ -211,7 +233,7 @@ class NotificationService {
    * 通知所有监听器
    */
   private notifyListeners(notification: Notification): void {
-    this.listeners.forEach((callback) => {
+    this.listeners.forEach(callback => {
       try {
         callback(notification);
       } catch (error) {
@@ -226,9 +248,9 @@ class NotificationService {
   private updateCount(): void {
     const count: NotificationCount = {
       total: this.notifications.length,
-      unread: this.notifications.filter((n) => !n.is_read && !n.read).length,
+      unread: this.notifications.filter(n => !n.is_read && !n.read).length,
     };
-    this.countListeners.forEach((callback) => {
+    this.countListeners.forEach(callback => {
       try {
         callback(count);
       } catch (error) {
@@ -250,7 +272,7 @@ class NotificationService {
   getCount(): NotificationCount {
     return {
       total: this.notifications.length,
-      unread: this.notifications.filter((n) => !n.is_read && !n.read).length,
+      unread: this.notifications.filter(n => !n.is_read && !n.read).length,
     };
   }
 
@@ -261,9 +283,9 @@ class NotificationService {
     try {
       // 调用 REST API 标记为已读
       await http.put(`/api/v1/notifications/${id}/read`);
-      
+
       // 更新本地状态
-      const notification = this.notifications.find((n) => n.id === id);
+      const notification = this.notifications.find(n => n.id === id);
       if (notification) {
         notification.is_read = true;
         notification.read = true; // 兼容字段
@@ -273,7 +295,7 @@ class NotificationService {
     } catch (error) {
       console.error('[NotificationService] 标记已读失败:', error);
       // 即使 API 调用失败，也更新本地状态（乐观更新）
-      const notification = this.notifications.find((n) => n.id === id);
+      const notification = this.notifications.find(n => n.id === id);
       if (notification) {
         notification.is_read = true;
         notification.read = true;
@@ -289,11 +311,13 @@ class NotificationService {
   async markAllAsRead(): Promise<void> {
     try {
       // 调用 REST API 标记所有为已读
-      const result = await http.put<{ message: string; count: number }>('/api/v1/notifications/read-all');
+      const result = await http.put<{ message: string; count: number }>(
+        '/api/v1/notifications/read-all'
+      );
       console.log('[NotificationService] 标记所有已读:', result);
-      
+
       // 更新本地状态
-      this.notifications.forEach((n) => {
+      this.notifications.forEach(n => {
         n.is_read = true;
         n.read = true; // 兼容字段
         n.read_at = new Date().toISOString();
@@ -302,7 +326,7 @@ class NotificationService {
     } catch (error) {
       console.error('[NotificationService] 标记所有已读失败:', error);
       // 即使 API 调用失败，也更新本地状态（乐观更新）
-      this.notifications.forEach((n) => {
+      this.notifications.forEach(n => {
         n.is_read = true;
         n.read = true;
       });
@@ -314,12 +338,14 @@ class NotificationService {
   /**
    * 获取通知列表（REST API）
    */
-  async fetchNotifications(options: {
-    limit?: number;
-    offset?: number;
-    notification_type?: 'info' | 'warning' | 'error' | 'success';
-    is_read?: boolean;
-  } = {}): Promise<Notification[]> {
+  async fetchNotifications(
+    options: {
+      limit?: number;
+      offset?: number;
+      notification_type?: 'info' | 'warning' | 'error' | 'success';
+      is_read?: boolean;
+    } = {}
+  ): Promise<Notification[]> {
     try {
       const params = new URLSearchParams();
       if (options.limit !== undefined) {
@@ -337,11 +363,12 @@ class NotificationService {
 
       const url = `/api/v1/notifications${params.toString() ? '?' + params.toString() : ''}`;
       const notifications = await http.get<Notification[]>(url);
-      
+
       // 处理 metadata（REST API 返回的是字符串，需要解析）
       return notifications.map((n: any) => ({
         ...n,
-        metadata: typeof n.metadata === 'string' ? JSON.parse(n.metadata) : n.metadata,
+        metadata:
+          typeof n.metadata === 'string' ? JSON.parse(n.metadata) : n.metadata,
         content: n.message || n.content, // 兼容字段
         type: n.notification_type || n.type, // 兼容字段
         read: n.is_read || n.read, // 兼容字段
@@ -360,11 +387,12 @@ class NotificationService {
     try {
       const url = `/api/v1/notifications/unread?limit=${limit}`;
       const notifications = await http.get<Notification[]>(url);
-      
+
       // 处理 metadata
       return notifications.map((n: any) => ({
         ...n,
-        metadata: typeof n.metadata === 'string' ? JSON.parse(n.metadata) : n.metadata,
+        metadata:
+          typeof n.metadata === 'string' ? JSON.parse(n.metadata) : n.metadata,
         content: n.message || n.content,
         type: n.notification_type || n.type,
         read: n.is_read || n.read,
@@ -382,11 +410,13 @@ class NotificationService {
   async loadHistoryNotifications(limit: number = 50): Promise<void> {
     try {
       const historyNotifications = await this.fetchNotifications({ limit });
-      
+
       // 合并历史通知到本地列表（去重）
       const existingIds = new Set(this.notifications.map(n => n.id));
-      const newNotifications = historyNotifications.filter(n => !existingIds.has(n.id));
-      
+      const newNotifications = historyNotifications.filter(
+        n => !existingIds.has(n.id)
+      );
+
       this.notifications = [...newNotifications, ...this.notifications];
       this.updateCount();
     } catch (error) {
@@ -398,7 +428,7 @@ class NotificationService {
    * 删除消息
    */
   deleteNotification(id: string): void {
-    this.notifications = this.notifications.filter((n) => n.id !== id);
+    this.notifications = this.notifications.filter(n => n.id !== id);
     this.updateCount();
   }
 
@@ -414,7 +444,7 @@ class NotificationService {
    * 获取未读消息数量
    */
   getUnreadCount(): number {
-    return this.notifications.filter((n) => !n.is_read && !n.read).length;
+    return this.notifications.filter(n => !n.is_read && !n.read).length;
   }
 
   /**
@@ -427,4 +457,3 @@ class NotificationService {
 
 // 导出单例
 export default new NotificationService();
-

@@ -3,6 +3,7 @@
 ## 📋 概述
 
 基础同步服务 (`base-sync.service.ts`) 提供了订单同步的通用功能框架，包括：
+
 - 订单数据上传到后端
 - 错误处理和重试机制
 - 进度事件通知
@@ -69,6 +70,7 @@ async checkLoginStatus(): Promise<boolean> {
 ### 2. `fetchOrders(startDate: string, endDate: string): Promise<any[]>`
 
 获取订单数据。子类需要实现：
+
 - 打开订单页面
 - 拦截API响应
 - 提取订单数据
@@ -84,6 +86,7 @@ protected async fetchOrders(startDate: string, endDate: string): Promise<any[]> 
 ### 3. `formatOrders(orders: any[], date: string): Promise<any[]>`
 
 格式化订单数据。子类需要实现：
+
 - 将平台特定的订单格式转换为统一格式
 - 验证数据完整性
 - 处理数据转换错误
@@ -101,7 +104,11 @@ protected async formatOrders(orders: any[], date: string): Promise<any[]> {
 
 ```typescript
 import { BaseSyncService } from './base-sync.service.js';
-import type { IPlaywrightService, IApiClientService, Platform } from '../types.js';
+import type {
+  IPlaywrightService,
+  IApiClientService,
+  Platform,
+} from '../types.js';
 
 export class MeituanSyncService extends BaseSyncService {
   constructor(
@@ -115,7 +122,10 @@ export class MeituanSyncService extends BaseSyncService {
     // 实现美团登录状态检查
   }
 
-  protected async fetchOrders(startDate: string, endDate: string): Promise<any[]> {
+  protected async fetchOrders(
+    startDate: string,
+    endDate: string
+  ): Promise<any[]> {
     // 实现美团订单数据获取
   }
 
@@ -130,15 +140,18 @@ export class MeituanSyncService extends BaseSyncService {
 ```typescript
 // 初始化服务
 const playwrightService = new PlaywrightService();
-const apiClient = new ApiClientService({ baseURL: 'http://localhost:3000', token: 'xxx' });
+const apiClient = new ApiClientService({
+  baseURL: 'http://localhost:3000',
+  token: 'xxx',
+});
 const meituanSync = new MeituanSyncService(playwrightService, apiClient);
 
 // 监听事件
-meituanSync.on('status', (data) => {
+meituanSync.on('status', data => {
   console.log(`[${data.platform}] ${data.message}`);
 });
 
-meituanSync.on('error', (data) => {
+meituanSync.on('error', data => {
   console.error(`[${data.platform}] 错误: ${data.error}`);
 });
 
@@ -165,6 +178,7 @@ console.log(result2);
 ```
 
 **触发时机：**
+
 - 开始同步
 - 检查登录状态
 - 获取订单数据
@@ -183,6 +197,7 @@ console.log(result2);
 ```
 
 **触发时机：**
+
 - 登录状态检查失败
 - 获取订单数据失败
 - 上传订单失败
@@ -192,13 +207,13 @@ console.log(result2);
 
 ```typescript
 interface SyncResult {
-  success: boolean;           // 是否成功
-  message: string;            // 结果消息
+  success: boolean; // 是否成功
+  message: string; // 结果消息
   data?: {
-    date: string;             // 日期
-    orderCount: number;       // 订单总数
-    uploadedCount: number;    // 上传成功数
-    failedCount?: number;      // 上传失败数
+    date: string; // 日期
+    orderCount: number; // 订单总数
+    uploadedCount: number; // 上传成功数
+    failedCount?: number; // 上传失败数
   };
 }
 ```

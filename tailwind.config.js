@@ -1,9 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   darkMode: ['class', '[data-theme="dark"]'], // 使用 class 和 data-theme 策略来切换暗色模式
   theme: {
     extend: {
@@ -22,5 +19,4 @@ export default {
     },
   },
   plugins: [],
-}
-
+};

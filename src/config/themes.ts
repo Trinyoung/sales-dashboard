@@ -1,5 +1,11 @@
 // 主题配置
-export type ThemeName = 'light' | 'dark' | 'blue' | 'green' | 'purple' | 'orange';
+export type ThemeName =
+  | 'light'
+  | 'dark'
+  | 'blue'
+  | 'green'
+  | 'purple'
+  | 'orange';
 
 export interface Theme {
   name: ThemeName;
@@ -210,4 +216,3 @@ export const getTheme = (themeName: ThemeName): Theme => {
 
 // 默认主题
 export const defaultTheme: ThemeName = 'light';
-

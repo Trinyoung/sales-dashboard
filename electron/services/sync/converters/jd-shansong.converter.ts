@@ -1,11 +1,20 @@
 import type { PartialUnifiedOrder, OrderItem } from './unified-order.types.js';
+import type {
+  JdShansongOrder,
+  JdShansongProduct,
+} from './jd-shansong.types.js';
 
 /**
  * 京东闪送订单格式转换器
  * 闪送接口返回的订单格式与 order.jddj.com 不同，字段嵌套较深
  * 参考格式：jd-order2.json（listOrderinfoproduct、newOrderinfoExtend 等）
  */
-function slimOrderData(platform: string, orderId: string, storeId: string, orderTime: Date) {
+function slimOrderData(
+  platform: string,
+  orderId: string,
+  storeId: string,
+  orderTime: Date
+) {
   return { orderId, storeId, orderTime: orderTime.toISOString(), platform };
 }
 
@@ -49,7 +58,10 @@ export class JdShansongConverter {
   /**
    * 解析手机尾号（telephone 格式如 "17388873431,7917" 或 mobile 直接为手机号）
    */
-  private static parsePhoneTail(telephone: string | undefined, mobile: string | undefined): string | undefined {
+  private static parsePhoneTail(
+    telephone: string | undefined,
+    mobile: string | undefined
+  ): string | undefined {
     if (mobile) {
       const m = mobile.replace(/\D/g, '');
       return m.length >= 4 ? m.slice(-4) : m || undefined;
@@ -68,13 +80,20 @@ export class JdShansongConverter {
    * 从 listOrderinfoproduct 提取商品列表
    * 闪送格式无商品单价，用 orderTotalPrice/sumProduct 按数量分摊
    */
-  private static extractItems(order: Record<string, unknown>): OrderItem[] {
+  private static extractItems(order: JdShansongOrder): OrderItem[] {
     const items: OrderItem[] = [];
-    const list = (order.listOrderinfoproduct as Array<Record<string, unknown>>) || [];
+    const list = order.listOrderinfoproduct || [];
     if (list.length === 0) return items;
 
-    const totalPrice = this.parseAmount(order.orderTotalPrice) || this.parseAmount(order.orderSellerPrice);
-    const sumProduct = Number(order.sumProduct) || list.reduce((s, sku) => s + (Number(sku.itemTotal) || 1), 0);
+    const totalPrice =
+      this.parseAmount(order.orderTotalPrice) ||
+      this.parseAmount(order.orderSellerPrice);
+    const sumProduct =
+      Number(order.sumProduct) ||
+      list.reduce(
+        (s: number, sku: JdShansongProduct) => s + (Number(sku.itemTotal) || 1),
+        0
+      );
     const avgPrice = sumProduct > 0 ? totalPrice / sumProduct : 0;
 
     for (const sku of list) {
@@ -99,24 +118,47 @@ export class JdShansongConverter {
   /**
    * 转换闪送格式订单为统一格式
    */
-  static convert(order: Record<string, unknown>, syncConfigId?: string): PartialUnifiedOrder {
+  static convert(
+    order: JdShansongOrder,
+    syncConfigId?: string
+  ): PartialUnifiedOrder {
     const orderId = String(order.orderId || order.o2oOrderId || '').trim();
     const storeId = String(order.stationNo || '').trim();
     if (!orderId) throw new Error('京东闪送订单缺少 orderId');
     if (!storeId) throw new Error('京东闪送订单缺少 stationNo');
 
-    const storeName = String(order.stationName || order.supportStationName || '').trim() || undefined;
-    const orderAmount = this.parseAmount(order.orderTotalPrice) || this.parseAmount(order.orderSellerPrice);
-    const orderTime = this.parseTime(String(order.orderPaidTime || order.orderStartTime || '')) ?? new Date();
-    const deliveryTime = this.parseTime(String(order.orderPreDeliveryTime || order.orderPreStartDeliveryTime || order.orderCloseTime));
+    const storeName =
+      String(order.stationName || order.supportStationName || '').trim() ||
+      undefined;
+    const orderAmount =
+      this.parseAmount(order.orderTotalPrice) ||
+      this.parseAmount(order.orderSellerPrice);
+    const orderTime =
+      this.parseTime(
+        String(order.orderPaidTime || order.orderStartTime || '')
+      ) ?? new Date();
+    const deliveryTime = this.parseTime(
+      String(
+        order.orderPreDeliveryTime ||
+          order.orderPreStartDeliveryTime ||
+          order.orderCloseTime
+      )
+    );
 
-    const extend = (order.newOrderinfoExtend as Record<string, unknown>) || {};
-    const customerPaid = this.parseAmount(order.orderPayment) || this.parseAmount(order.orderSellerPrice);
+    const extend = order.newOrderinfoExtend || {};
+    const customerPaid =
+      this.parseAmount(order.orderPayment) ||
+      this.parseAmount(order.orderSellerPrice);
     const expectedIncome = customerPaid; // 闪送格式无单独预计收入，用实付近似
-    const discountAmount = order.sellerDiscount != null ? -Math.abs(this.parseAmount(order.sellerDiscount)) : undefined;
+    const discountAmount =
+      order.sellerDiscount != null
+        ? -Math.abs(this.parseAmount(order.sellerDiscount))
+        : undefined;
 
     const statusCode = Number(order.stationOrderStatus);
-    const status = STATION_ORDER_STATUS_MAP[statusCode] || String(order.stationOrderStatus ?? '');
+    const status =
+      STATION_ORDER_STATUS_MAP[statusCode] ||
+      String(order.stationOrderStatus ?? '');
 
     const items = this.extractItems(order);
 
@@ -130,16 +172,15 @@ export class JdShansongConverter {
       orderAmount,
       orderTime,
       deliveryTime,
-      phoneTail: this.parsePhoneTail(
-        order.telephone as string | undefined,
-        order.mobile as string | undefined
-      ),
+      phoneTail: this.parsePhoneTail(order.telephone, order.mobile),
       recipientName: String(order.fullname || '').trim() || undefined,
       customerPaid,
       expectedIncome,
       discountAmount,
       status,
-      deliveryPersonName: String(extend.diliverymanName || order.carrierName || '').trim() || undefined,
+      deliveryPersonName:
+        String(extend.diliverymanName || order.carrierName || '').trim() ||
+        undefined,
       items,
       orderData: slimOrderData('jd', orderId, storeId, orderTime),
       syncedAt: new Date(),
@@ -147,7 +188,10 @@ export class JdShansongConverter {
     };
   }
 
-  static convertBatch(orders: unknown[], syncConfigId?: string): PartialUnifiedOrder[] {
-    return orders.map((o) => this.convert((o as Record<string, unknown>) || {}, syncConfigId));
+  static convertBatch(
+    orders: JdShansongOrder[],
+    syncConfigId?: string
+  ): PartialUnifiedOrder[] {
+    return orders.map(o => this.convert(o || {}, syncConfigId));
   }
 }

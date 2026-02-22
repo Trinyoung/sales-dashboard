@@ -7,11 +7,14 @@ import type {
   IApiClientService,
   ISyncService,
   SyncResult,
-  SyncOptions,
+  // SyncOptions,
   StatusEventData,
   ErrorEventData,
 } from '../types.js';
-
+import type { UnifiedOrder } from './converters/unified-order.types.js';
+import type { JdOrderData } from './converters/jd.types.js';
+import type { MeituanOrderData } from './converters/meituan.types.js';
+import type { ElemeOrderData } from './converters/eleme.types.js';
 /**
  * 基础同步服务
  * 提供通用的订单同步功能，包括：
@@ -19,7 +22,10 @@ import type {
  * - 错误处理和重试机制
  * - 进度事件通知
  */
-export abstract class BaseSyncService extends EventEmitter implements ISyncService {
+export abstract class BaseSyncService
+  extends EventEmitter
+  implements ISyncService
+{
   protected playwrightService: IPlaywrightService;
   protected apiClient: IApiClientService;
   protected platform: Platform;
@@ -49,7 +55,8 @@ export abstract class BaseSyncService extends EventEmitter implements ISyncServi
    * ✅ 优化：任务完成后自动关闭浏览器上下文，释放内存
    */
   async syncDateRange(startDate: string, endDate: string): Promise<SyncResult> {
-    const dateRange = startDate === endDate ? startDate : `${startDate} 至 ${endDate}`;
+    const dateRange =
+      startDate === endDate ? startDate : `${startDate} 至 ${endDate}`;
 
     this.emit('status', {
       platform: this.platform,
@@ -101,23 +108,31 @@ export abstract class BaseSyncService extends EventEmitter implements ISyncServi
             };
           }
 
-          console.log(`[${this.platform}] 步骤1: 获取到 ${orders.length} 条订单，开始格式化`);
+          console.log(
+            `[${this.platform}] 步骤1: 获取到 ${orders.length} 条订单，开始格式化`
+          );
           this.emit('status', {
             platform: this.platform,
             message: `获取到 ${orders.length} 条订单，正在格式化为统一格式（精简体积）...`,
           } as StatusEventData);
 
           const formattedOrders = await this.formatOrders(orders, startDate);
-          console.log(`[${this.platform}] 步骤2: 格式化完成，共 ${formattedOrders.length} 条，准备上传`);
+          console.log(
+            `[${this.platform}] 步骤2: 格式化完成，共 ${formattedOrders.length} 条，准备上传`
+          );
 
           this.emit('status', {
             platform: this.platform,
             message: `格式化完成，开始上传 ${formattedOrders.length} 条到后端...`,
           } as StatusEventData);
 
-          console.log(`[${this.platform}] 步骤3: 即将调用 uploadOrders，formattedOrders.length=${formattedOrders.length}`);
-          const uploadResult = await this.uploadOrders(formattedOrders, startDate);
-          console.log(`[${this.platform}] 步骤4: uploadOrders 返回，count=${uploadResult.count}`);
+          console.log(
+            `[${this.platform}] 步骤3: 即将调用 uploadOrders，formattedOrders.length=${formattedOrders.length}`
+          );
+          const uploadResult = await this.uploadOrders(formattedOrders);
+          console.log(
+            `[${this.platform}] 步骤4: uploadOrders 返回，count=${uploadResult.count}`
+          );
 
           const successMsg = `日期 ${dateRange} 的订单同步成功，共 ${orders.length} 条订单，上传 ${uploadResult.count} 条`;
           this.emit('status', {
@@ -138,7 +153,11 @@ export abstract class BaseSyncService extends EventEmitter implements ISyncServi
         } catch (error) {
           lastError = error instanceof Error ? error : new Error(String(error));
           retryCount++;
-          console.error(`[${this.platform}] syncDateRange 捕获异常:`, lastError.message, lastError.stack);
+          console.error(
+            `[${this.platform}] syncDateRange 捕获异常:`,
+            lastError.message,
+            lastError.stack
+          );
 
           const errorMsg = `同步失败（尝试 ${retryCount}/${this.maxRetryCount}）: ${lastError.message}`;
           this.emit('error', {
@@ -170,7 +189,9 @@ export abstract class BaseSyncService extends EventEmitter implements ISyncServi
       };
     } finally {
       // ✅ 同步任务完成后（无论成功或失败），自动关闭浏览器上下文，释放内存
-      console.log(`[${this.platform}] 同步任务完成，正在关闭浏览器上下文释放内存...`);
+      console.log(
+        `[${this.platform}] 同步任务完成，正在关闭浏览器上下文释放内存...`
+      );
       try {
         await this.playwrightService.closeContext(this.platform);
         console.log(`[${this.platform}] ✓ 浏览器上下文已关闭，内存已释放`);
@@ -192,7 +213,10 @@ export abstract class BaseSyncService extends EventEmitter implements ISyncServi
    * @param date 日期
    * @returns 格式化后的订单数组
    */
-  protected abstract formatOrders(orders: any[], date: string): Promise<any[]>;
+  protected abstract formatOrders(
+    orders: JdOrderData[]|MeituanOrderData[]|ElemeOrderData[]|undefined[],
+    date: string
+  ): Promise<UnifiedOrder[]>;
 
   /**
    * 获取订单数据（由子类实现）
@@ -200,18 +224,22 @@ export abstract class BaseSyncService extends EventEmitter implements ISyncServi
    * @param endDate 结束日期 (YYYY-MM-DD)
    * @returns 订单数据数组
    */
-  protected abstract fetchOrders(startDate: string, endDate: string): Promise<any[]>;
+  protected abstract fetchOrders(
+    startDate: string,
+    endDate: string
+  ): Promise<JdOrderData[]|MeituanOrderData[]|ElemeOrderData[]|undefined>;
 
   /**
    * 上传订单数据到后端（POST /unified-order/upload，原始订单由后端转换）
-   * @param orders 原始订单数据
+   * @param orders 格式化后的订单数据
    * @param _date 日期（保留参数，用于日志等）
    */
   protected async uploadOrders(
-    orders: any[],
-    _date: string
+    orders: UnifiedOrder[]
   ): Promise<{ success: boolean; count: number }> {
-    console.log(`[${this.platform}] uploadOrders 进入，orders.length=${orders.length}`);
+    console.log(
+      `[${this.platform}] uploadOrders 进入，orders.length=${orders.length}`
+    );
     try {
       const batchSize = 50;
       let totalUploaded = 0;
@@ -220,7 +248,9 @@ export abstract class BaseSyncService extends EventEmitter implements ISyncServi
         const batchNumber = Math.floor(i / batchSize) + 1;
         const totalBatches = Math.ceil(orders.length / batchSize);
 
-        console.log(`[${this.platform}] 批次 ${batchNumber}/${totalBatches}: 即将调用 apiClient.uploadOrders，batch.length=${batch.length}`);
+        console.log(
+          `[${this.platform}] 批次 ${batchNumber}/${totalBatches}: 即将调用 apiClient.uploadOrders，batch.length=${batch.length}`
+        );
         this.emit('status', {
           platform: this.platform,
           message: `正在上传第 ${batchNumber}/${totalBatches} 批订单（${batch.length} 条）...`,
@@ -231,7 +261,9 @@ export abstract class BaseSyncService extends EventEmitter implements ISyncServi
             platform: this.platform,
             orders: batch,
           });
-          console.log(`[${this.platform}] 批次 ${batchNumber} 上传成功，result.count=${result.count}`);
+          console.log(
+            `[${this.platform}] 批次 ${batchNumber} 上传成功，result.count=${result.count}`
+          );
 
           totalUploaded += result.count;
 
@@ -241,7 +273,10 @@ export abstract class BaseSyncService extends EventEmitter implements ISyncServi
           } as StatusEventData);
         } catch (error) {
           const errorMsg = error instanceof Error ? error.message : '未知错误';
-          console.error(`[${this.platform}] 批次 ${batchNumber} 上传失败:`, errorMsg);
+          console.error(
+            `[${this.platform}] 批次 ${batchNumber} 上传失败:`,
+            errorMsg
+          );
           this.emit('error', {
             platform: this.platform,
             error: `第 ${batchNumber} 批订单上传失败: ${errorMsg}`,
@@ -269,7 +304,7 @@ export abstract class BaseSyncService extends EventEmitter implements ISyncServi
    * 延迟函数
    */
   protected delay(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
+    return new Promise(resolve => setTimeout(resolve, ms));
   }
 
   /**
@@ -300,7 +335,10 @@ export abstract class BaseSyncService extends EventEmitter implements ISyncServi
   /**
    * 等待页面加载完成
    */
-  protected async waitForPageLoad(page: Page, timeout: number = 30000): Promise<void> {
+  protected async waitForPageLoad(
+    page: Page,
+    timeout: number = 30000
+  ): Promise<void> {
     await page.waitForLoadState('domcontentloaded', { timeout });
     await page.waitForTimeout(1000); // 额外等待1秒确保页面完全加载
   }

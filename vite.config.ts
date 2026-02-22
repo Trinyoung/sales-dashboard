@@ -1,12 +1,12 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react-swc'
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react-swc';
 // import antdStyleImport from "vite-plugin-antd-style";
-import path from 'path'
-import { fileURLToPath } from 'url'
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 // import styleImport from "vite-plugin-style-import";
 // https://vite.dev/config/
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   plugins: [
@@ -24,7 +24,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "src"),
+      '@': path.resolve(__dirname, 'src'),
     },
   },
   server: {
@@ -64,13 +64,13 @@ export default defineConfig({
         changeOrigin: true,
         // secure: false, // 如果是 https 接口，需要配置这个参数
         timeout: 10000, // 10秒超时
-        rewrite: (path) => {
+        rewrite: path => {
           // 移除 /api 前缀
           const newPath = path.replace(/^\/api/, '');
           console.log(`[Proxy] ${path} -> ${newPath}`);
           return newPath;
         },
-        configure: (proxy) => {
+        configure: proxy => {
           proxy.on('error', (err, req, res) => {
             console.error('[Proxy Error]', err.message);
             console.error('[Proxy Error] Request URL:', req.url);
@@ -79,22 +79,28 @@ export default defineConfig({
               res.writeHead(500, {
                 'Content-Type': 'application/json',
               });
-              res.end(JSON.stringify({
-                error: '代理错误：无法连接到后端服务器',
-                message: '请确保后端服务器运行在 http://localhost:3000',
-                details: err.message
-              }));
+              res.end(
+                JSON.stringify({
+                  error: '代理错误：无法连接到后端服务器',
+                  message: '请确保后端服务器运行在 http://localhost:3000',
+                  details: err.message,
+                })
+              );
             }
           });
           proxy.on('proxyReq', (proxyReq, req) => {
-            console.log(`[Proxy Request] ${req.method} ${req.url} -> ${proxyReq.path}`);
+            console.log(
+              `[Proxy Request] ${req.method} ${req.url} -> ${proxyReq.path}`
+            );
           });
           proxy.on('proxyRes', (proxyRes, req) => {
-            console.log(`[Proxy Response] ${req.url} -> ${proxyRes.statusCode}`);
+            console.log(
+              `[Proxy Response] ${req.url} -> ${proxyRes.statusCode}`
+            );
           });
         },
         ws: true, // 代理 websockets
-      }
-    }
-  }
-})
+      },
+    },
+  },
+});

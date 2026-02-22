@@ -1,7 +1,7 @@
-import SearchFilter from "./components/SearchFilter";
+import SearchFilter from './components/SearchFilter';
 import List from './components/List';
-import { FilterParams } from "./components/SearchFilter/type";
-import { useState } from "react";
+import { FilterParams } from './components/SearchFilter/type';
+import { useState } from 'react';
 import { get } from '../../utils/request';
 
 interface SalesRecord {
@@ -39,7 +39,9 @@ const Journal = () => {
         }
       });
 
-      const result = await get<ApiResponse>('/api/sales/journal', { params: queryParams });
+      const result = await get<ApiResponse>('/api/sales/journal', {
+        params: queryParams,
+      });
       setData(result);
     } catch (error) {
       console.error('获取数据失败:', error);
@@ -52,42 +54,51 @@ const Journal = () => {
     handleSubmit(val) {
       fetchData(val);
     },
-    filterItems: [{
-      type: 'RangePicker',
-      label: '业务日期',
-      name: 'dateRange',
-      options: {
-        format: 'YYYY-MM-DD'
-      }
-    }]
-  }
+    filterItems: [
+      {
+        type: 'RangePicker',
+        label: '业务日期',
+        name: 'dateRange',
+        options: {
+          format: 'YYYY-MM-DD',
+        },
+      },
+    ],
+  };
 
-  const columns = [{
-    dataIndex: '_id',
-    title: '销售时间',
-    key: '_id'
-  }, {
-    dataIndex: 'businessDate',
-    title: '业务时间'
-  }, {
-    dataIndex: 'receivable',
-    title: '应收',
-  }, {
-    dataIndex: 'received',
-    title: '实收'
-  }]
+  const columns = [
+    {
+      dataIndex: '_id',
+      title: '销售时间',
+      key: '_id',
+    },
+    {
+      dataIndex: 'businessDate',
+      title: '业务时间',
+    },
+    {
+      dataIndex: 'receivable',
+      title: '应收',
+    },
+    {
+      dataIndex: 'received',
+      title: '实收',
+    },
+  ];
 
-  return <>
-    <SearchFilter {...searchFilterProps}></SearchFilter>
-    <List 
-      tableProps={{
-        bordered: true
-      }}
-      loading={loading} 
-      columns={columns}
-      result={data}
-    ></List>
-  </>
-}
+  return (
+    <>
+      <SearchFilter {...searchFilterProps}></SearchFilter>
+      <List
+        tableProps={{
+          bordered: true,
+        }}
+        loading={loading}
+        columns={columns}
+        result={data}
+      ></List>
+    </>
+  );
+};
 
 export default Journal;

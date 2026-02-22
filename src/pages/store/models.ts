@@ -14,7 +14,7 @@ export const PLATFORM_NAMES: Record<Platform, string> = {
 // 门店平台代码（后端格式：对象）
 export interface StorePlatformCodes {
   meituan?: string;
-  eleme?: string;  // 注意：后端使用 eleme 而不是 elem
+  eleme?: string; // 注意：后端使用 eleme 而不是 elem
   jd?: string;
   offline?: string;
 }
@@ -22,10 +22,10 @@ export interface StorePlatformCodes {
 // 门店信息（前端展示格式）
 export interface Store {
   _id?: string;
-  storeName: string;               // 门店名称
-  address: string;                 // 门店地址
-  storeCode?: string;              // 门店代码
-  platformCodes: StorePlatformCodes;  // 各平台代码（对象格式）
+  storeName: string; // 门店名称
+  address: string; // 门店地址
+  storeCode?: string; // 门店代码
+  platformCodes: StorePlatformCodes; // 各平台代码（对象格式）
   createdAt?: string;
   updatedAt?: string;
 }

@@ -19,6 +19,7 @@
 #### 阶段 1：发送验证码（`sendVerificationCode`）
 
 **代码位置**：
+
 - `eleme-login.service.ts` - 第 779 行
 - `meituan-login.service.ts` - 第 984 行
 - `jd-login.service.ts` - 第 1007 行
@@ -88,6 +89,7 @@ async sendVerificationCode(platform: Platform, mobile: string): Promise<boolean>
 ```
 
 **关键点**：
+
 - ✅ 所有操作都是程序自动化的
 - ✅ `page.goto()` - 打开页面
 - ✅ `page.$()` - 查找 DOM 元素
@@ -98,6 +100,7 @@ async sendVerificationCode(platform: Platform, mobile: string): Promise<boolean>
 #### 阶段 2：验证码登录（`handleSmsLogin`）
 
 **代码位置**：
+
 - `eleme-login.service.ts` - 第 317 行
 - `meituan-login.service.ts` - 第 246 行
 - `jd-login.service.ts` - 第 446 行
@@ -154,6 +157,7 @@ async handleSmsLogin(page: Page, platform: Platform, mobile: string, code: strin
 ```
 
 **关键点**：
+
 - ✅ 所有操作都是程序自动化的
 - ✅ `input.fill(code)` - 自动填写验证码
 - ✅ `button.click()` - 自动点击登录
@@ -162,29 +166,31 @@ async handleSmsLogin(page: Page, platform: Platform, mobile: string, code: strin
 
 ### 三个平台的对比
 
-| 平台 | 发送验证码 | 填写验证码 | 点击登录 | 无头模式支持 |
-|------|-----------|-----------|---------|------------|
-| **饿了么** | ✅ 自动化 | ✅ 自动化（6位分开） | ✅ 自动化 | ✅ **完全支持** |
-| **美团** | ✅ 自动化 | ✅ 自动化（单输入框） | ✅ 自动化 | ✅ **完全支持** |
-| **京东** | ✅ 自动化 | ✅ 自动化（单输入框） | ✅ 自动化 | ✅ **完全支持** |
+| 平台       | 发送验证码 | 填写验证码            | 点击登录  | 无头模式支持    |
+| ---------- | ---------- | --------------------- | --------- | --------------- |
+| **饿了么** | ✅ 自动化  | ✅ 自动化（6位分开）  | ✅ 自动化 | ✅ **完全支持** |
+| **美团**   | ✅ 自动化  | ✅ 自动化（单输入框） | ✅ 自动化 | ✅ **完全支持** |
+| **京东**   | ✅ 自动化  | ✅ 自动化（单输入框） | ✅ 自动化 | ✅ **完全支持** |
 
 ### 饿了么的特殊处理
 
 饿了么的验证码输入比较特殊：
 
 **6个独立的输入框**：
+
 ```html
 <div class="sms__code">
-  <input class="code-input__item" data-id="0" maxlength="1">
-  <input class="code-input__item" data-id="1" maxlength="1">
-  <input class="code-input__item" data-id="2" maxlength="1">
-  <input class="code-input__item" data-id="3" maxlength="1">
-  <input class="code-input__item" data-id="4" maxlength="1">
-  <input class="code-input__item" data-id="5" maxlength="1">
+  <input class="code-input__item" data-id="0" maxlength="1" />
+  <input class="code-input__item" data-id="1" maxlength="1" />
+  <input class="code-input__item" data-id="2" maxlength="1" />
+  <input class="code-input__item" data-id="3" maxlength="1" />
+  <input class="code-input__item" data-id="4" maxlength="1" />
+  <input class="code-input__item" data-id="5" maxlength="1" />
 </div>
 ```
 
 **程序自动处理**：
+
 ```typescript
 const digits = code.trim().split(''); // "123456" -> ['1','2','3','4','5','6']
 for (let i = 0; i < digits.length; i++) {
@@ -199,6 +205,7 @@ for (let i = 0; i < digits.length; i++) {
 ### 误区
 
 很多人认为：
+
 - ❌ 无头模式 = 没有 DOM
 - ❌ 无头模式 = 无法操作元素
 - ❌ 无头模式 = 看不到就操作不了
@@ -207,17 +214,17 @@ for (let i = 0; i < digits.length; i++) {
 
 **无头模式只是不显示窗口，Chromium 引擎仍然完整运行！**
 
-| 功能 | 有头模式 | 无头模式 |
-|------|---------|---------|
-| DOM 树 | ✅ 完整 | ✅ **完整** |
-| JavaScript 执行 | ✅ 可以 | ✅ **可以** |
-| 查找元素 | ✅ 可以 | ✅ **可以** |
-| 填写表单 | ✅ 可以 | ✅ **可以** |
-| 点击按钮 | ✅ 可以 | ✅ **可以** |
-| 获取 Cookie | ✅ 可以 | ✅ **可以** |
-| 拦截请求 | ✅ 可以 | ✅ **可以** |
-| 截图 | ✅ 可以 | ✅ **可以** |
-| **显示窗口** | ✅ **显示** | ❌ **不显示** |
+| 功能            | 有头模式    | 无头模式      |
+| --------------- | ----------- | ------------- |
+| DOM 树          | ✅ 完整     | ✅ **完整**   |
+| JavaScript 执行 | ✅ 可以     | ✅ **可以**   |
+| 查找元素        | ✅ 可以     | ✅ **可以**   |
+| 填写表单        | ✅ 可以     | ✅ **可以**   |
+| 点击按钮        | ✅ 可以     | ✅ **可以**   |
+| 获取 Cookie     | ✅ 可以     | ✅ **可以**   |
+| 拦截请求        | ✅ 可以     | ✅ **可以**   |
+| 截图            | ✅ 可以     | ✅ **可以**   |
+| **显示窗口**    | ✅ **显示** | ❌ **不显示** |
 
 **唯一的区别**：用户看不到浏览器窗口。
 
@@ -242,11 +249,12 @@ await window.electron.playwright.login({
   platform: 'eleme',
   loginType: 'sms',
   mobile: '13800138000',
-  code: '123456'
+  code: '123456',
 });
 ```
 
 **效果**：
+
 - ✅ 用户可以看到浏览器窗口
 - ✅ 方便调试和观察
 - ✅ 所有操作仍然是程序自动完成
@@ -270,11 +278,12 @@ await window.electron.playwright.login({
   platform: 'eleme',
   loginType: 'sms',
   mobile: '13800138000',
-  code: '123456'
+  code: '123456',
 });
 ```
 
 **效果**：
+
 - ✅ 不显示浏览器窗口
 - ✅ 后台自动运行
 - ✅ 所有操作仍然是程序自动完成
@@ -287,29 +296,30 @@ await window.electron.playwright.login({
 const job = new CronJob('0 0 * * *', async () => {
   // 检查登录状态
   const loginStatus = await checkLogin('eleme');
-  
+
   if (!loginStatus.isLoggedIn) {
     console.log('登录已过期，尝试重新登录...');
-    
+
     // 方式1：如果有保存的验证码（来自用户输入或短信API）
     const code = await getSmsCode('13800138000'); // 从某处获取
-    
+
     // 自动登录（无头模式）
     await sendCode('eleme', '13800138000');
     await login({
       platform: 'eleme',
       loginType: 'sms',
       mobile: '13800138000',
-      code: code
+      code: code,
     });
   }
-  
+
   // 同步订单
   await syncOrders({ platform: 'eleme', date: today });
 });
 ```
 
 **关键**：唯一需要的是**获取验证码**，这可以通过：
+
 1. 用户手动输入（前端提供输入框）
 2. 短信 API 自动获取
 3. 邮件/其他渠道获取
@@ -325,9 +335,13 @@ const job = new CronJob('0 0 * * *', async () => {
 #### 方案 1：用户手动输入（推荐）
 
 **前端流程**：
+
 ```typescript
 // 1. 用户点击"发送验证码"
-const sendResult = await window.electron.playwright.sendCode('eleme', '13800138000');
+const sendResult = await window.electron.playwright.sendCode(
+  'eleme',
+  '13800138000'
+);
 
 // 2. 前端显示"请输入验证码"输入框
 // 用户从手机查看验证码并输入
@@ -337,11 +351,12 @@ const loginResult = await window.electron.playwright.login({
   platform: 'eleme',
   loginType: 'sms',
   mobile: '13800138000',
-  code: userInputCode // 用户输入的验证码
+  code: userInputCode, // 用户输入的验证码
 });
 ```
 
 **优点**：
+
 - ✅ 简单直接
 - ✅ 不需要额外服务
 - ✅ 适合偶尔登录的场景
@@ -349,6 +364,7 @@ const loginResult = await window.electron.playwright.login({
 #### 方案 2：短信 API 自动获取
 
 **集成短信接收服务**：
+
 ```typescript
 async function getSmsCode(mobile: string): Promise<string> {
   // 调用短信接收 API
@@ -365,16 +381,18 @@ await login({
   platform: 'eleme',
   loginType: 'sms',
   mobile: '13800138000',
-  code: code
+  code: code,
 });
 ```
 
 **优点**：
+
 - ✅ 完全自动化
 - ✅ 适合定时任务
 - ✅ 无需人工介入
 
 **缺点**：
+
 - ⚠️ 需要短信 API（可能有费用）
 - ⚠️ 需要额外开发
 
@@ -387,11 +405,12 @@ await window.electron.playwright.login({
   platform: 'eleme',
   loginType: 'password',
   username: 'your_username',
-  password: 'your_password'
+  password: 'your_password',
 });
 ```
 
 **优点**：
+
 - ✅ 完全自动化
 - ✅ 无需获取验证码
 - ✅ 适合定时任务
@@ -446,21 +465,23 @@ await page.screenshot({ path: 'login.png' });
 ### 唯一需要的
 
 **提供验证码**：
+
 - 用户手动输入（前端提供输入框）
 - 或短信 API 自动获取
 - 或使用账号密码登录（更简单）
 
 ### 各平台支持情况
 
-| 平台 | 发送验证码 | 填写验证码 | 无头模式 | 当前状态 |
-|------|-----------|-----------|---------|---------|
-| **饿了么** | ✅ 自动 | ✅ 自动 | ✅ 支持 | ✅ **完全可用** |
-| **美团** | ✅ 自动 | ✅ 自动 | ✅ 支持 | ✅ **完全可用** |
-| **京东** | ✅ 自动 | ✅ 自动 | ✅ 支持 | ✅ **完全可用** |
+| 平台       | 发送验证码 | 填写验证码 | 无头模式 | 当前状态        |
+| ---------- | ---------- | ---------- | -------- | --------------- |
+| **饿了么** | ✅ 自动    | ✅ 自动    | ✅ 支持  | ✅ **完全可用** |
+| **美团**   | ✅ 自动    | ✅ 自动    | ✅ 支持  | ✅ **完全可用** |
+| **京东**   | ✅ 自动    | ✅ 自动    | ✅ 支持  | ✅ **完全可用** |
 
 ### 推荐的工作流程
 
 **生产环境**：
+
 1. 登录时显示浏览器（方便调试）→ 使用 `PLAYWRIGHT_HEADLESS=false`
 2. 定时同步使用无头模式 → 使用 `PLAYWRIGHT_HEADLESS=true`
 3. 或者全程无头模式 + 账号密码自动登录

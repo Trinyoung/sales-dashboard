@@ -13,7 +13,6 @@ export class JdLoginService extends BaseLoginService {
   // 保存发送验证码后的页面，key: platform-mobile
   private verificationCodePages: Map<string, Page> = new Map();
 
-
   /**
    * 处理账号密码登录
    * 参考后端实现：jd-playwright-sync.service.ts:114
@@ -36,14 +35,19 @@ export class JdLoginService extends BaseLoginService {
       }
 
       // 确保页面已加载完成
-      await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {
-        // 忽略超时，继续执行
-      });
+      await page
+        .waitForLoadState('networkidle', { timeout: 10000 })
+        .catch(() => {
+          // 忽略超时，继续执行
+        });
       await page.waitForTimeout(2000);
 
       // 检查页面是否在登录页面
       const currentUrl = page.url();
-      if (!currentUrl.includes('/base/login') && !currentUrl.includes('/login')) {
+      if (
+        !currentUrl.includes('/base/login') &&
+        !currentUrl.includes('/login')
+      ) {
         this.emit('status', {
           platform,
           message: '页面不在登录页，正在重新导航...',
@@ -56,9 +60,11 @@ export class JdLoginService extends BaseLoginService {
       }
 
       // 等待页面完全加载
-      await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {
-        // 忽略超时，继续执行
-      });
+      await page
+        .waitForLoadState('networkidle', { timeout: 10000 })
+        .catch(() => {
+          // 忽略超时，继续执行
+        });
       await page.waitForTimeout(2000);
 
       // 填写账号（手机号/用户名）
@@ -111,20 +117,29 @@ export class JdLoginService extends BaseLoginService {
           platform,
           message: '尝试通过JavaScript查找账号输入框...',
         } as StatusEventData);
-        
+
         try {
-          const inputFound = await page.evaluate((usernameValue) => {
+          const inputFound = await page.evaluate(usernameValue => {
             // 优先查找京东特定的输入框
-            const jdInput = document.querySelector('input.jd-input__inner[name="loginName"]') ||
-                          document.querySelector('input.jd-input__inner[placeholder="请输入用户名"]') ||
-                          document.querySelector('input[name="loginName"]');
+            const jdInput =
+              document.querySelector(
+                'input.jd-input__inner[name="loginName"]'
+              ) ||
+              document.querySelector(
+                'input.jd-input__inner[placeholder="请输入用户名"]'
+              ) ||
+              document.querySelector('input[name="loginName"]');
             if (jdInput) {
               (jdInput as HTMLInputElement).value = usernameValue;
-              (jdInput as HTMLInputElement).dispatchEvent(new Event('input', { bubbles: true }));
-              (jdInput as HTMLInputElement).dispatchEvent(new Event('change', { bubbles: true }));
+              (jdInput as HTMLInputElement).dispatchEvent(
+                new Event('input', { bubbles: true })
+              );
+              (jdInput as HTMLInputElement).dispatchEvent(
+                new Event('change', { bubbles: true })
+              );
               return true;
             }
-            
+
             // 如果没找到，查找所有输入框
             const inputs = document.querySelectorAll('input');
             for (let i = 0; i < inputs.length; i++) {
@@ -132,11 +147,21 @@ export class JdLoginService extends BaseLoginService {
               const placeholder = inp.placeholder || '';
               const name = inp.name || '';
               const type = inp.type || '';
-              if ((type === 'tel' || placeholder.includes('手机号') || placeholder.includes('账号') || placeholder.includes('用户名') || name.includes('loginName')) && 
-                  inp.type !== 'password') {
+              if (
+                (type === 'tel' ||
+                  placeholder.includes('手机号') ||
+                  placeholder.includes('账号') ||
+                  placeholder.includes('用户名') ||
+                  name.includes('loginName')) &&
+                inp.type !== 'password'
+              ) {
                 (inp as HTMLInputElement).value = usernameValue;
-                (inp as HTMLInputElement).dispatchEvent(new Event('input', { bubbles: true }));
-                (inp as HTMLInputElement).dispatchEvent(new Event('change', { bubbles: true }));
+                (inp as HTMLInputElement).dispatchEvent(
+                  new Event('input', { bubbles: true })
+                );
+                (inp as HTMLInputElement).dispatchEvent(
+                  new Event('change', { bubbles: true })
+                );
                 return true;
               }
             }
@@ -212,26 +237,41 @@ export class JdLoginService extends BaseLoginService {
           platform,
           message: '尝试通过JavaScript查找密码输入框...',
         } as StatusEventData);
-        
+
         try {
-          const inputFound = await page.evaluate((passwordValue) => {
+          const inputFound = await page.evaluate(passwordValue => {
             // 优先查找京东特定的密码输入框
-            const jdPasswordInput = document.querySelector('input.jd-input__inner[name="password"]') ||
-                                   document.querySelector('input.jd-input__inner[type="password"]') ||
-                                   document.querySelector('input[name="password"]');
+            const jdPasswordInput =
+              document.querySelector(
+                'input.jd-input__inner[name="password"]'
+              ) ||
+              document.querySelector(
+                'input.jd-input__inner[type="password"]'
+              ) ||
+              document.querySelector('input[name="password"]');
             if (jdPasswordInput) {
               (jdPasswordInput as HTMLInputElement).value = passwordValue;
-              (jdPasswordInput as HTMLInputElement).dispatchEvent(new Event('input', { bubbles: true }));
-              (jdPasswordInput as HTMLInputElement).dispatchEvent(new Event('change', { bubbles: true }));
+              (jdPasswordInput as HTMLInputElement).dispatchEvent(
+                new Event('input', { bubbles: true })
+              );
+              (jdPasswordInput as HTMLInputElement).dispatchEvent(
+                new Event('change', { bubbles: true })
+              );
               return true;
             }
-            
+
             // 如果没找到，查找所有密码输入框
-            const passwordInput = document.querySelector('input[type="password"]');
+            const passwordInput = document.querySelector(
+              'input[type="password"]'
+            );
             if (passwordInput) {
               (passwordInput as HTMLInputElement).value = passwordValue;
-              (passwordInput as HTMLInputElement).dispatchEvent(new Event('input', { bubbles: true }));
-              (passwordInput as HTMLInputElement).dispatchEvent(new Event('change', { bubbles: true }));
+              (passwordInput as HTMLInputElement).dispatchEvent(
+                new Event('input', { bubbles: true })
+              );
+              (passwordInput as HTMLInputElement).dispatchEvent(
+                new Event('change', { bubbles: true })
+              );
               return true;
             }
             return false;
@@ -286,13 +326,18 @@ export class JdLoginService extends BaseLoginService {
         try {
           const loginButton = await page.$(selector);
           if (loginButton && (await loginButton.isVisible())) {
-            const isDisabled = await loginButton.evaluate((el) => {
-              return el.hasAttribute('disabled') || 
-                     el.hasAttribute('aria-disabled') && el.getAttribute('aria-disabled') === 'true' ||
-                     (el as HTMLButtonElement).disabled ||
-                     el.classList.contains('disabled');
-            }).catch(() => false);
-            
+            const isDisabled = await loginButton
+              .evaluate(el => {
+                return (
+                  el.hasAttribute('disabled') ||
+                  (el.hasAttribute('aria-disabled') &&
+                    el.getAttribute('aria-disabled') === 'true') ||
+                  (el as HTMLButtonElement).disabled ||
+                  el.classList.contains('disabled')
+                );
+              })
+              .catch(() => false);
+
             if (!isDisabled) {
               await loginButton.click();
               this.emit('status', {
@@ -315,14 +360,17 @@ export class JdLoginService extends BaseLoginService {
           platform,
           message: '尝试通过JavaScript查找登录按钮...',
         } as StatusEventData);
-        
+
         try {
           const buttonFound = await page.evaluate(() => {
-            const jdButton = document.querySelector('button.jd-button.login-btn') ||
-                           document.querySelector('button#accountLogin');
+            const jdButton =
+              document.querySelector('button.jd-button.login-btn') ||
+              document.querySelector('button#accountLogin');
             if (jdButton) {
               const ariaDisabled = jdButton.getAttribute('aria-disabled');
-              const isDisabled = (jdButton as HTMLButtonElement).disabled || ariaDisabled === 'true';
+              const isDisabled =
+                (jdButton as HTMLButtonElement).disabled ||
+                ariaDisabled === 'true';
               if (!isDisabled) {
                 (jdButton as HTMLElement).click();
                 return true;
@@ -361,24 +409,24 @@ export class JdLoginService extends BaseLoginService {
           () => {
             const cookies = document.cookie;
             const url = window.location.href;
-        // 京东登录成功的关键 Cookie 判定：
-        // - josl-privilege1.jd.local：平台核心登录凭证
-        // - sdtoken / thor：补充验证（部分环境中会出现）
-        const hasLoginCookie =
-          cookies.includes('josl-privilege1.jd.local') ||
-          cookies.includes('sdtoken') ||
-          cookies.includes('thor');
-        const notInLoginPage =
-          !url.includes('/login') &&
-          !url.includes('sso') &&
-          url.includes('store.jddj.com') &&
-          !url.includes('/base/login');
-        return hasLoginCookie && notInLoginPage;
+            // 京东登录成功的关键 Cookie 判定：
+            // - josl-privilege1.jd.local：平台核心登录凭证
+            // - sdtoken / thor：补充验证（部分环境中会出现）
+            const hasLoginCookie =
+              cookies.includes('josl-privilege1.jd.local') ||
+              cookies.includes('sdtoken') ||
+              cookies.includes('thor');
+            const notInLoginPage =
+              !url.includes('/login') &&
+              !url.includes('sso') &&
+              url.includes('store.jddj.com') &&
+              !url.includes('/base/login');
+            return hasLoginCookie && notInLoginPage;
           },
           {
             timeout: 30000,
             polling: 1000,
-          },
+          }
         );
 
         this.emit('status', {
@@ -418,7 +466,7 @@ export class JdLoginService extends BaseLoginService {
           platform,
           message: '✅ 账号密码登录成功！',
         } as StatusEventData);
-        
+
         // 登录成功后，等待一段时间确保 Cookie 保存到磁盘（持久化上下文会自动保存）
         // 注意：页面会在 base-login.service.ts 中关闭，这里先等待 Cookie 保存
         await page.waitForTimeout(2000);
@@ -505,7 +553,8 @@ export class JdLoginService extends BaseLoginService {
         } catch {}
       }
 
-      const loginUrl = 'https://store.jddj.com/base/login?appCode=lsp-store&backUrl=https%3A%2F%2Fstore.jddj.com%2F';
+      const loginUrl =
+        'https://store.jddj.com/base/login?appCode=lsp-store&backUrl=https%3A%2F%2Fstore.jddj.com%2F';
 
       // 如果页面不在登录页面，重新导航
       const currentUrl = targetPage.url();
@@ -606,30 +655,47 @@ export class JdLoginService extends BaseLoginService {
           platform,
           message: '尝试通过JavaScript查找验证码输入框...',
         } as StatusEventData);
-        
+
         try {
-          const inputFound = await targetPage.evaluate((codeValue) => {
+          const inputFound = await targetPage.evaluate(codeValue => {
             // 优先查找京东特定的输入框
-            const jdInput = document.querySelector('input.jd-input__inner[name="validateCode"]') ||
-                          document.querySelector('input.jd-input__inner[placeholder="请输入手机验证码"]') ||
-                          document.querySelector('input[name="validateCode"]');
+            const jdInput =
+              document.querySelector(
+                'input.jd-input__inner[name="validateCode"]'
+              ) ||
+              document.querySelector(
+                'input.jd-input__inner[placeholder="请输入手机验证码"]'
+              ) ||
+              document.querySelector('input[name="validateCode"]');
             if (jdInput) {
               (jdInput as HTMLInputElement).value = codeValue;
-              (jdInput as HTMLInputElement).dispatchEvent(new Event('input', { bubbles: true }));
-              (jdInput as HTMLInputElement).dispatchEvent(new Event('change', { bubbles: true }));
+              (jdInput as HTMLInputElement).dispatchEvent(
+                new Event('input', { bubbles: true })
+              );
+              (jdInput as HTMLInputElement).dispatchEvent(
+                new Event('change', { bubbles: true })
+              );
               return true;
             }
-            
+
             // 如果没找到，查找所有输入框
             const inputs = document.querySelectorAll('input');
             for (let i = 0; i < inputs.length; i++) {
               const inp = inputs[i];
               const placeholder = inp.placeholder || '';
               const name = inp.name || '';
-              if (placeholder.includes('验证码') || name.includes('validateCode') || name.includes('code')) {
+              if (
+                placeholder.includes('验证码') ||
+                name.includes('validateCode') ||
+                name.includes('code')
+              ) {
                 (inp as HTMLInputElement).value = codeValue;
-                (inp as HTMLInputElement).dispatchEvent(new Event('input', { bubbles: true }));
-                (inp as HTMLInputElement).dispatchEvent(new Event('change', { bubbles: true }));
+                (inp as HTMLInputElement).dispatchEvent(
+                  new Event('input', { bubbles: true })
+                );
+                (inp as HTMLInputElement).dispatchEvent(
+                  new Event('change', { bubbles: true })
+                );
                 return true;
               }
             }
@@ -682,14 +748,19 @@ export class JdLoginService extends BaseLoginService {
           const loginButton = await targetPage.$(selector);
           if (loginButton && (await loginButton.isVisible())) {
             // 检查按钮是否被禁用
-            const isDisabled = await loginButton.evaluate((el) => {
-              return el.hasAttribute('disabled') || 
-                     el.hasAttribute('aria-disabled') && el.getAttribute('aria-disabled') === 'true' ||
-                     (el as HTMLButtonElement).disabled ||
-                     el.classList.contains('disabled') ||
-                     (el as HTMLElement).style.pointerEvents === 'none';
-            }).catch(() => false);
-            
+            const isDisabled = await loginButton
+              .evaluate(el => {
+                return (
+                  el.hasAttribute('disabled') ||
+                  (el.hasAttribute('aria-disabled') &&
+                    el.getAttribute('aria-disabled') === 'true') ||
+                  (el as HTMLButtonElement).disabled ||
+                  el.classList.contains('disabled') ||
+                  (el as HTMLElement).style.pointerEvents === 'none'
+                );
+              })
+              .catch(() => false);
+
             if (!isDisabled) {
               await loginButton.click();
               this.emit('status', {
@@ -712,30 +783,39 @@ export class JdLoginService extends BaseLoginService {
           platform,
           message: '尝试通过JavaScript查找登录按钮...',
         } as StatusEventData);
-        
+
         try {
           const buttonFound = await targetPage.evaluate(() => {
             // 优先查找京东特定的按钮
-            const jdButton = document.querySelector('button.jd-button.login-btn') ||
-                           document.querySelector('button#accountLogin') ||
-                           document.querySelector('button.jd-button.jd-button--primary.login-btn');
+            const jdButton =
+              document.querySelector('button.jd-button.login-btn') ||
+              document.querySelector('button#accountLogin') ||
+              document.querySelector(
+                'button.jd-button.jd-button--primary.login-btn'
+              );
             if (jdButton) {
               const ariaDisabled = jdButton.getAttribute('aria-disabled');
-              const isDisabled = (jdButton as HTMLButtonElement).disabled || ariaDisabled === 'true';
+              const isDisabled =
+                (jdButton as HTMLButtonElement).disabled ||
+                ariaDisabled === 'true';
               if (!isDisabled) {
                 (jdButton as HTMLElement).click();
                 return true;
               }
             }
-            
+
             // 如果没找到，查找所有按钮
             const buttons = document.querySelectorAll('button');
             for (let i = 0; i < buttons.length; i++) {
               const btn = buttons[i];
               const text = (btn.textContent || '').trim();
               const className = btn.className || '';
-              if ((className.includes('login-btn') || text === '登录' || text.includes('登录')) && 
-                  !(btn as HTMLButtonElement).disabled) {
+              if (
+                (className.includes('login-btn') ||
+                  text === '登录' ||
+                  text.includes('登录')) &&
+                !(btn as HTMLButtonElement).disabled
+              ) {
                 const ariaDisabled = btn.getAttribute('aria-disabled');
                 if (ariaDisabled !== 'true') {
                   (btn as HTMLButtonElement).click();
@@ -789,7 +869,7 @@ export class JdLoginService extends BaseLoginService {
           {
             timeout: 30000,
             polling: 1000,
-          },
+          }
         );
 
         this.emit('status', {
@@ -826,11 +906,11 @@ export class JdLoginService extends BaseLoginService {
           platform,
           message: '验证码登录成功！',
         } as StatusEventData);
-        
+
         // 登录成功后，等待一段时间确保 Cookie 保存到磁盘（持久化上下文会自动保存）
         // 注意：不要立即关闭页面，让 Cookie 有时间写入磁盘
         await targetPage.waitForTimeout(2000);
-        
+
         // 关闭页面（Cookie 已经保存到持久化上下文中）
         await targetPage.close();
       } else {
@@ -858,7 +938,10 @@ export class JdLoginService extends BaseLoginService {
    * 检查登录状态
    * 优先从 localStorage 快速检查，无需启动 Playwright 浏览器
    */
-  async checkLoginStatus(platform: Platform, shopId?: string): Promise<boolean> {
+  async checkLoginStatus(
+    platform: Platform,
+    shopId?: string
+  ): Promise<boolean> {
     try {
       // ✅ 优化 1: 先检查缓存（5分钟内的结果直接返回）
       const cachedResult = this.getCachedLoginStatus(platform, shopId);
@@ -891,7 +974,10 @@ export class JdLoginService extends BaseLoginService {
    * 发送验证码
    * 参考后端实现：jd-playwright-sync.service.ts:286
    */
-  async sendVerificationCode(platform: Platform, mobile: string): Promise<boolean> {
+  async sendVerificationCode(
+    platform: Platform,
+    mobile: string
+  ): Promise<boolean> {
     // 防止并发调用
     if (this.isSendingCode) {
       this.emit('status', {
@@ -919,7 +1005,8 @@ export class JdLoginService extends BaseLoginService {
         message: `正在为手机号 ${mobile} 发送验证码...`,
       } as StatusEventData);
 
-      const loginUrl = 'https://store.jddj.com/base/login?appCode=lsp-store&backUrl=https%3A%2F%2Fstore.jddj.com%2F';
+      const loginUrl =
+        'https://store.jddj.com/base/login?appCode=lsp-store&backUrl=https%3A%2F%2Fstore.jddj.com%2F';
 
       // 清除Cookie（在导航前清除，避免重复导航）
       await context.clearCookies();
@@ -1022,13 +1109,17 @@ export class JdLoginService extends BaseLoginService {
           const codeButton = await page.$(selector);
           if (codeButton && (await codeButton.isVisible())) {
             // 对于链接元素（a标签），检查是否被禁用
-            const isDisabled = await codeButton.evaluate((el) => {
-              return el.hasAttribute('disabled') || 
-                     el.classList.contains('disabled') ||
-                     (el as HTMLElement).style.pointerEvents === 'none' ||
-                     (el as HTMLElement).style.display === 'none';
-            }).catch(() => false);
-            
+            const isDisabled = await codeButton
+              .evaluate(el => {
+                return (
+                  el.hasAttribute('disabled') ||
+                  el.classList.contains('disabled') ||
+                  (el as HTMLElement).style.pointerEvents === 'none' ||
+                  (el as HTMLElement).style.display === 'none'
+                );
+              })
+              .catch(() => false);
+
             if (!isDisabled) {
               await codeButton.click();
               this.emit('status', {
@@ -1051,11 +1142,13 @@ export class JdLoginService extends BaseLoginService {
           platform,
           message: '尝试通过JavaScript查找获取验证码按钮...',
         } as StatusEventData);
-        
+
         try {
           const buttonFound = await page.evaluate(() => {
             // 优先查找京东特定的链接
-            const jdLinks = document.querySelectorAll('a.jd-link, a.jd-link--warning');
+            const jdLinks = document.querySelectorAll(
+              'a.jd-link, a.jd-link--warning'
+            );
             for (let i = 0; i < jdLinks.length; i++) {
               const link = jdLinks[i];
               const text = (link.textContent || '').trim();
@@ -1064,9 +1157,11 @@ export class JdLoginService extends BaseLoginService {
                 return true;
               }
             }
-            
+
             // 如果没找到，查找所有包含"获取验证码"文本的元素
-            const allElements = document.querySelectorAll('a, button, span, div');
+            const allElements = document.querySelectorAll(
+              'a, button, span, div'
+            );
             for (let i = 0; i < allElements.length; i++) {
               const el = allElements[i];
               const text = (el.textContent || '').trim();

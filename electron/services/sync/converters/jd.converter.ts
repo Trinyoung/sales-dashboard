@@ -1,6 +1,17 @@
 import type { PartialUnifiedOrder, OrderItem } from './unified-order.types.js';
+import type {
+  JdOrder,
+  JdOrderData,
+  JdProductVo,
+  JdSkuFeeItem,
+} from './jd.types.js';
 
-function slimOrderData(platform: string, orderId: string, storeId: string, orderTime: Date) {
+function slimOrderData(
+  platform: string,
+  orderId: string,
+  storeId: string,
+  orderTime: Date
+) {
   return { orderId, storeId, orderTime: orderTime.toISOString(), platform };
 }
 
@@ -18,7 +29,7 @@ export class JdOrderConverter {
       const [, month, day, hour, minute] = match;
       const year = new Date().getFullYear();
       return new Date(
-        `${year}-${month!.padStart(2, '0')}-${day!.padStart(2, '0')}T${hour}:${minute}:00`,
+        `${year}-${month!.padStart(2, '0')}-${day!.padStart(2, '0')}T${hour}:${minute}:00`
       );
     } catch {
       return undefined;
@@ -48,10 +59,12 @@ export class JdOrderConverter {
   private static parsePhoneTail(phoneStr: string): string | undefined {
     if (!phoneStr) return undefined;
     const match = phoneStr.match(/手机尾号(\d+)/);
-    return match ? match[1] : phoneStr.replace(/手机尾号/, '').trim() || undefined;
+    return match
+      ? match[1]
+      : phoneStr.replace(/手机尾号/, '').trim() || undefined;
   }
 
-  private static extractItems(order: any): OrderItem[] {
+  private static extractItems(order: { productVo?: JdProductVo }): OrderItem[] {
     const items: OrderItem[] = [];
     const skuList = order.productVo?.skuVoList || [];
     for (const sku of skuList) {
@@ -67,8 +80,8 @@ export class JdOrderConverter {
     return items;
   }
 
-  static convert(order: any, syncConfigId?: string): PartialUnifiedOrder {
-    const orderData = order.orderData || order;
+  static convert(order: JdOrder, syncConfigId?: string): PartialUnifiedOrder {
+    const orderData: JdOrderData = order.orderData || order;
     const basicVo = orderData.basicVo || order.basicVo || {};
     const feeVo = orderData.feeVo || order.feeVo || {};
     const productVo = orderData.productVo || order.productVo || {};
@@ -76,16 +89,24 @@ export class JdOrderConverter {
     const userVo = orderData.userVo || order.userVo || {};
     const overviewVo = orderData.overviewVo || order.overviewVo || {};
 
-    const orderId = String(basicVo?.orderId || basicVo?.jdOrderId || order.orderId || '').trim();
+    const orderId = String(
+      basicVo?.orderId || basicVo?.jdOrderId || order.orderId || ''
+    ).trim();
     const storeId = String(basicVo?.stationNo || order.storeId || '').trim();
     if (!orderId) throw new Error('京东订单缺少 orderId');
     if (!storeId) throw new Error('京东订单缺少 storeId');
 
-    const storeName = this.extractStoreName(overviewVo?.orderDescList?.[0]) || order.storeName;
-    const orderAmount = this.extractOrderAmount(overviewVo?.copyInfo) ?? (order.amount ? parseFloat(String(order.amount)) : undefined);
+    const storeName =
+      this.extractStoreName(overviewVo?.orderDescList?.[0] || '') ||
+      order.storeName;
+    const orderAmount =
+      this.extractOrderAmount(overviewVo?.copyInfo || '') ??
+      (order.amount ? parseFloat(String(order.amount)) : undefined);
 
     let orderTime: Date;
-    const parsedTime = this.parseJdTimeFromDesc(overviewVo?.orderDescList?.[1]);
+    const parsedTime = this.parseJdTimeFromDesc(
+      overviewVo?.orderDescList?.[1] || ''
+    );
     if (parsedTime) orderTime = parsedTime;
     else if (order.orderDate) orderTime = new Date(order.orderDate);
     else if (order.createTime) orderTime = new Date(order.createTime);
@@ -97,15 +118,23 @@ export class JdOrderConverter {
 
     const customerPaid = feeVo?.discountedPrice
       ? this.parseAmount(feeVo.discountedPrice)
-      : order.actualAmount ? parseFloat(String(order.actualAmount)) : 0;
+      : order.actualAmount
+        ? parseFloat(String(order.actualAmount))
+        : 0;
     const expectedIncome = feeVo?.estimatedAmount
       ? this.parseAmount(feeVo.estimatedAmount)
-      : order.actualAmount ? parseFloat(String(order.actualAmount)) : 0;
+      : order.actualAmount
+        ? parseFloat(String(order.actualAmount))
+        : 0;
 
     let discountAmount: number | undefined;
-    const activitySubsidy = productVo?.skuFeeVoList?.find((item: any) => item.name === '商家对顾客的活动补贴');
+    const activitySubsidy = productVo?.skuFeeVoList?.find(
+      (item: JdSkuFeeItem) => item.name === '商家对顾客的活动补贴'
+    );
     if (activitySubsidy?.totalCount?.text) {
-      discountAmount = -Math.abs(this.parseAmount(activitySubsidy.totalCount.text));
+      discountAmount = -Math.abs(
+        this.parseAmount(activitySubsidy.totalCount.text)
+      );
     }
 
     const items = this.extractItems({ productVo });
@@ -120,7 +149,7 @@ export class JdOrderConverter {
       orderAmount,
       orderTime,
       deliveryTime,
-      phoneTail: this.parsePhoneTail(userVo?.lastDigit),
+      phoneTail: this.parsePhoneTail(userVo?.lastDigit || ''),
       recipientName: userVo?.userName,
       customerPaid,
       expectedIncome,
@@ -135,7 +164,10 @@ export class JdOrderConverter {
     };
   }
 
-  static convertBatch(orders: any[], syncConfigId?: string): PartialUnifiedOrder[] {
-    return orders.map((o) => this.convert(o, syncConfigId));
+  static convertBatch(
+    orders: JdOrder[],
+    syncConfigId?: string
+  ): PartialUnifiedOrder[] {
+    return orders.map(o => this.convert(o, syncConfigId));
   }
 }

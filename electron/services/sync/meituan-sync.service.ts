@@ -2,8 +2,10 @@ import { BaseSyncService } from './base-sync.service.js';
 import type { IPlaywrightService, IApiClientService } from '../types.js';
 import { MeituanLoginService } from '../login/meituan-login.service.js';
 import { convertToUnified } from './converters/index.js';
-import type { Frame, FrameLocator, Locator, Page } from 'playwright';
+import type { Frame, Page } from 'playwright';
 import dayjs from 'dayjs';
+import { UnifiedOrder } from './converters/unified-order.types.js';
+import { MeituanOrder } from './converters/meituan.types.js';
 
 /**
  * 美团订单同步服务
@@ -11,12 +13,12 @@ import dayjs from 'dayjs';
  */
 export class MeituanSyncService extends BaseSyncService {
   private loginService: MeituanLoginService;
-  private allOrders: any[] = [];
+  private allOrders: MeituanOrder[] = [];
   private requestCount: number = 0;
   private pageNum: number = 1;
   private pageCount: number = 1;
-  private arrowButton: Locator | null = null;
-  private hashframeLocator: FrameLocator | null = null;
+  // private arrowButton: Locator | null = null;
+  // private hashframeLocator: FrameLocator | null = null;
 
   constructor(
     playwrightService: IPlaywrightService,
@@ -24,10 +26,10 @@ export class MeituanSyncService extends BaseSyncService {
   ) {
     super(playwrightService, apiClient, 'meituan');
     this.loginService = new MeituanLoginService(playwrightService);
-    
+
     // 转发登录服务的事件
-    this.loginService.on('status', (data) => this.emit('status', data));
-    this.loginService.on('error', (data) => this.emit('error', data));
+    this.loginService.on('status', data => this.emit('status', data));
+    this.loginService.on('error', data => this.emit('error', data));
     this.pageNum = 1;
   }
 
@@ -54,7 +56,10 @@ export class MeituanSyncService extends BaseSyncService {
   /**
    * 获取订单数据
    */
-  protected async fetchOrders(startDate: string, endDate: string): Promise<any[]> {
+  protected async fetchOrders(
+    startDate: string,
+    endDate: string
+  ): Promise<MeituanOrder[]> {
     this.pageNum = 1;
     this.pageCount = 1;
     const config = this.getPlatformConfig();
@@ -91,11 +96,13 @@ export class MeituanSyncService extends BaseSyncService {
       // 页面中，随机点三次
       for (let n = 0; n <= 3; n++) {
         await page.click('body', {
-          position: { x: Math.random() * 1000 + 200, y: Math.random() * 600 + 200 }, // 随机位置
-          delay: 150 // 慢点击
+          position: {
+            x: Math.random() * 1000 + 200,
+            y: Math.random() * 600 + 200,
+          }, // 随机位置
+          delay: 150, // 慢点击
         });
       }
-      
 
       // 2. 滚动页面（补充人工交互特征）
       await page.mouse.wheel(0, Math.random() * 200 + 100);
@@ -103,17 +110,14 @@ export class MeituanSyncService extends BaseSyncService {
       // const hashframeLocator = page.frameLocator('iframe#hashframe');
       // const startTimeInput = hashframeLocator.locator('input[placeholder="开始时间"]');
 
-      
-
-      
       // console.log(`箭头按钮是否可见：${isExists}`);
       // await this.arrowButton?.waitFor({ state: 'visible', timeout: 20000, onTimeout: () => console.log('arrowButton not found') });
-      
-      if (startDate !== dayjs().format('YYYY-MM-DD')) { 
+
+      if (startDate !== dayjs().format('YYYY-MM-DD')) {
         // 第一步：同步创建 Locator 对象（关键！不连写 fill，仅获取定位器）
         await this.selectSpecifiedDate(page, startDate, endDate);
       }
-      page.waitForTimeout(30000)
+      page.waitForTimeout(30000);
       // 检查是否需要登录
       const currentUrl = page.url();
       if (currentUrl.includes('/login')) {
@@ -132,11 +136,11 @@ export class MeituanSyncService extends BaseSyncService {
         platform: this.platform,
         message: '等待订单数据加载，监听订单列表接口...',
       });
-      
+
       // 增加等待时间，确保能够监听到订单列表接口的响应
       // 先等待 5 秒，确保页面加载和 API 调用完成
       await page.waitForTimeout(5000);
-      
+
       // 检查是否获取到订单数据
       if (this.allOrders.length === 0) {
         console.log('[meituan] 未获取到订单数据，再等待 3 秒...');
@@ -176,17 +180,22 @@ export class MeituanSyncService extends BaseSyncService {
     }
   }
   /** 格式化为统一格式并精简 orderData 以减小上传体积 */
-  protected async formatOrders(orders: any[], _date: string): Promise<any[]> {
-    console.log(`[meituan] formatOrders 进入，输入 orders.length=${orders.length}`);
-    const list: any[] = [];
+  protected async formatOrders(orders: MeituanOrder[]): Promise<UnifiedOrder[]> {
+    console.log(
+      `[meituan] formatOrders 进入，输入 orders.length=${orders.length}`
+    );
+    const list: UnifiedOrder[] = [];
     for (const order of orders) {
       try {
         const [unified] = convertToUnified('meituan', [order], 'upload');
-        if (unified) list.push(unified);
-      } catch (err) {
+        if (unified) list.push(unified as UnifiedOrder);
+      } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : '未知错误';
         console.error(`[meituan] formatOrders 单条失败:`, msg);
-        this.emit('error', { platform: this.platform, error: `订单格式化失败: ${msg}` });
+        this.emit('error', {
+          platform: this.platform,
+          error: `订单格式化失败: ${msg}`,
+        });
       }
     }
     console.log(`[meituan] formatOrders 完成，输出 list.length=${list.length}`);
@@ -197,12 +206,10 @@ export class MeituanSyncService extends BaseSyncService {
    * 设置API响应拦截器
    */
   private setupResponseInterceptor(page: Page): void {
-    page.on('response', async (response) => {
+    page.on('response', async response => {
       const url = response.url();
       // 拦截订单列表API
-      if (
-        url.includes('/gw/api/unified/r/order/list/page/history')
-      ) {
+      if (url.includes('/gw/api/unified/r/order/list/page/history')) {
         try {
           const contentType = response.headers()['content-type'] || '';
           if (!contentType.includes('json')) {
@@ -220,8 +227,7 @@ export class MeituanSyncService extends BaseSyncService {
           }
 
           // 提取订单数据（兼容多种响应结构）
-          const orders =
-            data?.data?.orderList || [];
+          const orders = data?.data?.orderList || [];
           this.pageCount = data?.data?.pageInfo?.pageCount || this.pageCount;
           this.pageNum = data?.data?.pageInfo?.pageNum || this.pageNum;
 
@@ -343,7 +349,12 @@ export class MeituanSyncService extends BaseSyncService {
   //   }
   // }
 
-  private parseTargetDate(dateStr: string): { year: number; month: number; cnMonth: string; day: number; } {
+  private parseTargetDate(dateStr: string): {
+    year: number;
+    month: number;
+    cnMonth: string;
+    day: number;
+  } {
     // 校验日期格式
     const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
     if (!dateRegex.test(dateStr)) {
@@ -353,40 +364,66 @@ export class MeituanSyncService extends BaseSyncService {
     // 拆分年/月/日
     const [year, month, day] = dateStr.split('-').map(Number);
     // 中文月份映射（适配RooUI的“一月”“二月”）
-    const cnMonthMap = ['一月', '二月', '三月', '四月', '五月', '六月',
-                        '七月', '八月', '九月', '十月', '十一月', '十二月'];
-    
+    const cnMonthMap = [
+      '一月',
+      '二月',
+      '三月',
+      '四月',
+      '五月',
+      '六月',
+      '七月',
+      '八月',
+      '九月',
+      '十月',
+      '十一月',
+      '十二月',
+    ];
+
     return {
       year,
       month,
       cnMonth: cnMonthMap[month - 1], // 数字月转中文月（1→一月）
-      day
+      day,
     };
   }
 
   private async selectSpecifiedDate(
     page: Page,
     startDate: string,
-    endDate: string,
+    endDate: string
   ): Promise<void> {
     const start = this.parseTargetDate(startDate);
     const end = this.parseTargetDate(endDate);
 
     // 等待 iframe 加载完成
-    const iframe = await page.waitForSelector('iframe#hashframe', { state: 'attached' });
+    const iframe = await page.waitForSelector('iframe#hashframe', {
+      state: 'attached',
+    });
     const frame = await iframe.contentFrame();
     if (!frame) throw new Error('无法获取 iframe 的 contentFrame');
     console.log(iframe, '找到iframe了');
     // 1. 点击开始时间输入框
-    const startInput = await frame.waitForSelector('input[placeholder="开始时间"]', { state: 'visible' });
+    const startInput = await frame.waitForSelector(
+      'input[placeholder="开始时间"]',
+      { state: 'visible' }
+    );
     console.log(startInput, '找到开始时间输入框了');
     await startInput.click();
 
     // 2. 选择开始日期
-    await this.pickDateInPicker(page, frame, start.year, start.cnMonth, start.day);
+    await this.pickDateInPicker(
+      page,
+      frame,
+      start.year,
+      start.cnMonth,
+      start.day
+    );
 
     // 3. 点击结束时间输入框
-    const endInput = await frame.waitForSelector('input[placeholder="结束时间"]', { state: 'visible' });
+    const endInput = await frame.waitForSelector(
+      'input[placeholder="结束时间"]',
+      { state: 'visible' }
+    );
     await endInput.click();
 
     // 4. 选择结束日期
@@ -397,7 +434,9 @@ export class MeituanSyncService extends BaseSyncService {
       (await frame.$('input[placeholder="开始时间"]'))!.inputValue(),
       (await frame.$('input[placeholder="结束时间"]'))!.inputValue(),
     ]);
-    console.log(`🔍 验证结果：开始时间输入框：${startVal}，结束时间输入框：${endVal}`);
+    console.log(
+      `🔍 验证结果：开始时间输入框：${startVal}，结束时间输入框：${endVal}`
+    );
     this.emit('status', {
       platform: this.platform,
       message: `🔍 验证结果：开始时间输入框：${startVal}，结束时间输入框：${endVal}`,
@@ -413,59 +452,81 @@ export class MeituanSyncService extends BaseSyncService {
     frame: Frame,
     targetYear: number,
     targetCnMonth: string,
-    targetDay: number,
+    targetDay: number
   ): Promise<void> {
     // 辅助函数：尝试在 frame 或 page 中查找元素
     const tryFindElement = async (selector: string, options: any = {}) => {
       try {
         return await frame.waitForSelector(selector, options);
       } catch (error) {
-        console.log(`Frame 中未找到 ${selector}，尝试在页面中查找:`, error.message);
+        console.log(
+          `Frame 中未找到 ${selector}，尝试在页面中查找:`,
+          (error as Error).message
+        );
         return await page.waitForSelector(selector, options);
       }
     };
 
     // 等待日期弹层出现
-    const datePicker = await tryFindElement('div.roo-datepicker', { state: 'visible' });
+    const datePicker = await tryFindElement('div.roo-datepicker', {
+      state: 'visible',
+    });
     console.log(datePicker, '日期弹层出现了');
     // 1. 切到年份选择
     // 1. 获取年引发器并点击（div.action-select 下第一个 a 标签）
     let yearTrigger = null;
     try {
       // 首先尝试在 frame 中查找
-      yearTrigger = frame.locator('.roo-datepicker').first()
-        .locator('.roo-datepicker-days .action-select a').first();
+      yearTrigger = frame
+        .locator('.roo-datepicker')
+        .first()
+        .locator('.roo-datepicker-days .action-select a')
+        .first();
       await yearTrigger.waitFor({ state: 'visible' });
       console.log('在 frame 中找到年份选择器');
     } catch (error) {
       // 如果 frame 中找不到，尝试在 page 中查找
-      console.log('Frame 中未找到年份选择器，尝试在页面中查找:', error.message);
-      yearTrigger = page.locator('.roo-datepicker').first()
-        .locator('.roo-datepicker-days .action-select a').first();
+      console.log('Frame 中未找到年份选择器，尝试在页面中查找:', (error as Error).message);
+      yearTrigger = page
+        .locator('.roo-datepicker')
+        .first()
+        .locator('.roo-datepicker-days .action-select a')
+        .first();
       await yearTrigger.waitFor({ state: 'visible' });
       console.log('在页面中找到年份选择器');
     }
     await yearTrigger.click();
-    
+
     console.log(yearTrigger, '找到年份选择器了');
 
     await tryFindElement('div.roo-datepicker-years', { state: 'visible' });
     console.log('年份选择器出现了');
     // 2. 选年份
-    const yearBtn = await tryFindElement(`div.roo-datepicker-years a:text("${targetYear}")`, { state: 'visible' });
+    const yearBtn = await tryFindElement(
+      `div.roo-datepicker-years a:text("${targetYear}")`,
+      { state: 'visible' }
+    );
     await yearBtn.click();
     console.log(yearBtn, '点击了年份');
     // 3. 等待并切到月份选择
-    const monthPicker = await tryFindElement('div.roo-datepicker-months', { state: 'visible' });
+    const monthPicker = await tryFindElement('div.roo-datepicker-months', {
+      state: 'visible',
+    });
     console.log(monthPicker, '月份选择器出现了');
     // 4. 选月份
-    const monthBtn = await tryFindElement(`div.roo-datepicker-months a:text("${targetCnMonth}")`, { state: 'visible' });
+    const monthBtn = await tryFindElement(
+      `div.roo-datepicker-months a:text("${targetCnMonth}")`,
+      { state: 'visible' }
+    );
     console.log(monthBtn, '点击了月份');
     await monthBtn.click();
     console.log('点击了月份');
 
     // 4. 等待日期面板出现
-    const dayPicker = await tryFindElement('div.roo-datepicker-days[style*="display: block"]', { state: 'visible' });
+    const dayPicker = await tryFindElement(
+      'div.roo-datepicker-days[style*="display: block"]',
+      { state: 'visible' }
+    );
     console.log(dayPicker, '日期选择器出现了');
     // 5. 选具体日期（排除禁用、上月、下月残留）
     const daySelector = `div.roo-datepicker-days td:not(.disabled):not(.old):not(.new) a:text("${targetDay}")`;
@@ -477,12 +538,14 @@ export class MeituanSyncService extends BaseSyncService {
     try {
       await frame.waitForSelector('div.roo-datepicker', { state: 'hidden' });
     } catch (error) {
-      console.log('Frame 中未找到隐藏的日期选择器，尝试在页面中查找:', error.message);
+      console.log(
+        'Frame 中未找到隐藏的日期选择器，尝试在页面中查找:',
+        (error as Error).message
+      );
       await page.waitForSelector('div.roo-datepicker', { state: 'hidden' });
     }
     console.log('日期选择器关闭了');
   }
-
 
   // private async selectSpecifiedDate(
   //   page: Page,
@@ -518,7 +581,7 @@ export class MeituanSyncService extends BaseSyncService {
   //     // 4. 返回激活的日期面板
   //     return daysPanel;
   //   };
-  
+
   //   const startPanel = await switchToMonthAndBackToDays(start.year, start.cnMonth);
   // // 定位开始日期：非禁用 + 非上月/下月残留日期 + 日期数字匹配
   //   const startDay = startPanel.locator(
@@ -611,10 +674,10 @@ export class MeituanSyncService extends BaseSyncService {
   /**
    * 订单去重
    */
-  private deduplicateOrders(orders: any[]): any[] {
+  private deduplicateOrders(orders: MeituanOrder[]): MeituanOrder[] {
     const seen = new Set<string>();
 
-    return orders.filter((order) => {
+    return orders.filter(order => {
       // 提取订单ID（支持多种结构）
       const orderId =
         order.orderInfo?.unifiedOrderInfo?.wmOrderViewId ||

@@ -12,6 +12,7 @@
 ```
 
 被锁定的文件是：
+
 - **Cookies** - Chrome 的 Cookie 数据库（SQLite）
 - **Cookies-journal** - SQLite 的日志文件
 
@@ -22,6 +23,7 @@
 即使调用了 `context.close()` 和 `killBrowserProcesses()`，Chrome 的某些后台进程可能仍在运行。
 
 **原因**：
+
 - Chrome 是**多进程架构**（主进程 + 渲染进程 + GPU 进程 + 网络进程等）
 - 关闭 context 后，主进程可能关闭了，但子进程可能还在运行
 - Playwright 的 persistent context 会保持后台进程活跃
@@ -31,6 +33,7 @@
 Windows 系统对文件锁定非常严格，即使进程已关闭，文件句柄可能需要额外时间才能释放。
 
 **SQLite 文件特性**：
+
 - **Cookies** 文件是一个 SQLite 数据库
 - **Cookies-journal** 是 SQLite 的事务日志文件
 - SQLite 在打开数据库时会对文件加锁，防止并发访问
@@ -44,21 +47,22 @@ Windows 系统对文件锁定非常严格，即使进程已关闭，文件句柄
 // eleme-login.service.ts - checkLoginStatus 方法
 async checkLoginStatus(platform: Platform, shopId?: string): Promise<boolean> {
   // ...
-  
+
   // ❌ 问题：获取 persistent context，这个 context 会一直存在
   const context = await this.playwrightService.getContext(platform, true);
   const page = await context.newPage();
-  
+
   // ... 检查逻辑 ...
-  
+
   // ✅ 虽然关闭了 page，但 context 仍然活跃！
   await page.close();
-  
+
   // ❌ context 没有关闭，Chrome 进程可能仍在运行
 }
 ```
 
 **问题分析**：
+
 1. `getContext()` 返回一个 **persistent context**（持久化上下文）
 2. 这个 context 会被缓存在 `PlaywrightService.contexts` Map 中
 3. 即使关闭了 page，context 本身仍然活跃，Chrome 进程仍在运行
@@ -73,10 +77,10 @@ async checkLoginStatus(platform: Platform, shopId?: string): Promise<boolean> {
 async logout(platform: Platform): Promise<boolean> {
   // 1. 关闭 context
   await this.playwrightService.closeContext(platform);
-  
+
   // 2. 等待 2 秒
   await new Promise(resolve => setTimeout(resolve, 2000));
-  
+
   // 3. 删除数据目录
   await this.playwrightService.deleteUserDataDir(platform);
 }
@@ -85,19 +89,20 @@ async logout(platform: Platform): Promise<boolean> {
 async deleteUserDataDir(platform: Platform): Promise<void> {
   // 1. 再次关闭 context
   await this.closeContext(platform);
-  
+
   // 2. 强制终止进程
   await this.killBrowserProcesses(platform);
-  
+
   // 3. 等待 3 秒
   await new Promise(resolve => setTimeout(resolve, 3000));
-  
+
   // 4. 尝试删除（有重试机制，最多 10 次，每次等待 3 秒）
   // ...
 }
 ```
 
 **总等待时间**：
+
 - logout 等待：2 秒
 - deleteUserDataDir 等待：3 秒
 - 重试等待（如果失败）：3 秒 × 10 次 = 30 秒
@@ -150,7 +155,7 @@ async deleteUserDataDir(platform: Platform): Promise<void> {
 private async killBrowserProcesses(platform: Platform): Promise<void> {
   // 方法1：PowerShell 查找并终止包含用户数据目录的进程
   const psCommand = `powershell -Command "$processes = Get-WmiObject Win32_Process | Where-Object {$_.CommandLine -like '*${userDataDir}*' -or ($_.CommandLine -like '*chrome.exe*' -and $_.CommandLine -like '*playwright*')}; if ($processes) { $processes | ForEach-Object { Stop-Process -Id $_.ProcessId -Force } }"`;
-  
+
   // 方法2：taskkill 终止所有 chrome.exe
   await execAsync('taskkill /F /IM chrome.exe /T 2>nul');
 }
@@ -184,10 +189,12 @@ private async killBrowserProcesses(platform: Platform): Promise<void> {
 ```
 
 这说明：
+
 1. PowerShell 命令没有找到匹配的进程
 2. `taskkill` 命令已执行，但不确定是否成功终止
 
 **可能的情况**：
+
 - ✅ Chrome 进程已被终止
 - ❌ 但文件锁还没有被操作系统释放
 
@@ -216,10 +223,10 @@ const waitTime = 5000; // 从 3000 增加到 5000
 private async killBrowserProcesses(platform: Platform): Promise<void> {
   // 1. 先尝试优雅关闭（通过 context.close()）
   // 这一步已经在 closeContext 中完成
-  
+
   // 2. 等待一段时间让进程自然退出
   await new Promise(resolve => setTimeout(resolve, 2000));
-  
+
   // 3. 使用更激进的方式终止进程
   if (process.platform === 'win32') {
     // 方法1：终止所有 chrome.exe 进程（包括子进程）
@@ -229,14 +236,14 @@ private async killBrowserProcesses(platform: Platform): Promise<void> {
     } catch (error) {
       // 忽略错误
     }
-    
+
     // 方法2：终止所有 chromium 相关进程
     try {
       await execAsync('taskkill /F /FI "IMAGENAME eq chrome.exe" /T', { timeout: 10000 });
     } catch (error) {
       // 忽略错误
     }
-    
+
     // 等待更长时间让 Windows 释放文件锁
     await new Promise(resolve => setTimeout(resolve, 3000));
   }
@@ -257,10 +264,10 @@ private async killBrowserProcesses(platform: Platform): Promise<void> {
 async checkLoginStatus(platform: Platform, shopId?: string): Promise<boolean> {
   try {
     // ... 前置检查 ...
-    
+
     // ❌ 旧方式：获取持久化 context（会一直保持活跃）
     // const context = await this.playwrightService.getContext(platform, true);
-    
+
     // ✅ 新方式：创建临时 context（用完即关闭）
     const { chromium } = await import('playwright');
     const userDataDir = await this.playwrightService.getUserDataDir(platform);
@@ -268,16 +275,16 @@ async checkLoginStatus(platform: Platform, shopId?: string): Promise<boolean> {
       headless: true,
       // ... 其他配置 ...
     });
-    
+
     const page = await browser.newPage();
-    
+
     // ... 检查逻辑 ...
-    
+
     await page.close();
-    
+
     // ✅ 关键：立即关闭 browser（释放资源）
     await browser.close();
-    
+
     return loginCheck;
   } catch (error) {
     // ...
@@ -286,11 +293,13 @@ async checkLoginStatus(platform: Platform, shopId?: string): Promise<boolean> {
 ```
 
 **优点**：
+
 - ✅ 检查完成后立即关闭 browser，不会保持进程
 - ✅ 彻底解决文件锁定问题
 - ✅ 不影响其他功能
 
 **缺点**：
+
 - ⚠️ 每次检查都需要启动和关闭 browser，可能稍慢
 - ⚠️ 需要修改更多代码
 
@@ -303,18 +312,18 @@ async logout(platform: Platform): Promise<boolean> {
   try {
     // 1. 关闭 context
     await this.playwrightService.closeContext(platform);
-    
+
     // 2. 标记为"待删除"，而不是立即删除
     // 下次启动应用时再删除
     const userDataDir = await this.playwrightService.getUserDataDir(platform);
     const pendingDeleteFile = path.join(userDataDir, '.pending-delete');
     await fs.writeFile(pendingDeleteFile, '');
-    
+
     this.emit('status', {
       platform,
       message: `${platform} 登录状态已清空（数据将在下次启动时删除）`,
     });
-    
+
     return true;
   } catch (error) {
     // ...
@@ -363,6 +372,7 @@ await new Promise(resolve => setTimeout(resolve, 5000)); // 新增：等待 5 �
 4. **观察终端输出**
 
 **预期结果**：
+
 - ✅ 数据目录成功删除
 - ✅ 没有提示"请手动删除目录"
 
@@ -379,6 +389,7 @@ await new Promise(resolve => setTimeout(resolve, 5000)); // 新增：等待 5 �
 **3. 查看终端输出**
 
 关注以下日志：
+
 ```
 [eleme] 浏览器上下文已完全关闭
 [eleme] 已强制终止所有 chrome.exe 进程
@@ -399,6 +410,7 @@ await new Promise(resolve => setTimeout(resolve, 5000)); // 新增：等待 5 �
 **答案**：❌ 不是文件权限问题，✅ 是文件被占用（文件锁定）
 
 **证据**：
+
 1. 错误代码是 `EBUSY`、`EPERM`（文件被占用），而不是 `EACCES`（权限不足）
 2. 终端输出明确显示：`找到 2 个被锁定的文件`
 3. 文件是 `Cookies` 和 `Cookies-journal`，这是 Chrome 的 SQLite 数据库

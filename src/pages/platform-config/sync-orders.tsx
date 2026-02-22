@@ -67,10 +67,14 @@ const SyncOrdersPage = () => {
   const [form] = Form.useForm();
   const { theme } = useTheme();
   const [loading, setLoading] = useState(false);
-  const [platformConfigs, setPlatformConfigs] = useState<PlatformConfigInfo[]>([]);
+  const [platformConfigs, setPlatformConfigs] = useState<PlatformConfigInfo[]>(
+    []
+  );
   const [loadingConfigs, setLoadingConfigs] = useState(false);
   const [syncTasks, setSyncTasks] = useState<SyncTask[]>([]);
-  const [selectedPlatform, setSelectedPlatform] = useState<PlatformType | undefined>();
+  const [selectedPlatform, setSelectedPlatform] = useState<
+    PlatformType | undefined
+  >();
 
   // 获取平台配置列表
   const fetchPlatformConfigs = async () => {
@@ -80,7 +84,7 @@ const SyncOrdersPage = () => {
       if (response.success && response.data) {
         setPlatformConfigs(response.data);
         // 默认选择第一个有配置的平台
-        const firstWithConfig = response.data.find((config) => config.hasConfig);
+        const firstWithConfig = response.data.find(config => config.hasConfig);
         if (firstWithConfig) {
           setSelectedPlatform(firstWithConfig.platform);
           form.setFieldsValue({ platform: firstWithConfig.platform });
@@ -108,7 +112,12 @@ const SyncOrdersPage = () => {
     dateRange: [Dayjs, Dayjs];
     configName?: string;
   }) => {
-    if (!values.platform || !values.dateRange || !values.dateRange[0] || !values.dateRange[1]) {
+    if (
+      !values.platform ||
+      !values.dateRange ||
+      !values.dateRange[0] ||
+      !values.dateRange[1]
+    ) {
       message.warning('请选择平台和日期范围');
       return;
     }
@@ -117,7 +126,9 @@ const SyncOrdersPage = () => {
     const endDate = values.dateRange[1].format('YYYY-MM-DD');
 
     // 检查选中的平台是否有配置
-    const platformConfig = platformConfigs.find((config) => config.platform === values.platform);
+    const platformConfig = platformConfigs.find(
+      config => config.platform === values.platform
+    );
     if (!platformConfig || !platformConfig.hasConfig) {
       message.error(`请先配置${platformInfo[values.platform].label}平台的参数`);
       return;
@@ -133,14 +144,16 @@ const SyncOrdersPage = () => {
       status: 'pending',
     };
 
-    setSyncTasks((prev) => [newTask, ...prev]);
+    setSyncTasks(prev => [newTask, ...prev]);
     setLoading(true);
 
     try {
       // 更新任务状态为同步中
-      setSyncTasks((prev) =>
-        prev.map((task) =>
-          task.id === taskId ? { ...task, status: 'syncing', progress: 0 } : task
+      setSyncTasks(prev =>
+        prev.map(task =>
+          task.id === taskId
+            ? { ...task, status: 'syncing', progress: 0 }
+            : task
         )
       );
 
@@ -154,8 +167,8 @@ const SyncOrdersPage = () => {
       const response = await syncService.syncOrders(params);
 
       if (response.success) {
-        setSyncTasks((prev) =>
-          prev.map((task) =>
+        setSyncTasks(prev =>
+          prev.map(task =>
             task.id === taskId
               ? {
                   ...task,
@@ -175,13 +188,14 @@ const SyncOrdersPage = () => {
       }
     } catch (error: any) {
       console.error('同步失败:', error);
-      setSyncTasks((prev) =>
-        prev.map((task) =>
+      setSyncTasks(prev =>
+        prev.map(task =>
           task.id === taskId
             ? {
                 ...task,
                 status: 'failed',
-                message: error.message || '同步失败，请检查网络连接或联系管理员',
+                message:
+                  error.message || '同步失败，请检查网络连接或联系管理员',
               }
             : task
         )
@@ -204,7 +218,9 @@ const SyncOrdersPage = () => {
         return (
           <Space>
             <span style={{ fontSize: 18 }}>{info.icon}</span>
-            <span style={{ color: info.color, fontWeight: 500 }}>{info.label}</span>
+            <span style={{ color: info.color, fontWeight: 500 }}>
+              {info.label}
+            </span>
           </Space>
         );
       },
@@ -225,10 +241,26 @@ const SyncOrdersPage = () => {
       width: 120,
       render: (status: SyncTask['status']) => {
         const statusMap = {
-          pending: { color: 'default', text: '等待中', icon: <InfoCircleOutlined /> },
-          syncing: { color: 'processing', text: '同步中', icon: <SyncOutlined spin /> },
-          success: { color: 'success', text: '成功', icon: <CheckCircleOutlined /> },
-          failed: { color: 'error', text: '失败', icon: <CloseCircleOutlined /> },
+          pending: {
+            color: 'default',
+            text: '等待中',
+            icon: <InfoCircleOutlined />,
+          },
+          syncing: {
+            color: 'processing',
+            text: '同步中',
+            icon: <SyncOutlined spin />,
+          },
+          success: {
+            color: 'success',
+            text: '成功',
+            icon: <CheckCircleOutlined />,
+          },
+          failed: {
+            color: 'error',
+            text: '失败',
+            icon: <CloseCircleOutlined />,
+          },
         };
         const statusInfo = statusMap[status];
         return (
@@ -260,9 +292,12 @@ const SyncOrdersPage = () => {
           return (
             <Text type="success">
               成功同步 {record.result.totalSynced} 条订单
-              {record.result.failedCount !== undefined && record.result.failedCount > 0 && (
-                <Text type="danger">，失败 {record.result.failedCount} 条</Text>
-              )}
+              {record.result.failedCount !== undefined &&
+                record.result.failedCount > 0 && (
+                  <Text type="danger">
+                    ，失败 {record.result.failedCount} 条
+                  </Text>
+                )}
             </Text>
           );
         }
@@ -316,16 +351,18 @@ const SyncOrdersPage = () => {
               <Select
                 placeholder="选择要同步的平台"
                 size="large"
-                onChange={(value) => setSelectedPlatform(value)}
+                onChange={value => setSelectedPlatform(value)}
                 style={{ width: '100%' }}
               >
-                {platformConfigs.map((config) => {
+                {platformConfigs.map(config => {
                   const info = platformInfo[config.platform];
                   return (
                     <Option key={config.platform} value={config.platform}>
                       <Space>
                         <span style={{ fontSize: 18 }}>{info.icon}</span>
-                        <span style={{ color: info.color, fontWeight: 500 }}>{info.label}</span>
+                        <span style={{ color: info.color, fontWeight: 500 }}>
+                          {info.label}
+                        </span>
                         {!config.hasConfig && (
                           <Tag color="warning" size="small">
                             未配置
@@ -333,7 +370,10 @@ const SyncOrdersPage = () => {
                         )}
                         {config.hasConfig && config.lastSyncTime && (
                           <Text type="secondary" style={{ fontSize: 12 }}>
-                            最后同步: {dayjs(config.lastSyncTime).format('YYYY-MM-DD HH:mm')}
+                            最后同步:{' '}
+                            {dayjs(config.lastSyncTime).format(
+                              'YYYY-MM-DD HH:mm'
+                            )}
                           </Text>
                         )}
                       </Space>
@@ -352,7 +392,7 @@ const SyncOrdersPage = () => {
                 size="large"
                 style={{ width: '100%' }}
                 format="YYYY-MM-DD"
-                disabledDate={(current) => {
+                disabledDate={current => {
                   // 不能选择未来日期
                   return current && current > dayjs().endOf('day');
                 }}
@@ -372,8 +412,11 @@ const SyncOrdersPage = () => {
                   style={{ width: '100%' }}
                 >
                   {platformConfigs
-                    .filter((config) => config.platform === selectedPlatform && config.hasConfig)
-                    .map((config) => (
+                    .filter(
+                      config =>
+                        config.platform === selectedPlatform && config.hasConfig
+                    )
+                    .map(config => (
                       <Option key={config.configName} value={config.configName}>
                         {config.configName}
                       </Option>
@@ -392,7 +435,9 @@ const SyncOrdersPage = () => {
                 block
                 disabled={
                   selectedPlatform
-                    ? !platformConfigs.find((c) => c.platform === selectedPlatform)?.hasConfig
+                    ? !platformConfigs.find(
+                        c => c.platform === selectedPlatform
+                      )?.hasConfig
                     : false
                 }
                 style={{
@@ -436,4 +481,3 @@ const SyncOrdersPage = () => {
 };
 
 export default SyncOrdersPage;
-

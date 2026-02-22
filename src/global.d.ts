@@ -5,7 +5,7 @@ interface ElectronAPI {
   playwright?: {
     // 初始化
     initialize: () => Promise<{ success: boolean; error?: string }>;
-    
+
     // 登录相关
     login: (options: {
       platform: 'eleme' | 'meituan' | 'jd';
@@ -15,9 +15,16 @@ interface ElectronAPI {
       mobile?: string; // 短信验证码登录时必填
       code?: string; // 短信验证码登录时必填
     }) => Promise<{ success: boolean }>;
-    checkLogin: (platform: 'eleme' | 'meituan' | 'jd') => Promise<{ isLoggedIn: boolean }>;
-    sendCode: (platform: 'eleme' | 'meituan' | 'jd', mobile: string) => Promise<{ success: boolean }>;
-    logout: (platform: 'eleme' | 'meituan' | 'jd') => Promise<{ success: boolean; error?: string }>;
+    checkLogin: (
+      platform: 'eleme' | 'meituan' | 'jd'
+    ) => Promise<{ isLoggedIn: boolean }>;
+    sendCode: (
+      platform: 'eleme' | 'meituan' | 'jd',
+      mobile: string
+    ) => Promise<{ success: boolean }>;
+    logout: (
+      platform: 'eleme' | 'meituan' | 'jd'
+    ) => Promise<{ success: boolean; error?: string }>;
     checkPlatformCookies: (platform: 'eleme' | 'meituan' | 'jd') => Promise<{
       success: boolean;
       userDataDir?: string;
@@ -39,7 +46,7 @@ interface ElectronAPI {
       }>;
       error?: string;
     }>;
-    
+
     // 同步相关
     syncOrders: (options: {
       platform: 'eleme' | 'meituan' | 'jd';
@@ -72,8 +79,20 @@ interface ElectronAPI {
       platform: 'eleme' | 'meituan' | 'jd';
       timestamp: string;
     }>;
-    checkSyncLogin: (platform: 'eleme' | 'meituan' | 'jd') => Promise<{ isLoggedIn: boolean }>;
-    getJdOrderCurl: (options?: { date?: string; stationNo?: string; pageNo?: number; pageSize?: number }) => Promise<{ success: boolean; curl?: string; error?: string; cookieCount?: number }>;
+    checkSyncLogin: (
+      platform: 'eleme' | 'meituan' | 'jd'
+    ) => Promise<{ isLoggedIn: boolean }>;
+    getJdOrderCurl: (options?: {
+      date?: string;
+      stationNo?: string;
+      pageNo?: number;
+      pageSize?: number;
+    }) => Promise<{
+      success: boolean;
+      curl?: string;
+      error?: string;
+      cookieCount?: number;
+    }>;
     getJdStationNo: () => Promise<string | undefined>;
     setJdStationNo: (stationNo: string) => Promise<{ success: boolean }>;
 
@@ -87,21 +106,48 @@ interface ElectronAPI {
       lastResult: Record<string, any> | null;
       includeJd?: boolean;
     } | null>;
-    schedulerSetConfig: (config: { time?: string; enabled?: boolean; includeJd?: boolean }) => Promise<{ success: boolean; error?: string }>;
-    schedulerRunNow: () => Promise<{ success: boolean; results: Record<string, any> }>;
-    
+    schedulerSetConfig: (config: {
+      time?: string;
+      enabled?: boolean;
+      includeJd?: boolean;
+    }) => Promise<{ success: boolean; error?: string }>;
+    schedulerRunNow: () => Promise<{
+      success: boolean;
+      results: Record<string, any>;
+    }>;
+
     // 登录事件监听
-    onLoginStatus: (callback: (data: { platform: 'eleme' | 'meituan' | 'jd'; message: string }) => void) => void;
-    onLoginError: (callback: (data: { platform: 'eleme' | 'meituan' | 'jd'; error: string }) => void) => void;
-    
+    onLoginStatus: (
+      callback: (data: {
+        platform: 'eleme' | 'meituan' | 'jd';
+        message: string;
+      }) => void
+    ) => void;
+    onLoginError: (
+      callback: (data: {
+        platform: 'eleme' | 'meituan' | 'jd';
+        error: string;
+      }) => void
+    ) => void;
+
     // 同步事件监听
-    onSyncStatus: (callback: (data: { platform: 'eleme' | 'meituan' | 'jd'; message: string }) => void) => void;
-    onSyncError: (callback: (data: { platform: 'eleme' | 'meituan' | 'jd'; error: string }) => void) => void;
-    
+    onSyncStatus: (
+      callback: (data: {
+        platform: 'eleme' | 'meituan' | 'jd';
+        message: string;
+      }) => void
+    ) => void;
+    onSyncError: (
+      callback: (data: {
+        platform: 'eleme' | 'meituan' | 'jd';
+        error: string;
+      }) => void
+    ) => void;
+
     // 移除登录事件监听
     removeLoginStatusListener: (callback: (data: any) => void) => void;
     removeLoginErrorListener: (callback: (data: any) => void) => void;
-    
+
     // 移除同步事件监听
     removeSyncStatusListener: (callback: (data: any) => void) => void;
     removeSyncErrorListener: (callback: (data: any) => void) => void;

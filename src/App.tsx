@@ -1,30 +1,51 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { Layout, Menu, ConfigProvider, message } from "antd";
-import { PieChartOutlined, TableOutlined, SettingOutlined, ShopOutlined, UploadOutlined, HomeOutlined, ShoppingCartOutlined, RobotOutlined, ApiOutlined, BarChartOutlined, LoginOutlined, SyncOutlined, SafetyOutlined } from "@ant-design/icons";
-import { useEffect, useState } from "react";
-import Settings from "./pages/settings";
-import SalesList from "./pages/sales";
-import Analytics from "./pages/analytics/overview";
-import StoreDaily from "./pages/analytics/store-daily";
-import ProductAnalysis from "./pages/analytics/product-analysis";
-import DataImport from "./pages/data-import";
-import DataImport2 from "./pages/data-import-2";
-import StoreManagement from "./pages/store";
-import SmartManager from "./pages/smart-manager";
-import PlatformConfig from "./pages/platform-config";
-import OrderAnalysis from "./pages/analytics/order-analysis";
-import OrderSyncPage from "./pages/order-sync";
-import LoginPage from "./pages/auth/login";
-import RegisterPage from "./pages/auth/register";
-import PlatformLoginPage from "./pages/auth/platform-login";
-import Logo from "./components/Logo";
-import NotificationBell from "./components/NotificationBell";
-import ThemeSwitcher from "./components/ThemeSwitcher";
-import UserAvatar from "./components/UserAvatar";
-import { ThemeProvider, useTheme } from "./contexts/ThemeContext";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
+import { Layout, Menu, ConfigProvider, message } from 'antd';
+import {
+  PieChartOutlined,
+  TableOutlined,
+  SettingOutlined,
+  ShopOutlined,
+  UploadOutlined,
+  HomeOutlined,
+  ShoppingCartOutlined,
+  RobotOutlined,
+  ApiOutlined,
+  BarChartOutlined,
+  LoginOutlined,
+  SyncOutlined,
+  SafetyOutlined,
+} from '@ant-design/icons';
+import { useEffect, useState } from 'react';
+import Settings from './pages/settings';
+import SalesList from './pages/sales';
+import Analytics from './pages/analytics/overview';
+import StoreDaily from './pages/analytics/store-daily';
+import ProductAnalysis from './pages/analytics/product-analysis';
+import DataImport from './pages/data-import';
+import DataImport2 from './pages/data-import-2';
+import StoreManagement from './pages/store';
+import SmartManager from './pages/smart-manager';
+import PlatformConfig from './pages/platform-config';
+import OrderAnalysis from './pages/analytics/order-analysis';
+import OrderSyncPage from './pages/order-sync';
+import LoginPage from './pages/auth/login';
+import RegisterPage from './pages/auth/register';
+import PlatformLoginPage from './pages/auth/platform-login';
+import Logo from './components/Logo';
+import NotificationBell from './components/NotificationBell';
+import ThemeSwitcher from './components/ThemeSwitcher';
+import UserAvatar from './components/UserAvatar';
+import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import zhCN from 'antd/lib/locale/zh_CN';
 
-import './App.css'
+import './App.css';
 const { Header, Content, Sider } = Layout;
 
 // 配置全局 message 设置
@@ -114,9 +135,12 @@ function AppMenu() {
   useEffect(() => {
     const path = location.pathname;
     // 按 key 长度降序排序，优先匹配更长的路径（如 /analytics/store-daily 优先于 /analytics）
-    const sortedItems = [...menuItems].sort((a, b) => b.key.length - a.key.length);
+    const sortedItems = [...menuItems].sort(
+      (a, b) => b.key.length - a.key.length
+    );
     // 找到匹配的菜单项
-    const matchedKey = sortedItems.find(item => path.startsWith(item.key))?.key || path;
+    const matchedKey =
+      sortedItems.find(item => path.startsWith(item.key))?.key || path;
     setSelectedKeys([matchedKey]);
   }, [location.pathname]);
 
@@ -127,7 +151,7 @@ function AppMenu() {
   };
 
   const { theme } = useTheme();
-  
+
   return (
     <Menu
       theme={theme.name === 'dark' ? 'dark' : 'light'}
@@ -143,13 +167,13 @@ function AppMenu() {
 function AppContent() {
   const [collapsed, setCollapsed] = useState(false);
   const { theme } = useTheme();
-  
+
   // 侧边栏宽度：展开时 200px，折叠时 80px
   const siderWidth = collapsed ? 80 : 200;
 
   return (
     <Router>
-      <ConfigProvider 
+      <ConfigProvider
         theme={{
           token: theme.antdTheme?.token || {},
           components: {
@@ -172,114 +196,140 @@ function AppContent() {
           {/* 认证相关路由 - 不显示布局 */}
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
-          
-          {/* 业务路由 - 显示完整布局 */}
-          <Route path="*" element={
-            <Layout style={{ minHeight: "100vh", width: '100vw' }}>
-            {/* 侧边栏菜单 - 固定 */}
-            <Sider 
-            collapsible
-            collapsed={collapsed}
-            onCollapse={setCollapsed}
-            theme={theme.name === 'dark' ? 'dark' : 'light'}
-            style={{
-              position: 'fixed',
-              left: 0,
-              top: 0,
-              bottom: 0,
-              height: '100vh',
-              overflow: 'auto',
-              zIndex: 1000,
-              backgroundColor: theme.name === 'dark' ? theme.colors.surface : undefined,
-            }}
-          >
-            <div className="demo-logo-vertical">
-              <Logo size={collapsed ? 32 : 40} />
-              {!collapsed && (
-                <span style={{ 
-                  color: '#ffffff', 
-                  fontSize: '16px', 
-                  fontWeight: 700,
-                  marginLeft: '12px',
-                  whiteSpace: 'nowrap',
-                  textShadow: '0 2px 4px rgba(0, 0, 0, 0.2)'
-                }}>
-                  销售分析
-                </span>
-              )}
-            </div>
-            <AppMenu />
-          </Sider>
 
-          {/* 主要内容区域 */}
-          <Layout style={{ 
-            marginLeft: siderWidth, 
-            transition: 'margin-left 0.2s',
-            width: `calc(100vw - ${siderWidth}px)`,
-            minHeight: '100vh',
-            backgroundColor: theme.colors.background,
-          }}>
-            {/* 顶部导航栏 - 固定 */}
-            <Header 
-              style={{ 
-                position: 'fixed',
-                top: 0,
-                right: 0,
-                left: siderWidth,
-                width: `calc(100vw - ${siderWidth}px)`,
-                background: theme.colors.surface, 
-                zIndex: 999,
-                transition: 'left 0.2s, width 0.2s',
-              }}
-              className="app-header"
-            >
-              <div className="app-header-content">
-                <Logo size={36} className="app-logo" />
-                <span className="app-title" style={{ color: theme.colors.text }}>
-                  销售数据分析系统
-                </span>
-              </div>
-              <div className="app-header-actions">
-                <ThemeSwitcher />
-                <NotificationBell />
-                <UserAvatar />
-              </div>
-            </Header>
-            
-            {/* 内容区域 */}
-            <Content 
-              style={{ 
-                marginTop: 72,
-                padding: "24px", 
-                background: theme.colors.background,
-                minHeight: 'calc(100vh - 72px)',
-                width: '100%',
-                maxWidth: '100%',
-                boxSizing: 'border-box',
-                overflowX: 'hidden',
-                overflowY: 'auto',
-              }}
-            >
-              <Routes>
-                <Route path="/" element={<Navigate to="/sales" />} />
-                <Route path="/sales" element={<SalesList />} />
-                <Route path="/analytics" element={<Analytics />} />
-                <Route path="/analytics/store-daily" element={<StoreDaily />} />
-                <Route path="/analytics/product-analysis" element={<ProductAnalysis />} />
-                <Route path="/analytics/order-analysis" element={<OrderAnalysis />} />
-                <Route path="/smart-manager" element={<SmartManager />} />
-                <Route path="/store" element={<StoreManagement />} />
-                <Route path="/data-import" element={<DataImport />} />
-                <Route path="/data-import-2" element={<DataImport2 />} />
-                <Route path="/settings" element={<Settings />} />
-                <Route path="/platform-config" element={<PlatformConfig />} />
-                <Route path="/platform-login" element={<PlatformLoginPage />} />
-                <Route path="/order-sync" element={<OrderSyncPage />} />
-              </Routes>
-            </Content>
-          </Layout>
-        </Layout>
-          } />
+          {/* 业务路由 - 显示完整布局 */}
+          <Route
+            path="*"
+            element={
+              <Layout style={{ minHeight: '100vh', width: '100vw' }}>
+                {/* 侧边栏菜单 - 固定 */}
+                <Sider
+                  collapsible
+                  collapsed={collapsed}
+                  onCollapse={setCollapsed}
+                  theme={theme.name === 'dark' ? 'dark' : 'light'}
+                  style={{
+                    position: 'fixed',
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    height: '100vh',
+                    overflow: 'auto',
+                    zIndex: 1000,
+                    backgroundColor:
+                      theme.name === 'dark' ? theme.colors.surface : undefined,
+                  }}
+                >
+                  <div className="demo-logo-vertical">
+                    <Logo size={collapsed ? 32 : 40} />
+                    {!collapsed && (
+                      <span
+                        style={{
+                          color: '#ffffff',
+                          fontSize: '16px',
+                          fontWeight: 700,
+                          marginLeft: '12px',
+                          whiteSpace: 'nowrap',
+                          textShadow: '0 2px 4px rgba(0, 0, 0, 0.2)',
+                        }}
+                      >
+                        销售分析
+                      </span>
+                    )}
+                  </div>
+                  <AppMenu />
+                </Sider>
+
+                {/* 主要内容区域 */}
+                <Layout
+                  style={{
+                    marginLeft: siderWidth,
+                    transition: 'margin-left 0.2s',
+                    width: `calc(100vw - ${siderWidth}px)`,
+                    minHeight: '100vh',
+                    backgroundColor: theme.colors.background,
+                  }}
+                >
+                  {/* 顶部导航栏 - 固定 */}
+                  <Header
+                    style={{
+                      position: 'fixed',
+                      top: 0,
+                      right: 0,
+                      left: siderWidth,
+                      width: `calc(100vw - ${siderWidth}px)`,
+                      background: theme.colors.surface,
+                      zIndex: 999,
+                      transition: 'left 0.2s, width 0.2s',
+                    }}
+                    className="app-header"
+                  >
+                    <div className="app-header-content">
+                      <Logo size={36} className="app-logo" />
+                      <span
+                        className="app-title"
+                        style={{ color: theme.colors.text }}
+                      >
+                        销售数据分析系统
+                      </span>
+                    </div>
+                    <div className="app-header-actions">
+                      <ThemeSwitcher />
+                      <NotificationBell />
+                      <UserAvatar />
+                    </div>
+                  </Header>
+
+                  {/* 内容区域 */}
+                  <Content
+                    style={{
+                      marginTop: 72,
+                      padding: '24px',
+                      background: theme.colors.background,
+                      minHeight: 'calc(100vh - 72px)',
+                      width: '100%',
+                      maxWidth: '100%',
+                      boxSizing: 'border-box',
+                      overflowX: 'hidden',
+                      overflowY: 'auto',
+                    }}
+                  >
+                    <Routes>
+                      <Route path="/" element={<Navigate to="/sales" />} />
+                      <Route path="/sales" element={<SalesList />} />
+                      <Route path="/analytics" element={<Analytics />} />
+                      <Route
+                        path="/analytics/store-daily"
+                        element={<StoreDaily />}
+                      />
+                      <Route
+                        path="/analytics/product-analysis"
+                        element={<ProductAnalysis />}
+                      />
+                      <Route
+                        path="/analytics/order-analysis"
+                        element={<OrderAnalysis />}
+                      />
+                      <Route path="/smart-manager" element={<SmartManager />} />
+                      <Route path="/store" element={<StoreManagement />} />
+                      <Route path="/data-import" element={<DataImport />} />
+                      <Route path="/data-import-2" element={<DataImport2 />} />
+                      <Route path="/settings" element={<Settings />} />
+                      <Route
+                        path="/platform-config"
+                        element={<PlatformConfig />}
+                      />
+                      <Route
+                        path="/platform-login"
+                        element={<PlatformLoginPage />}
+                      />
+                      <Route path="/order-sync" element={<OrderSyncPage />} />
+                    </Routes>
+                  </Content>
+                </Layout>
+              </Layout>
+            }
+          />
         </Routes>
       </ConfigProvider>
     </Router>

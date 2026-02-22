@@ -24,50 +24,59 @@ export default function useStores() {
     }
   }, []);
 
-  const createStore = useCallback(async (data: StoreCreate) => {
-    try {
-      setLoading(true);
-      await service.createStore(data);
-      message.success('创建门店成功');
-      fetchStores();
-    } catch (err) {
-      setError(err as Error);
-      message.error('创建门店失败');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchStores]);
+  const createStore = useCallback(
+    async (data: StoreCreate) => {
+      try {
+        setLoading(true);
+        await service.createStore(data);
+        message.success('创建门店成功');
+        fetchStores();
+      } catch (err) {
+        setError(err as Error);
+        message.error('创建门店失败');
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [fetchStores]
+  );
 
-  const updateStore = useCallback(async (data: StoreUpdate) => {
-    try {
-      setLoading(true);
-      await service.updateStore(data);
-      message.success('更新门店成功');
-      fetchStores();
-    } catch (err) {
-      setError(err as Error);
-      message.error('更新门店失败');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchStores]);
+  const updateStore = useCallback(
+    async (data: StoreUpdate) => {
+      try {
+        setLoading(true);
+        await service.updateStore(data);
+        message.success('更新门店成功');
+        fetchStores();
+      } catch (err) {
+        setError(err as Error);
+        message.error('更新门店失败');
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [fetchStores]
+  );
 
-  const deleteStore = useCallback(async (id: string) => {
-    try {
-      setLoading(true);
-      await service.deleteStore(id);
-      message.success('删除门店成功');
-      fetchStores();
-    } catch (err) {
-      setError(err as Error);
-      message.error('删除门店失败');
-      throw err;
-    } finally {
-      setLoading(false);
-    }
-  }, [fetchStores]);
+  const deleteStore = useCallback(
+    async (id: string) => {
+      try {
+        setLoading(true);
+        await service.deleteStore(id);
+        message.success('删除门店成功');
+        fetchStores();
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err : new Error(String(err)));
+        message.error('删除门店失败');
+        throw err;
+      } finally {
+        setLoading(false);
+      }
+    },
+    [fetchStores]
+  );
 
   return {
     stores,

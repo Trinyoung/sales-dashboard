@@ -31,7 +31,7 @@ exec('npm run build', (error, stdout, stderr) => {
     console.error('错误:', error);
     return;
   }
-  console.log('标准输出:', stdout);  // 所有输出都在这里
+  console.log('标准输出:', stdout); // 所有输出都在这里
   console.log('错误输出:', stderr);
 });
 ```
@@ -43,7 +43,7 @@ exec('npm run build', (error, stdout, stderr) => {
 exec('npm run dev', (error, stdout, stderr) => {
   // 这个回调要等到进程完全结束才执行
   // 在进程运行期间，你看不到任何输出！
-  console.log(stdout);  // 只有进程结束后才显示
+  console.log(stdout); // 只有进程结束后才显示
 });
 ```
 
@@ -68,16 +68,16 @@ exec('npm run dev', (error, stdout, stderr) => {
 const { spawn } = require('child_process');
 
 const child = spawn('npm', ['run', 'dev'], {
-  stdio: 'inherit',  // 直接继承父进程的 stdio，实时输出
+  stdio: 'inherit', // 直接继承父进程的 stdio，实时输出
   shell: true,
 });
 
 // 可以立即看到输出，不需要等待进程结束
-child.on('error', (error) => {
+child.on('error', error => {
   console.error('启动错误:', error);
 });
 
-child.on('exit', (code) => {
+child.on('exit', code => {
   console.log(`进程退出，退出码: ${code}`);
 });
 ```
@@ -90,17 +90,17 @@ const { spawn } = require('child_process');
 const child = spawn('npm', ['run', 'dev']);
 
 // ✅ 实时输出：立即看到日志
-child.stdout.on('data', (data) => {
-  console.log(`输出: ${data}`);  // 立即显示
+child.stdout.on('data', data => {
+  console.log(`输出: ${data}`); // 立即显示
 });
 
-child.stderr.on('data', (data) => {
-  console.error(`错误: ${data}`);  // 立即显示
+child.stderr.on('data', data => {
+  console.error(`错误: ${data}`); // 立即显示
 });
 
 // 或者使用 stdio: 'inherit' 直接继承
 const child2 = spawn('npm', ['run', 'dev'], {
-  stdio: 'inherit',  // 直接输出到当前终端
+  stdio: 'inherit', // 直接输出到当前终端
 });
 ```
 
@@ -108,14 +108,14 @@ const child2 = spawn('npm', ['run', 'dev'], {
 
 ## 📊 对比表格
 
-| 特性 | exec() | spawn() |
-|------|--------|---------|
-| **输出方式** | 缓冲（一次性返回） | 流式（实时输出） |
-| **内存使用** | 有限制（默认200KB） | 无限制（流式） |
-| **实时性** | ❌ 无法实时看到输出 | ✅ 可以实时看到输出 |
-| **返回值** | 字符串 | 流对象 |
+| 特性         | exec()                   | spawn()                  |
+| ------------ | ------------------------ | ------------------------ |
+| **输出方式** | 缓冲（一次性返回）       | 流式（实时输出）         |
+| **内存使用** | 有限制（默认200KB）      | 无限制（流式）           |
+| **实时性**   | ❌ 无法实时看到输出      | ✅ 可以实时看到输出      |
+| **返回值**   | 字符串                   | 流对象                   |
 | **适用场景** | 短时间命令，需要完整输出 | 长时间运行，需要实时日志 |
-| **性能** | 需要等待进程结束 | 立即开始处理 |
+| **性能**     | 需要等待进程结束         | 立即开始处理             |
 
 ---
 
@@ -130,7 +130,7 @@ exec('ls -la', (error, stdout, stderr) => {
     console.error(error);
     return;
   }
-  console.log(stdout);  // 一次性看到所有文件列表
+  console.log(stdout); // 一次性看到所有文件列表
 });
 ```
 
@@ -139,13 +139,13 @@ exec('ls -la', (error, stdout, stderr) => {
 ```javascript
 // ✅ 适合：长时间运行的进程，需要实时日志
 const electron = spawn('electron', ['main.js'], {
-  stdio: 'inherit',  // 实时看到 Electron 的日志
+  stdio: 'inherit', // 实时看到 Electron 的日志
 });
 
 // ✅ 适合：需要实时处理输出的场景
 const build = spawn('npm', ['run', 'build']);
-build.stdout.on('data', (data) => {
-  console.log(`构建输出: ${data}`);  // 实时看到构建进度
+build.stdout.on('data', data => {
+  console.log(`构建输出: ${data}`); // 实时看到构建进度
 });
 ```
 
@@ -217,7 +217,7 @@ exec('npx tsx scripts/electron-start.ts', (error, stdout, stderr) => {
 ```javascript
 // ✅ 修复：实时看到 Electron 的日志
 const electronProcess = spawn('npx', ['tsx', 'scripts/electron-start.ts'], {
-  stdio: 'inherit',  // 直接继承父进程的 stdio
+  stdio: 'inherit', // 直接继承父进程的 stdio
   shell: true,
 });
 
@@ -240,5 +240,6 @@ const electronProcess = spawn('npx', ['tsx', 'scripts/electron-start.ts'], {
 ---
 
 **参考文档：**
+
 - [Node.js child_process.exec()](https://nodejs.org/api/child_process.html#child_processexeccommand-options-callback)
 - [Node.js child_process.spawn()](https://nodejs.org/api/child_process.html#child_processspawncommand-args-options)

@@ -25,24 +25,24 @@ export const PLATFORM_NAMES: Record<Platform, string> = {
 export interface ImportParams {
   file: File;
   storeId: string;
-  importType: ImportType;   // 导入类型：门店、进货、订单
-  platform: Platform;       // 平台
-  description?: string;     // 描述（可选）
+  importType: ImportType; // 导入类型：门店、进货、订单
+  platform: Platform; // 平台
+  description?: string; // 描述（可选）
 }
 
 // 导入结果
 export interface ImportResult {
   success: boolean;
   message: string;
-  importedCount?: number;    // 导入成功数量
-  failedCount?: number;     // 导入失败数量
-  errors?: string[];        // 错误信息列表
-  data?: any;               // 导入的数据（可选）
+  importedCount?: number; // 导入成功数量
+  failedCount?: number; // 导入失败数量
+  errors?: string[]; // 错误信息列表
+  data?: any; // 导入的数据（可选）
 }
 
 // 导入状态
 export interface ImportStatus {
   status: 'idle' | 'uploading' | 'processing' | 'success' | 'error';
-  progress?: number;        // 上传进度 0-100
+  progress?: number; // 上传进度 0-100
   message?: string;
 }

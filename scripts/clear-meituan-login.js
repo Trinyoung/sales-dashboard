@@ -21,13 +21,13 @@ async function clearMeituanLogin() {
     try {
       // 检查目录是否存在
       await fs.access(userDataDir);
-      
+
       // 删除目录
       await fs.rm(userDataDir, { recursive: true, force: true });
       console.log('✓ 美团登录数据已清空');
       return true;
     } catch (error) {
-      if ((error).code === 'ENOENT') {
+      if (error.code === 'ENOENT') {
         console.log('✓ 美团数据目录不存在，无需清空');
         return true;
       }

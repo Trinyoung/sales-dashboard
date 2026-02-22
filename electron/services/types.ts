@@ -56,7 +56,10 @@ export interface ApiClientConfig {
 export interface IPlaywrightService {
   getPlatformConfig(platform: Platform): PlatformConfig | undefined;
   getContext(platform: Platform, headless?: boolean): Promise<BrowserContext>;
-  createContextForSync(platform: Platform, headless?: boolean): Promise<BrowserContext>;
+  createContextForSync(
+    platform: Platform,
+    headless?: boolean
+  ): Promise<BrowserContext>;
   getDefaultHeadless(): boolean; // 获取默认的 headless 状态（根据环境自动判断）
   closeContext(platform: Platform): Promise<void>;
   closeAll(): Promise<void>;
@@ -69,8 +72,18 @@ export interface IPlaywrightService {
 // 登录服务接口
 export interface ILoginService {
   login(options: LoginOptions): Promise<boolean>;
-  handlePasswordLogin(page: Page, platform: Platform, username: string, password: string): Promise<boolean>;
-  handleSmsLogin(page: Page, platform: Platform, mobile: string, code: string): Promise<boolean>;
+  handlePasswordLogin(
+    page: Page,
+    platform: Platform,
+    username: string,
+    password: string
+  ): Promise<boolean>;
+  handleSmsLogin(
+    page: Page,
+    platform: Platform,
+    mobile: string,
+    code: string
+  ): Promise<boolean>;
   checkLoginStatus(platform: Platform): Promise<boolean>;
   sendVerificationCode(platform: Platform, mobile: string): Promise<boolean>;
   logout(platform: Platform): Promise<boolean>;

@@ -1,6 +1,10 @@
 // 美团外卖实时订单数据 Hook
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { MeituanOrder, MeituanOrderQuery, MeituanRealtimeConfig } from '../types/meituan';
+import {
+  MeituanOrder,
+  MeituanOrderQuery,
+  MeituanRealtimeConfig,
+} from '../types/meituan';
 import { getMeituanService } from '../services/meituan';
 
 export interface UseMeituanOrdersReturn {
@@ -15,7 +19,7 @@ export interface UseMeituanOrdersReturn {
 
 /**
  * 美团外卖实时订单数据 Hook
- * 
+ *
  * @param query 查询参数
  * @param config 实时监听配置
  * @returns 订单数据和操作方法
@@ -28,7 +32,7 @@ export function useMeituanOrders(
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
   const [isPolling, setIsPolling] = useState(false);
-  
+
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const lastOrderIdsRef = useRef<Set<string>>(new Set());
   const {
@@ -36,7 +40,7 @@ export function useMeituanOrders(
     autoStart = false,
     onNewOrder,
     onOrderUpdate,
-    onError
+    onError,
   } = config;
 
   /**
@@ -46,16 +50,18 @@ export function useMeituanOrders(
     try {
       setLoading(true);
       setError(null);
-      
+
       const service = getMeituanService();
       const response = await service.getOrders({
         ...query,
-        pageSize: query.pageSize || 50
+        pageSize: query.pageSize || 50,
       });
 
       // 检测新订单和订单更新
-      const currentOrderIds = new Set(response.orders.map(order => order.orderId));
-      
+      const currentOrderIds = new Set(
+        response.orders.map(order => order.orderId)
+      );
+
       response.orders.forEach(order => {
         if (!lastOrderIdsRef.current.has(order.orderId)) {
           // 新订单
@@ -72,7 +78,7 @@ export function useMeituanOrders(
 
       lastOrderIdsRef.current = currentOrderIds;
       setOrders(response.orders);
-    } catch (err) {
+    } catch (err: unknown) {
       const error = err instanceof Error ? err : new Error('获取订单失败');
       setError(error);
       onError?.(error);
@@ -90,7 +96,7 @@ export function useMeituanOrders(
     }
 
     setIsPolling(true);
-    
+
     // 立即获取一次
     fetchOrders();
 
@@ -137,10 +143,6 @@ export function useMeituanOrders(
     startPolling,
     stopPolling,
     refresh,
-    isPolling
+    isPolling,
   };
 }
-
-
-
-

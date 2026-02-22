@@ -21,11 +21,11 @@ async function checkFileLocks(dirPath) {
   // Windows: 使用 PowerShell 检查
   if (process.platform === 'win32') {
     console.log('=== 检查相关进程 ===');
-    
+
     // 查找 Chrome/Chromium/Electron 进程
     try {
       const { stdout } = await execAsync(
-        'powershell -Command "Get-Process | Where-Object {$_.ProcessName -like \'*chrome*\' -or $_.ProcessName -like \'*chromium*\' -or $_.ProcessName -like \'*electron*\'} | Select-Object Id, ProcessName, Path | Format-Table -AutoSize"'
+        "powershell -Command \"Get-Process | Where-Object {$_.ProcessName -like '*chrome*' -or $_.ProcessName -like '*chromium*' -or $_.ProcessName -like '*electron*'} | Select-Object Id, ProcessName, Path | Format-Table -AutoSize\""
       );
       console.log(stdout);
     } catch (error) {
@@ -40,7 +40,9 @@ async function checkFileLocks(dirPath) {
       console.log(stdout);
     } catch (error) {
       console.log('handle.exe 不可用，跳过此检查');
-      console.log('提示: 可以从 https://docs.microsoft.com/en-us/sysinternals/downloads/handle 下载 handle.exe');
+      console.log(
+        '提示: 可以从 https://docs.microsoft.com/en-us/sysinternals/downloads/handle 下载 handle.exe'
+      );
     }
 
     // 使用 openfiles 命令（需要管理员权限）
@@ -69,10 +71,10 @@ async function checkFileLocks(dirPath) {
 async function checkFilesRecursively(dirPath) {
   try {
     const entries = await fs.readdir(dirPath, { withFileTypes: true });
-    
+
     for (const entry of entries) {
       const fullPath = path.join(dirPath, entry.name);
-      
+
       try {
         if (entry.isDirectory()) {
           await checkFilesRecursively(fullPath);
@@ -102,7 +104,9 @@ async function checkFilesRecursively(dirPath) {
 const dirPath = process.argv[2];
 if (!dirPath) {
   console.error('请提供要检查的目录路径');
-  console.error('使用方法: node scripts/check-file-locks.js "C:\\path\\to\\directory"');
+  console.error(
+    '使用方法: node scripts/check-file-locks.js "C:\\path\\to\\directory"'
+  );
   process.exit(1);
 }
 
